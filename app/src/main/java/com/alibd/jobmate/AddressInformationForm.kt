@@ -10,12 +10,14 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Spinner
 
+private const val ADDRESS_PLACEHOLDER = "নির্বাচন করুন"
+
 class AddressInformationForm(private val formContext: Context) : LinearLayout(formContext) {
     private lateinit var present: AddressFields
     private lateinit var permanent: AddressFields
     private lateinit var permanentContainer: LinearLayout
     private val sameAsPresent = CheckBox(formContext).apply {
-        text = "Same as Present Address"
+        text = "বর্তমান ঠিকানার মতোই"
         textSize = 13f
         setTextColor(AppColors.ink)
     }
@@ -23,11 +25,11 @@ class AddressInformationForm(private val formContext: Context) : LinearLayout(fo
     init {
         orientation = VERTICAL
         val saved = AddressInformationStore.get(formContext)
-        present = AddressFields(this, formContext, "Present Address")
+        present = AddressFields(this, formContext, "বর্তমান ঠিকানা")
         present.set(saved.present)
         addView(sameAsPresent, LayoutParams(-1, -2))
         permanentContainer = LinearLayout(formContext).apply { orientation = VERTICAL }
-        permanent = AddressFields(permanentContainer, formContext, "Permanent Address")
+        permanent = AddressFields(permanentContainer, formContext, "স্থায়ী ঠিকানা")
         permanent.set(saved.permanent)
         addView(permanentContainer, LayoutParams(-1, -2))
         sameAsPresent.isChecked = saved.sameAsPresent
@@ -51,48 +53,54 @@ private class AddressFields(
     private val context: Context,
     title: String
 ) {
-    private val division = spinner(title, BangladeshAddressData.divisions)
-    private val district = spinner("District", listOf("Select division first"))
-    private val upazila = spinner("Upazila / Thana", listOf("Select district first"))
-    private val postOffice = input("Post Office", "Enter post office")
-    private val postCode = input("Post Code", "Enter post code", InputType.TYPE_CLASS_NUMBER)
-    private val village = input("Village / Road / House", "Enter village, road or house")
+    private val division = spinner(title, listOf(ADDRESS_PLACEHOLDER) + BangladeshAddressData.divisions)
+    private val district = spinner("জেলা", listOf(ADDRESS_PLACEHOLDER))
+    private val upazila = spinner("উপজেলা / থানা", listOf(ADDRESS_PLACEHOLDER))
+    private val postOffice = input("পোস্ট অফিস", "পোস্ট অফিস লিখুন")
+    private val postCode = input("পোস্ট কোড", "পোস্ট কোড লিখুন", InputType.TYPE_CLASS_NUMBER)
+    private val village = input("গ্রাম / রাস্তা / বাড়ি নম্বর", "ঠিকানা লিখুন")
 
     init {
         division.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, position: Int, id: Long) {
-                val selected = division.selectedItem?.toString().orEmpty()
-                val options = BangladeshAddressData.districts[selected].orEmpty()
-                district.adapter = adapter(options.ifEmpty { listOf("Select division first") })
-                upazila.adapter = adapter(listOf("Select district first"))
+                val selectedDivision = division.selectedItem?.toString().orEmpty()
+                val options = BangladeshAddressData.districts[selectedDivision].orEmpty()
+                district.adapter = adapter(listOf(ADDRESS_PLACEHOLDER) + options)
+                upazila.adapter = adapter(listOf(ADDRESS_PLACEHOLDER))
+                district.setSelection(0)
+                upazila.setSelection(0)
             }
             override fun onNothingSelected(p: AdapterView<*>?) = Unit
         }
         district.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, position: Int, id: Long) {
-                val selected = district.selectedItem?.toString().orEmpty()
-                val options = BangladeshAddressData.upazilas[selected].orEmpty()
-                upazila.adapter = adapter(options.ifEmpty { listOf("Not listed — enter in Village / Road / House") })
+                val selectedDistrict = district.selectedItem?.toString().orEmpty()
+                val options = BangladeshAddressData.upazilas[selectedDistrict].orEmpty()
+                upazila.adapter = adapter(listOf(ADDRESS_PLACEHOLDER) + options)
+                upazila.setSelection(0)
             }
             override fun onNothingSelected(p: AdapterView<*>?) = Unit
         }
     }
 
     fun set(value: AddressPart) {
-        select(division, value.division, BangladeshAddressData.divisions)
+        val divisionOptions = BangladeshAddressData.divisions
+        division.setSelection((divisionOptions.indexOf(value.division) + 1).coerceAtLeast(0))
         val districts = BangladeshAddressData.districts[value.division].orEmpty()
-        district.adapter = adapter(districts.ifEmpty { listOf("Select division first") })
-        select(district, value.district, districts)
+        district.adapter = adapter(listOf(ADDRESS_PLACEHOLDER) + districts)
+        district.setSelection((districts.indexOf(value.district) + 1).coerceAtLeast(0))
         val areas = BangladeshAddressData.upazilas[value.district].orEmpty()
-        upazila.adapter = adapter(areas.ifEmpty { listOf("Not listed — enter in Village / Road / House") })
-        select(upazila, value.upazila, areas)
+        upazila.adapter = adapter(listOf(ADDRESS_PLACEHOLDER) + areas)
+        upazila.setSelection((areas.indexOf(value.upazila) + 1).coerceAtLeast(0))
         postOffice.setText(value.postOffice)
         postCode.setText(value.postCode)
         village.setText(value.villageRoadHouse)
     }
 
     fun value() = AddressPart(
-        selected(division), selected(district), selected(upazila),
+        selected(division, BangladeshAddressData.divisions),
+        selected(district, BangladeshAddressData.districts.values.flatten().distinct()),
+        selected(upazila, BangladeshAddressData.upazilas.values.flatten().distinct()),
         postOffice.text.toString().trim(), postCode.text.toString().trim(),
         village.text.toString().trim()
     )
@@ -127,13 +135,8 @@ private class AddressFields(
     private fun adapter(options: List<String>) =
         ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, options)
 
-    private fun select(view: Spinner, value: String, options: List<String>) {
-        val index = options.indexOf(value)
-        if (index >= 0) view.setSelection(index)
-    }
-
-    private fun selected(view: Spinner): String {
+    private fun selected(view: Spinner, validOptions: List<String>): String {
         val value = view.selectedItem?.toString().orEmpty()
-        return if (value.startsWith("Select ") || value.startsWith("Not listed")) "" else value
+        return if (value == ADDRESS_PLACEHOLDER || value !in validOptions) "" else value
     }
 }
