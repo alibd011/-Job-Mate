@@ -22,6 +22,8 @@ class NoticeScreen(private val context: Context, private val nav: AppNavigator) 
     private var loading = false
     private lateinit var content: LinearLayout
     private lateinit var swipe: SwipeRefreshLayout
+    private lateinit var noticeCountView: TextView
+    private lateinit var sourceCountView: TextView
 
     fun create(): View {
         val english = AppPreferences.isEnglish(context)
@@ -33,12 +35,12 @@ class NoticeScreen(private val context: Context, private val nav: AppNavigator) 
 
         val summary = UiKit.horizontal(context)
         summary.addView(summaryCard(if (english) "0" else "০",
-            if (english) "New notices" else "মিলে যাওয়া নোটিশ", AppColors.primary),
+            if (english) "Matching notices" else "মিলে যাওয়া নোটিশ", AppColors.primary, true),
             LinearLayout.LayoutParams(0, -2, 1f))
         summary.addView(View(context), LinearLayout.LayoutParams(UiKit.dp(context, 8), 1))
-        summary.addView(summaryCard(if (english) "3" else "৩",
-            if (english) "Official sources" else "সরকারি উৎস", AppColors.green),
-            LinearLayout.LayoutParams(0, 68, 1f))
+        summary.addView(summaryCard(if (english) "0" else "০",
+            if (english) "Sources online" else "সক্রিয় উৎস", AppColors.green, false),
+            LinearLayout.LayoutParams(0, -2, 1f))
         page.addView(summary)
         UiKit.addGap(page, 12)
 
@@ -68,6 +70,9 @@ class NoticeScreen(private val context: Context, private val nav: AppNavigator) 
         content.removeAllViews()
         val english = AppPreferences.isEnglish(context)
         val saved = SavedPostStore.all(context)
+        val matchedNotices = NoticeRepository.matching(notices, saved)
+        if (::noticeCountView.isInitialized) noticeCountView.text = matchedNotices.size.toString()
+        if (::sourceCountView.isInitialized) sourceCountView.text = (3 - sourceErrors.size).coerceAtLeast(0).toString()
 
         if (saved.isEmpty()) {
             val empty = UiKit.card(context, 12)
@@ -99,7 +104,7 @@ class NoticeScreen(private val context: Context, private val nav: AppNavigator) 
             if (english) "Only exact post-name matches are listed" else "শুধু সংরক্ষিত পদের হুবহু মিল দেখানো হবে"))
         UiKit.addGap(content, 7)
 
-        val matched = NoticeRepository.matching(notices, saved)
+        val matched = matchedNotices
         if (matched.isEmpty()) {
             val empty = UiKit.card(context, 13).apply { setPadding(UiKit.dp(context, 13), UiKit.dp(context, 13), UiKit.dp(context, 13), UiKit.dp(context, 13)) }
             empty.addView(UiKit.text(context, if (loading) "নোটিশ খোঁজা হচ্ছে…" else "এখনো কোনো মিলে যাওয়া নোটিশ পাওয়া যায়নি",
@@ -137,13 +142,6 @@ class NoticeScreen(private val context: Context, private val nav: AppNavigator) 
                 content.addView(card)
                 UiKit.addGap(content, 7)
             }
-        }
-        UiKit.addGap(content, 8)
-        content.addView(UiKit.text(context,
-            "উৎস: BPSC • DPP • DMLC     " + if (loading) "আপডেট হচ্ছে…" else "Pull to refresh",
-            9f, AppColors.muted))
-        if (sourceErrors.isNotEmpty() && !loading) {
-            content.addView(UiKit.text(context, "সংযোগ হয়নি: " + sourceErrors.joinToString("、"), 9f, AppColors.orange))
         }
     }
 
@@ -192,11 +190,13 @@ class NoticeScreen(private val context: Context, private val nav: AppNavigator) 
             setOnClickListener { action() }
         }
 
-    private fun summaryCard(number: String, label: String, color: Int): LinearLayout =
+    private fun summaryCard(number: String, label: String, color: Int, noticeCount: Boolean): LinearLayout =
         UiKit.vertical(context, AppColors.white).apply {
             setPadding(UiKit.dp(context, 10), UiKit.dp(context, 9), UiKit.dp(context, 10), UiKit.dp(context, 9))
             background = UiKit.rounded(AppColors.white, 13, AppColors.border)
-            addView(UiKit.text(context, number, 18f, color, true))
+            val count = UiKit.text(context, number, 18f, color, true)
+            if (noticeCount) noticeCountView = count else sourceCountView = count
+            addView(count)
             addView(UiKit.text(context, label, 9f, AppColors.muted))
         }
 }
