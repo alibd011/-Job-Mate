@@ -13,7 +13,8 @@ class SettingsScreen(
     private val onLanguageChanged: () -> Unit,
     private val onOpenPrivacy: () -> Unit,
     private val onOpenNotifications: () -> Unit,
-    private val onOpenStorage: () -> Unit
+    private val onOpenStorage: () -> Unit,
+    private val onOpenBackup: () -> Unit
 ) {
     fun create(): android.view.View {
         val page = UiKit.page(context)
@@ -81,6 +82,10 @@ class SettingsScreen(
             if (english) "Storage & Cache" else "স্টোরেজ ও ক্যাশ",
             if (english) "View app storage and clear temporary files" else "অ্যাপের স্টোরেজ দেখুন ও অস্থায়ী ফাইল পরিষ্কার করুন",
             "▤", onOpenStorage))
+        storage.addView(UiKit.actionRow(context,
+            if (english) "Backup & Restore" else "ব্যাকআপ ও রিস্টোর",
+            if (english) "Firebase and Google Drive backup settings" else "Firebase ও Google Drive ব্যাকআপ সেটিংস",
+            "☁", onOpenBackup))
         page.addView(storage)
         UiKit.addGap(page, 12)
 
