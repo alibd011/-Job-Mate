@@ -144,7 +144,7 @@ class EducationExperienceForm(private val ctx: Context) : LinearLayout(ctx) {
                 isClickable = true
                 setOnClickListener { loadRecord(index) }
             })
-            top.addView(UiKit.text(ctx, "Delete", 11f, AppColors.danger, true).apply {
+            top.addView(UiKit.text(ctx, "Delete", 11f, AppColors.orange, true).apply {
                 setPadding(8, 5, 0, 5)
                 isClickable = true
                 setOnClickListener {
