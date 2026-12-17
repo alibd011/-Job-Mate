@@ -12,6 +12,7 @@ class ProfileSectionScreen(
     onClose: () -> Unit
 ) : LinearLayout(context) {
     private var personalForm: PersonalInformationForm? = null
+    private var contactForm: ContactInformationForm? = null
 
     init {
         orientation = VERTICAL
@@ -33,7 +34,10 @@ class ProfileSectionScreen(
                 personalForm = PersonalInformationForm(context)
                 body.addView(personalForm)
             }
-            ProfileSection.CONTACT -> body.addView(ContactInformationForm(context))
+            ProfileSection.CONTACT -> {
+                contactForm = ContactInformationForm(context)
+                body.addView(contactForm)
+            }
             ProfileSection.ADDRESS -> body.addView(AddressInformationForm(context))
             ProfileSection.EDUCATION -> body.addView(EducationExperienceForm(context))
         }
@@ -48,11 +52,17 @@ class ProfileSectionScreen(
             isClickable = true
             isFocusable = true
             setOnClickListener {
-                if (section == ProfileSection.PERSONAL) {
-                    personalForm?.save()
-                    Toast.makeText(context, "Personal information saved securely on this device", Toast.LENGTH_SHORT).show()
-                } else {
-                    Toast.makeText(context, "এই UI সংস্করণে তথ্য সংরক্ষণ এখনো যুক্ত হয়নি", Toast.LENGTH_SHORT).show()
+                when (section) {
+                    ProfileSection.PERSONAL -> {
+                        personalForm?.save()
+                        Toast.makeText(context, "Personal information saved securely on this device", Toast.LENGTH_SHORT).show()
+                    }
+                    ProfileSection.CONTACT -> {
+                        if (contactForm?.save() == true) {
+                            Toast.makeText(context, "Contact information saved on this device", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                    else -> Toast.makeText(context, "এই UI সংস্করণে তথ্য সংরক্ষণ এখনো যুক্ত হয়নি", Toast.LENGTH_SHORT).show()
                 }
             }
         }
