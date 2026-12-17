@@ -128,9 +128,10 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
         block.removeAllViews()
         val now = System.currentTimeMillis()
         val active = liveJobs.filter { job ->
-            job.isLive && (job.startDate == null || job.startDate <= now) &&
-                (job.endDate == null || job.endDate >= now)
-        }.distinctBy { it.url }.take(4)
+            val applicationStarted = job.startDate == null || job.startDate <= now
+            val deadlineNotPassed = job.endDate == null || job.endDate >= now
+            applicationStarted && deadlineNotPassed && (job.isLive || !job.verifiedDates)
+        }.distinctBy { it.url }.take(3)
         if (active.isEmpty()) {
             val empty = UiKit.card(context, 12)
             empty.addView(UiKit.text(
