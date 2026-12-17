@@ -112,7 +112,7 @@ class MainActivity : Activity(), AppNavigator {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == ToolsScreen.REQUEST_IMAGE || requestCode == ToolsScreen.REQUEST_PDF) {
+        if (requestCode == ToolsScreen.REQUEST_IMAGE || requestCode == ToolsScreen.REQUEST_PDF || requestCode == ToolsScreen.REQUEST_WORD) {
             toolsScreen?.handleActivityResult(requestCode, resultCode, data)
         }
     }
