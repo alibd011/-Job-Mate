@@ -17,11 +17,11 @@ class ProfileSectionScreen(
 
     init {
         orientation = VERTICAL
-        setPadding(18, 18, 18, 16)
+        setPadding(UiKit.dp(context, 18), UiKit.dp(context, 18), UiKit.dp(context, 18), UiKit.dp(context, 16))
         setBackgroundColor(AppColors.background)
 
         addView(UiKit.text(context, "‹   প্রোফাইলে ফিরুন", 14f, AppColors.primary, true).apply {
-            setPadding(2, 8, 2, 8)
+            setPadding(UiKit.dp(context, 2), UiKit.dp(context, 8), UiKit.dp(context, 2), UiKit.dp(context, 8))
             setOnClickListener { onClose() }
         })
 
@@ -51,7 +51,7 @@ class ProfileSectionScreen(
 
         val save = UiKit.text(context, "সংরক্ষণ করুন", 14f, AppColors.white, true).apply {
             gravity = Gravity.CENTER
-            setPadding(18, 14, 18, 14)
+            setPadding(UiKit.dp(context, 18), UiKit.dp(context, 14), UiKit.dp(context, 18), UiKit.dp(context, 14))
             background = UiKit.rounded(AppColors.primary, 14)
             isClickable = true
             isFocusable = true
