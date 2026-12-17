@@ -26,7 +26,7 @@ class JobPreparationScreen(private val context: Context, private val close: () -
     )
 
     fun create(): View {
-        val page = UiKit.page(context).apply { setPadding(14, 14, 14, 18) }
+        val page = UiKit.page(context).apply { setPadding(UiKit.dp(context, 14), UiKit.dp(context, 14), UiKit.dp(context, 14), UiKit.dp(context, 18)) }
         val header = UiKit.horizontal(context)
         header.addView(UiKit.text(context, "‹", 26f, AppColors.green, true).apply {
             setOnClickListener { close() }
