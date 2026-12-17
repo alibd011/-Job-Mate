@@ -11,7 +11,8 @@ import android.widget.Toast
 class SettingsScreen(
     private val context: Context,
     private val onLanguageChanged: () -> Unit,
-    private val onOpenPrivacy: () -> Unit
+    private val onOpenPrivacy: () -> Unit,
+    private val onOpenNotifications: () -> Unit
 ) {
     fun create(): android.view.View {
         val page = UiKit.page(context)
@@ -66,17 +67,9 @@ class SettingsScreen(
             10f, AppColors.muted))
         UiKit.addGap(notifications, 6)
         notifications.addView(UiKit.actionRow(context,
-            if (english) "Sound & Vibration" else "শব্দ ও ভাইব্রেশন",
-            if (english) "Manage in Android notification settings" else "ফোনের notification settings থেকে নিয়ন্ত্রণ করুন",
-            "♫") {
-            try {
-                context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
-            } catch (_: Exception) {
-                context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                    .setData(android.net.Uri.parse("package:" + context.packageName)))
-            }
-        })
+            if (english) "Notification Settings" else "নোটিফিকেশন সেটিংস",
+            if (english) "Jobs, notices, reminders, sound and vibration" else "চাকরি, নোটিশ, রিমাইন্ডার, শব্দ ও ভাইব্রেশন",
+            "♫", onOpenNotifications))
         page.addView(notifications)
         UiKit.addGap(page, 12)
 
