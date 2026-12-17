@@ -1,104 +1,202 @@
 package com.alibd.jobmate
 
+import android.app.AlertDialog
 import android.content.Context
+import android.content.Intent
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.View
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import java.util.concurrent.Executors
 
 class NoticeScreen(private val context: Context, private val nav: AppNavigator) {
+    private val executor = Executors.newSingleThreadExecutor()
+    private val main = Handler(Looper.getMainLooper())
+    private var notices: List<JobNotice> = emptyList()
+    private var sourceErrors: List<String> = emptyList()
+    private var loading = false
+    private lateinit var content: LinearLayout
+    private lateinit var swipe: SwipeRefreshLayout
+
     fun create(): View {
         val english = AppPreferences.isEnglish(context)
         val page = UiKit.page(context).apply { setPadding(14, 12, 14, 16) }
-        page.addView(UiKit.sectionTitle(
-            context,
+        page.addView(UiKit.sectionTitle(context,
             if (english) "Notices" else "নোটিশ",
-            if (english) "Exam and recruitment updates for your saved posts" else "সংরক্ষিত পদের পরীক্ষার ও নিয়োগের আপডেট"
-        ))
+            if (english) "Official exam and recruitment updates" else "সরকারি পরীক্ষার ও নিয়োগের আপডেট"))
         UiKit.addGap(page, 10)
 
         val summary = UiKit.horizontal(context)
         summary.addView(summaryCard(if (english) "0" else "০",
-            if (english) "New notices" else "নতুন নোটিশ", AppColors.primary), LinearLayout.LayoutParams(0, 70, 1f))
+            if (english) "New notices" else "মিলে যাওয়া নোটিশ", AppColors.primary),
+            LinearLayout.LayoutParams(0, 68, 1f))
         summary.addView(View(context), LinearLayout.LayoutParams(8, 1))
-        summary.addView(summaryCard(if (english) "0" else "০",
-            if (english) "Exam updates" else "পরীক্ষার আপডেট", AppColors.green), LinearLayout.LayoutParams(0, 70, 1f))
+        summary.addView(summaryCard(if (english) "3" else "৩",
+            if (english) "Official sources" else "সরকারি উৎস", AppColors.green),
+            LinearLayout.LayoutParams(0, 68, 1f))
         page.addView(summary)
-        UiKit.addGap(page, 14)
-
-        page.addView(UiKit.sectionTitle(context,
-            if (english) "Recent notices" else "সাম্প্রতিক নোটিশ",
-            if (english) "Only exact designation matches are shown" else "শুধু হুবহু পদবির মিল থাকা নোটিশ দেখানো হবে"))
-        UiKit.addGap(page, 8)
-
-        val empty = UiKit.card(context, 14).apply { setPadding(14, 14, 14, 14) }
-        empty.addView(UiKit.text(context, "♧", 27f, AppColors.primary, true).apply {
-            gravity = Gravity.CENTER
-            background = UiKit.rounded(AppColors.primaryLight, 15)
-        }, LinearLayout.LayoutParams(48, 48).apply { gravity = Gravity.CENTER_HORIZONTAL })
-        UiKit.addGap(empty, 8)
-        empty.addView(UiKit.text(context,
-            if (english) "No matching notices yet" else "এখনো কোনো মিলে যাওয়া নোটিশ নেই",
-            13f, AppColors.ink, true).apply { gravity = Gravity.CENTER })
-        empty.addView(UiKit.text(context,
-            if (english) "Notices will appear here when a verified notice source is connected and its post title exactly matches one of your saved jobs."
-            else "যাচাইকৃত নোটিশের উৎস যুক্ত হলে এবং নোটিশের পদবির সঙ্গে আপনার সংরক্ষিত চাকরির পদ হুবহু মিললে এখানে দেখাবে।",
-            10.5f, AppColors.muted).apply {
-            gravity = Gravity.CENTER
-            setPadding(4, 6, 4, 0)
-        })
-        page.addView(empty)
         UiKit.addGap(page, 12)
 
-        val matchInfo = UiKit.horizontal(context).apply {
-            setPadding(11, 10, 11, 10)
-            background = UiKit.rounded(AppColors.greenLight, 12, AppColors.greenLight)
-        }
-        matchInfo.addView(UiKit.text(context, "✓", 16f, AppColors.green, true))
-        matchInfo.addView(UiKit.text(context,
-            if (english) "Strict matching: Assistant Teacher ≠ Assistant Teacher (Pre-school)"
-            else "কঠোর মিল: সহকারী শিক্ষক ≠ সহকারী শিক্ষক (প্রি-স্কুল)",
-            10f, AppColors.ink).apply { setPadding(8, 0, 0, 0) })
-        page.addView(matchInfo)
-        UiKit.addGap(page, 12)
+        val trackedHeader = UiKit.horizontal(context)
+        trackedHeader.addView(UiKit.text(context,
+            if (english) "Tracked designations" else "সংরক্ষিত পদ", 13f, AppColors.ink, true),
+            LinearLayout.LayoutParams(0, -2, 1f))
+        trackedHeader.addView(smallAction(if (english) "+ Add" else "+ পদ যোগ") { addDesignation() })
+        page.addView(trackedHeader)
+        UiKit.addGap(page, 6)
+        content = UiKit.vertical(context)
+        page.addView(content)
+        renderContent()
 
-        page.addView(UiKit.sectionTitle(context,
-            if (english) "Notice types tracked" else "যেসব নোটিশের আপডেট দেখা হবে"))
-        UiKit.addGap(page, 7)
-        val types = if (english)
-            listOf("MCQ / Preliminary", "Written exam", "Practical / Demo", "Viva schedule", "Final result", "Admit card")
-        else
-            listOf("MCQ / প্রিলিমিনারি", "লিখিত পরীক্ষা", "ব্যবহারিক / ডেমো ক্লাস", "ভাইভার সময়সূচি", "চূড়ান্ত ফলাফল", "প্রবেশপত্র")
-        val typeRows = UiKit.vertical(context)
-        types.chunked(2).forEach { pair ->
-            val row = UiKit.horizontal(context)
-            pair.forEach { label ->
-                val chip = UiKit.text(context, "•  $label", 10f, AppColors.ink).apply {
-                    setPadding(8, 7, 8, 7)
-                    background = UiKit.rounded(AppColors.white, 9, AppColors.border)
-                }
-                row.addView(chip, LinearLayout.LayoutParams(0, -2, 1f))
-                if (pair.last() != label) row.addView(View(context), LinearLayout.LayoutParams(6, 1))
-            }
-            typeRows.addView(row)
-            UiKit.addGap(typeRows, 6)
+        val scroll = UiKit.scroll(context, page)
+        swipe = SwipeRefreshLayout(context).apply {
+            setColorSchemeColors(AppColors.green)
+            setOnRefreshListener { refreshNotices() }
+            addView(scroll)
         }
-        page.addView(typeRows)
-        UiKit.addGap(page, 8)
-        page.addView(UiKit.actionRow(context,
-            if (english) "Save a job first" else "আগে চাকরি সংরক্ষণ করুন",
-            if (english) "Choose the exact designation you want to track" else "যে পদের নোটিশ দেখতে চান সেটি সংরক্ষণ করুন",
-            "♡") { nav.openTab(AppTab.JOBS) })
-
-        return UiKit.scroll(context, page)
+        refreshNotices()
+        return swipe
     }
+
+    private fun renderContent() {
+        if (!::content.isInitialized) return
+        content.removeAllViews()
+        val english = AppPreferences.isEnglish(context)
+        val saved = SavedPostStore.all(context)
+
+        if (saved.isEmpty()) {
+            val empty = UiKit.card(context, 12)
+            empty.addView(UiKit.text(context,
+                if (english) "Add a designation to track notices" else "নোটিশ পেতে আগে পদ সংরক্ষণ করুন",
+                11f, AppColors.muted).apply { gravity = Gravity.CENTER })
+            content.addView(empty)
+        } else {
+            saved.forEach { post ->
+                val chip = UiKit.horizontal(context).apply {
+                    setPadding(10, 7, 8, 7)
+                    background = UiKit.rounded(AppColors.greenLight, 9, AppColors.greenLight)
+                }
+                chip.addView(UiKit.text(context, "✓  $post", 10.5f, AppColors.green, true),
+                    LinearLayout.LayoutParams(0, -2, 1f))
+                chip.addView(UiKit.text(context, "×", 16f, AppColors.muted, true).apply {
+                    setOnClickListener {
+                        SavedPostStore.remove(context, post)
+                        renderContent()
+                    }
+                })
+                content.addView(chip)
+                UiKit.addGap(content, 5)
+            }
+        }
+        UiKit.addGap(content, 8)
+        content.addView(UiKit.sectionTitle(context,
+            if (english) "Matching notices" else "মিলে যাওয়া নোটিশ",
+            if (english) "Only exact post-name matches are listed" else "শুধু সংরক্ষিত পদের হুবহু মিল দেখানো হবে"))
+        UiKit.addGap(content, 7)
+
+        val matched = NoticeRepository.matching(notices, saved)
+        if (matched.isEmpty()) {
+            val empty = UiKit.card(context, 13).apply { setPadding(13, 13, 13, 13) }
+            empty.addView(UiKit.text(context, if (loading) "নোটিশ খোঁজা হচ্ছে…" else "এখনো কোনো মিলে যাওয়া নোটিশ পাওয়া যায়নি",
+                12f, AppColors.ink, true).apply { gravity = Gravity.CENTER })
+            val detail = when {
+                saved.isEmpty() -> "পদ সংরক্ষণ করলে সেই পদের নোটিশ খোঁজা হবে।"
+                loading -> "BPSC, DPP ও DMLC-এর সরকারি নোটিশ বোর্ড পরীক্ষা করা হচ্ছে।"
+                sourceErrors.size == 3 -> "এই মুহূর্তে সরকারি ওয়েবসাইটে সংযোগ করা যায়নি। পরে আবার চেষ্টা করুন।"
+                else -> "নতুন নোটিশ পাওয়া গেলে এবং পদবির সঙ্গে হুবহু মিললে এখানে দেখাবে। নিচে টেনে রিফ্রেশ করুন।"
+            }
+            empty.addView(UiKit.text(context, detail, 10f, AppColors.muted).apply {
+                gravity = Gravity.CENTER
+                setPadding(4, 6, 4, 0)
+            })
+            content.addView(empty)
+        } else {
+            matched.forEach { notice ->
+                val card = UiKit.card(context, 12).apply { setPadding(11, 10, 11, 10) }
+                card.addView(UiKit.text(context, notice.title, 11.5f, AppColors.ink, true))
+                UiKit.addGap(card, 5)
+                val meta = UiKit.horizontal(context)
+                meta.addView(UiKit.text(context, notice.category, 9.5f, AppColors.green, true),
+                    LinearLayout.LayoutParams(0, -2, 1f))
+                meta.addView(UiKit.text(context, notice.date.ifBlank { notice.source }, 9f, AppColors.muted))
+                card.addView(meta)
+                UiKit.addGap(card, 7)
+                card.addView(UiKit.text(context, "বিস্তারিত দেখুন  ›", 10.5f, AppColors.primary, true).apply {
+                    gravity = Gravity.END
+                    setOnClickListener {
+                        try {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(notice.url)))
+                        } catch (_: Exception) { }
+                    }
+                })
+                content.addView(card)
+                UiKit.addGap(content, 7)
+            }
+        }
+        UiKit.addGap(content, 8)
+        content.addView(UiKit.text(context,
+            "উৎস: BPSC • DPP • DMLC     " + if (loading) "আপডেট হচ্ছে…" else "Pull to refresh",
+            9f, AppColors.muted))
+        if (sourceErrors.isNotEmpty() && !loading) {
+            content.addView(UiKit.text(context, "সংযোগ হয়নি: " + sourceErrors.joinToString("、"), 9f, AppColors.orange))
+        }
+    }
+
+    private fun refreshNotices() {
+        if (loading) return
+        loading = true
+        if (::swipe.isInitialized) swipe.isRefreshing = true
+        renderContent()
+        executor.execute {
+            val result = NoticeRepository.fetchAll()
+            main.post {
+                notices = result.first
+                sourceErrors = result.second
+                loading = false
+                if (::swipe.isInitialized) swipe.isRefreshing = false
+                renderContent()
+            }
+        }
+    }
+
+    private fun addDesignation() {
+        val input = EditText(context).apply {
+            hint = "যেমন: সহকারী শিক্ষক"
+            textSize = 14f
+            setSingleLine(true)
+        }
+        AlertDialog.Builder(context)
+            .setTitle("নোটিশ ট্র্যাক করার পদ লিখুন")
+            .setMessage("পদের নাম হুবহু লিখুন। যেমন, সহকারী শিক্ষক ও সহকারী শিক্ষক (প্রি-স্কুল) আলাদা হিসেবে গণ্য হবে।")
+            .setView(input)
+            .setPositiveButton("সংরক্ষণ") { _, _ ->
+                val added = SavedPostStore.add(context, input.text.toString())
+                android.widget.Toast.makeText(context,
+                    if (added) "পদ সংরক্ষণ হয়েছে" else "পদটি খালি বা আগে থেকেই সংরক্ষিত",
+                    android.widget.Toast.LENGTH_SHORT).show()
+                renderContent()
+            }
+            .setNegativeButton("বাতিল", null)
+            .show()
+    }
+
+    private fun smallAction(label: String, action: () -> Unit): TextView =
+        UiKit.text(context, label, 10f, AppColors.primary, true).apply {
+            setPadding(9, 6, 9, 6)
+            background = UiKit.rounded(AppColors.primaryLight, 9)
+            setOnClickListener { action() }
+        }
 
     private fun summaryCard(number: String, label: String, color: Int): LinearLayout =
         UiKit.vertical(context, AppColors.white).apply {
-            setPadding(11, 8, 11, 8)
+            setPadding(10, 8, 10, 8)
             background = UiKit.rounded(AppColors.white, 13, AppColors.border)
-            addView(UiKit.text(context, number, 19f, color, true))
-            addView(UiKit.text(context, label, 9.5f, AppColors.muted))
+            addView(UiKit.text(context, number, 18f, color, true))
+            addView(UiKit.text(context, label, 9f, AppColors.muted))
         }
 }
