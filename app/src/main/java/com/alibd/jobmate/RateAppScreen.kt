@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.view.Gravity
 import android.view.View
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Toast
 
@@ -15,12 +16,13 @@ class RateAppScreen(
     private val english get() = AppPreferences.isEnglish(context)
     private var selectedRating = 0
     private val stars = mutableListOf<android.widget.TextView>()
+    private var feedbackInput: EditText? = null
 
     fun create(): View {
         val page = UiKit.page(context)
         page.addView(UiKit.sectionTitle(
             context,
-            if (english) "Rate Ali Jobmate" else "Ali Jobmate-কে রেটিং দিন",
+            if (english) "Rate Job Mate" else "Job Mate-কে রেটিং দিন",
             if (english) "Your feedback helps us improve the app." else "আপনার মতামত অ্যাপটিকে আরও ভালো করতে সাহায্য করবে।"
         ))
         UiKit.addGap(page, 20)
@@ -36,7 +38,7 @@ class RateAppScreen(
         UiKit.addGap(card, 12)
         card.addView(UiKit.text(
             context,
-            if (english) "Enjoying Ali Jobmate?" else "Ali Jobmate কি ভালো লাগছে?",
+            if (english) "Enjoying Job Mate?" else "Job Mate কি ভালো লাগছে?",
             17f, AppColors.ink, true
         ).apply { gravity = Gravity.CENTER })
         UiKit.addGap(card, 5)
@@ -64,6 +66,39 @@ class RateAppScreen(
         }
         card.addView(starRow)
         page.addView(card)
+        UiKit.addGap(page, 14)
+
+        val feedbackCard = UiKit.card(context, 16)
+        feedbackCard.addView(UiKit.text(
+            context,
+            if (english) "Your feedback (optional)" else "আপনার মতামত (ঐচ্ছিক)",
+            13f, AppColors.ink, true
+        ))
+        UiKit.addGap(feedbackCard, 8)
+        feedbackInput = EditText(context).apply {
+            hint = if (english) "Tell us about your experience..." else "আপনার অভিজ্ঞতা সম্পর্কে লিখুন..."
+            textSize = 13f
+            minLines = 3
+            gravity = android.view.Gravity.TOP
+            setPadding(12, 10, 12, 10)
+            background = UiKit.rounded(AppColors.background, 12, AppColors.border)
+        }
+        feedbackCard.addView(feedbackInput, UiKit.params(-1, 104))
+        UiKit.addGap(feedbackCard, 8)
+        val sendFeedback = UiKit.text(
+            context,
+            if (english) "Send Feedback" else "মতামত পাঠান",
+            13f, AppColors.primary, true
+        ).apply {
+            gravity = Gravity.CENTER
+            setPadding(12, 11, 12, 11)
+            background = UiKit.rounded(AppColors.primaryLight, 12)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { shareFeedback() }
+        }
+        feedbackCard.addView(sendFeedback, UiKit.params())
+        page.addView(feedbackCard)
         UiKit.addGap(page, 14)
 
         val rateNow = UiKit.text(
@@ -106,10 +141,36 @@ class RateAppScreen(
         UiKit.addGap(page, 12)
         page.addView(UiKit.text(
             context,
-            if (english) "Ali Jobmate • Version 1.0" else "Ali Jobmate • Version 1.0",
+            if (english) "Job Mate • Version 1.0" else "Job Mate • Version 1.0",
             10f, AppColors.muted
         ).apply { gravity = Gravity.CENTER })
         return UiKit.scroll(context, page)
+    }
+
+    private fun shareFeedback() {
+        val message = feedbackInput?.text?.toString()?.trim().orEmpty()
+        if (message.isBlank()) {
+            Toast.makeText(
+                context,
+                if (english) "Please write your feedback first." else "আগে আপনার মতামত লিখুন।",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+        val ratingText = if (selectedRating > 0) {
+            if (english) "Rating: $selectedRating/5" else "রেটিং: $selectedRating/৫"
+        } else ""
+        val shareText = "Job Mate feedback" +
+            (if (ratingText.isNotBlank()) "\n" + ratingText else "") +
+            "\n\n" + message
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, if (english) "Job Mate Feedback" else "Job Mate মতামত")
+            putExtra(Intent.EXTRA_TEXT, shareText)
+        }
+        context.startActivity(Intent.createChooser(
+            intent, if (english) "Send feedback" else "মতামত পাঠান"
+        ))
     }
 
     private fun updateStars() {
