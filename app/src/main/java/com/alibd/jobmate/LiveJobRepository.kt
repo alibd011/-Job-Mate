@@ -102,10 +102,9 @@ object LiveJobRepository {
         jobs: MutableMap<String, LiveJob>,
         errors: MutableList<String>
     ) {
-        val keywords = listOf("", "ক", "স", "প্র", "assistant", "officer", "teacher", "engineer")
-        var foundAny = false
-        keywords.forEachIndexed { index, keyword ->
-            if (foundAny) return@forEachIndexed
+        // Search several broad Bangla and English fragments; each response may be partial.
+        val keywords = listOf("", "ক", "স", "প্র", "নিয়োগ", "নিয়োগ", "সহকারী", "অফিসার", "শিক্ষক", "প্রকৌশলী", "assistant", "officer", "teacher", "engineer", "operator", "computer", "medical", "driver")
+        keywords.forEach { keyword ->
             try {
                 val encoded = java.net.URLEncoder.encode(keyword, "UTF-8")
                 val connection = (URL("https://alljobs.teletalk.com.bd/api/v1/published-jobs/search?searchKeyword=$encoded")
@@ -116,11 +115,16 @@ object LiveJobRepository {
                     setRequestProperty("User-Agent", "JobMate Android")
                     setRequestProperty("Accept", "application/json")
                 }
-                val body = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                val statusCode = connection.responseCode
+                val stream = if (statusCode in 200..299) connection.inputStream else connection.errorStream
+                val body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
                 connection.disconnect()
+                if (statusCode !in 200..299 || body.isBlank()) {
+                    errors.add("Alljobs by Teletalk")
+                    return@forEach
+                }
                 val response = JSONObject(body)
                 val list = response.optJSONArray("govtJobs") ?: return@forEachIndexed
-                if (list.length() > 0) foundAny = true
                 for (i in 0 until list.length()) {
                     val item = list.optJSONObject(i) ?: continue
                     val id = item.optString("job_primary_id").trim()
@@ -148,10 +152,10 @@ object LiveJobRepository {
                     )
                 }
             } catch (_: Exception) {
-                if (index == 0) errors.add("Alljobs by Teletalk")
+                errors.add("Alljobs by Teletalk")
             }
         }
-        if (!foundAny && "Alljobs by Teletalk" !in errors) errors.add("Alljobs by Teletalk")
+        if (jobs.values.none { it.source == "Alljobs by Teletalk" } && "Alljobs by Teletalk" !in errors) errors.add("Alljobs by Teletalk")
     }
 
     private fun parseApiDate(value: String?): Long? {
