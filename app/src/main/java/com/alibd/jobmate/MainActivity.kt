@@ -306,7 +306,7 @@ class MainActivity : Activity(), AppNavigator {
 
     override fun openProfileMedia() {
         val dialog = android.app.Dialog(this)
-        profileMediaForm = ProfilePhotoSignatureForm(this)
+        profileMediaForm = ProfilePhotoSignatureForm(this) { dialog.dismiss() }
         dialog.setContentView(profileMediaForm!!.create())
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialog.show()
