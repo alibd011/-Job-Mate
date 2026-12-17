@@ -7,7 +7,9 @@ import android.widget.Toast
 
 class BackupRestoreScreen(
     private val context: Context,
-    private val onClose: () -> Unit
+    private val onClose: () -> Unit,
+    private val onBackup: () -> Unit,
+    private val onRestore: () -> Unit
 ) {
     fun create(): View {
         val english = AppPreferences.isEnglish(context)
@@ -25,7 +27,7 @@ class BackupRestoreScreen(
         val statusRow = UiKit.horizontal(context)
         statusRow.addView(UiKit.text(context, "●", 13f, 0xFFE0A23B.toInt(), true))
         statusRow.addView(UiKit.text(context,
-            if (english) "Cloud backup is not connected" else "ক্লাউড ব্যাকআপ সংযুক্ত নয়",
+            if (english) "Manual Drive backup is available" else "ম্যানুয়াল Drive ব্যাকআপ ব্যবহার করা যাবে",
             12f, AppColors.ink, true).apply { setPadding(8, 0, 0, 0) })
         status.addView(statusRow)
         UiKit.addGap(status, 6)
