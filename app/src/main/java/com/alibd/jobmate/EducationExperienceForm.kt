@@ -11,7 +11,7 @@ import android.widget.TextView
 import android.widget.Toast
 
 class EducationExperienceForm(private val ctx: Context) : LinearLayout(ctx) {
-    private val degrees = listOf("JSC", "SSC", "HSC", "Honours", "Masters", "Other")
+    private val degrees = listOf("JSC/সমমান", "SSC/সমমান", "HSC/সমমান", "Honours/সমমান", "Masters/সমমান", "Other/সমমান")
     private val groups = listOf("Science", "Humanities", "Business Studies", "General", "Technical", "Other")
     private val boards = listOf("Dhaka", "Chattogram", "Rajshahi", "Cumilla", "Jashore", "Barishal", "Sylhet", "Dinajpur", "Mymensingh", "Madrasah", "Technical", "National University", "Public University", "Private University", "Other")
     private val resultTypes = listOf("GPA", "CGPA", "Division/Class")
