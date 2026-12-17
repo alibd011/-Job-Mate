@@ -219,9 +219,11 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
     private fun greeting(english: Boolean): String {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         return when {
+            hour < 5 -> if (english) "Good night!" else "শুভ রাত্রি!"
             hour < 12 -> if (english) "Good morning!" else "শুভ সকাল!"
             hour < 17 -> if (english) "Good afternoon!" else "শুভ দুপুর!"
-            else -> if (english) "Good evening!" else "শুভ সন্ধ্যা!"
+            hour < 20 -> if (english) "Good evening!" else "শুভ সন্ধ্যা!"
+            else -> if (english) "Good night!" else "শুভ রাত্রি!"
         }
     }
 
