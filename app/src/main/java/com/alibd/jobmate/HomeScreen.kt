@@ -4,7 +4,8 @@ import android.content.Context
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
-import android.widget.TextView
+
+private data class QuickAccessItem(val title: String, val subtitle: String, val icon: String, val action: () -> Unit)
 
 class HomeScreen(private val context: Context, private val nav: AppNavigator) {
     fun create(): View {
@@ -23,17 +24,17 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
 
         val tiles = UiKit.vertical(context)
         val items = listOf(
-            Triple("Image, PDF & Text Tools", "Resize · Convert · Compress · Edit", "▧") { },
-            Triple("CV / Resume", "Create · Edit · Download", "▤") { },
-            Triple("Job Preparation", "MCQ · Model Test · Previous Questions", "✓") { },
-            Triple("Job Reminders", "Deadline · Fee · Admit · Exam", "◷") { nav.openReminders() },
-            Triple("Language Tools", "Dictionary · Translate · Grammar", "文") { },
-            Triple("Study & Learning", "Books · Notes · GK · Daily Learning", "▥") { nav.openStudyLearning() }
+            QuickAccessItem("Image, PDF & Text Tools", "Resize · Convert · Compress · Edit", "▧") { },
+            QuickAccessItem("CV / Resume", "Create · Edit · Download", "▤") { },
+            QuickAccessItem("Job Preparation", "MCQ · Model Test · Previous Questions", "✓") { },
+            QuickAccessItem("Job Reminders", "Deadline · Fee · Admit · Exam", "◷") { nav.openReminders() },
+            QuickAccessItem("Language Tools", "Dictionary · Translate · Grammar", "文") { },
+            QuickAccessItem("Study & Learning", "Books · Notes · GK · Daily Learning", "▥") { nav.openStudyLearning() }
         )
         items.chunked(2).forEach { pair ->
             val row = UiKit.horizontal(context)
             pair.forEachIndexed { index, item ->
-                row.addView(quickTile(item.first, item.second, item.third, item.fourth),
+                row.addView(quickTile(item.title, item.subtitle, item.icon, item.action),
                     LinearLayout.LayoutParams(0, 68, 1f))
                 if (index == 0) row.addView(View(context), LinearLayout.LayoutParams(8, 1))
             }
