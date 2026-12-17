@@ -38,7 +38,7 @@ class RemindersScreen(private val context: Context) {
         requestNotificationPermission()
         val page = UiKit.vertical(context)
         val scroll = ScrollView(context).apply { isFillViewport = true; addView(page) }
-        page.setPadding(18, 18, 18, 24)
+        page.setPadding(UiKit.dp(context, 18), UiKit.dp(context, 18), UiKit.dp(context, 18), UiKit.dp(context, 24))
         val heading = UiKit.horizontal(context)
         heading.addView(UiKit.sectionTitle(context, "রিমাইন্ডার", "গুরুত্বপূর্ণ তারিখ ভুলে যাবেন না"),
             LinearLayout.LayoutParams(0, -2, 1f))
@@ -60,7 +60,7 @@ class RemindersScreen(private val context: Context) {
                 else -> "পরীক্ষা"
             }
             typeShortcuts.addView(actionButton(shortLabel, AppColors.primary) { showEditor(null, type) },
-                LinearLayout.LayoutParams(0, 38, 1f).apply { marginEnd = 5 })
+                LinearLayout.LayoutParams(0, UiKit.dp(context, 44), 1f).apply { marginEnd = 5 })
         }
         page.addView(typeShortcuts)
         UiKit.addGap(page, 16)
@@ -77,7 +77,7 @@ class RemindersScreen(private val context: Context) {
             val chip = UiKit.text(context, value, 11f,
                 if (filter == value) AppColors.white else AppColors.muted, filter == value).apply {
                 gravity = Gravity.CENTER
-                setPadding(13, 9, 13, 9)
+                setPadding(UiKit.dp(context, 13), UiKit.dp(context, 9), UiKit.dp(context, 13), UiKit.dp(context, 9))
                 background = UiKit.rounded(if (filter == value) AppColors.primary else AppColors.white, 18,
                     if (filter == value) AppColors.primary else AppColors.border)
                 setOnClickListener { filter = value; renderList() }
@@ -94,7 +94,7 @@ class RemindersScreen(private val context: Context) {
         info.addView(UiKit.text(context, "🔔 নোটিফিকেশন সম্পর্কে", 13f, AppColors.primary, true))
         info.addView(UiKit.text(context,
             "নির্ধারিত সময়ে ফোনে নোটিফিকেশন আসবে। Android-এর নোটিফিকেশন অনুমতি চালু রাখুন। ব্যাটারি সেভার বা ফোনের নিজস্ব সীমাবদ্ধতায় কিছু নোটিফিকেশন দেরি হতে পারে।",
-            11f, AppColors.muted).apply { setPadding(0, 6, 0, 0) })
+            11f, AppColors.muted).apply { setPadding(UiKit.dp(context, 0), UiKit.dp(context, 6), UiKit.dp(context, 0), UiKit.dp(context, 0)) })
         info.addView(actionButton("সাউন্ড ও ভাইব্রেশন সেটিংস", AppColors.primary) { ReminderSettings.openNotificationSettings(context) })
         page.addView(info)
         renderList()
@@ -158,7 +158,7 @@ class RemindersScreen(private val context: Context) {
         val card = UiKit.card(context, 14)
         val top = UiKit.horizontal(context)
         val type = UiKit.text(context, item.type, 10f, AppColors.primary, true).apply {
-            setPadding(9, 5, 9, 5); background = UiKit.rounded(AppColors.primaryLight, 12)
+            setPadding(UiKit.dp(context, 9), UiKit.dp(context, 5), UiKit.dp(context, 9), UiKit.dp(context, 5)); background = UiKit.rounded(AppColors.primaryLight, 12)
         }
         top.addView(type, LinearLayout.LayoutParams(0, -2, 1f))
         top.addView(UiKit.text(context, if (item.completed) "সম্পন্ন" else if (item.timeMillis < System.currentTimeMillis()) "সময় পেরিয়েছে" else "সক্রিয়",
@@ -167,8 +167,8 @@ class RemindersScreen(private val context: Context) {
         UiKit.addGap(card, 8)
         card.addView(UiKit.text(context, item.title, 15f, AppColors.ink, true))
         val dateText = SimpleDateFormat("dd MMMM yyyy, hh:mm a", Locale("bn", "BD")).format(Date(item.timeMillis))
-        card.addView(UiKit.text(context, "◷  $dateText", 11f, AppColors.muted).apply { setPadding(0, 5, 0, 0) })
-        if (item.note.isNotBlank()) card.addView(UiKit.text(context, item.note, 11f, AppColors.muted).apply { setPadding(0, 5, 0, 0) })
+        card.addView(UiKit.text(context, "◷  $dateText", 11f, AppColors.muted).apply { setPadding(UiKit.dp(context, 0), UiKit.dp(context, 5), UiKit.dp(context, 0), UiKit.dp(context, 0)) })
+        if (item.note.isNotBlank()) card.addView(UiKit.text(context, item.note, 11f, AppColors.muted).apply { setPadding(UiKit.dp(context, 0), UiKit.dp(context, 5), UiKit.dp(context, 0), UiKit.dp(context, 0)) })
         UiKit.addGap(card, 10)
         val actions = UiKit.horizontal(context)
         val done = actionButton(if (item.completed) "আবার চালু" else "সম্পন্ন", AppColors.green) {
