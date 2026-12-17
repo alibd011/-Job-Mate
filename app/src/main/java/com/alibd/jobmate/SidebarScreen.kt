@@ -155,7 +155,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
             if (english) "Sign out of your account" else "আপনার অ্যাকাউন্ট থেকে বের হন",
             "↪"
         ) {
-            showInfo(if (english) "Account login is not connected in this build, so there is no active session to sign out." else "এই build-এ অ্যাকাউন্ট Login সংযুক্ত নেই, তাই Logout করার সক্রিয় session নেই।")
+            showLogoutConfirmation()
         })
         UiKit.addGap(page, 14)
         page.addView(UiKit.text(context, "Ali Jobmate", 11f, AppColors.muted, true).apply {
@@ -211,6 +211,23 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
         row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
         row.addView(UiKit.text(context, "›", 21f, AppColors.muted))
         return row
+    }
+
+    private fun showLogoutConfirmation() {
+        AlertDialog.Builder(context)
+            .setTitle(if (english) "Logout" else "লগআউট")
+            .setMessage(
+                if (english) "Do you want to log out of Ali Jobmate?" 
+                else "আপনি কি Ali Jobmate থেকে লগআউট করতে চান?"
+            )
+            .setNegativeButton(if (english) "Cancel" else "বাতিল", null)
+            .setPositiveButton(if (english) "Logout" else "লগআউট") { _, _ ->
+                showInfo(
+                    if (english) "Account login is not connected in this build yet, so no active session was signed out."
+                    else "এই build-এ Account Login এখনো সংযুক্ত হয়নি, তাই কোনো সক্রিয় session থেকে Logout করা হয়নি।"
+                )
+            }
+            .show()
     }
 
     private fun showInfo(message: String) {
