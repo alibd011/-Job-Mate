@@ -9,7 +9,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 
-class MainActivity : Activity(), AppNavigator {\n    companion object {\n        private const val REQUEST_BACKUP_EXPORT = 7301\n        private const val REQUEST_BACKUP_RESTORE = 7302\n    }
+class MainActivity : Activity(), AppNavigator {
+    companion object {
+        private const val REQUEST_BACKUP_EXPORT = 7301
+        private const val REQUEST_BACKUP_RESTORE = 7302
+    }
     private lateinit var content: FrameLayout
     private lateinit var bottomNavigation: BottomNavigationBar
     private var currentTab = AppTab.HOME
