@@ -30,13 +30,13 @@ class LanguageToolsScreen(private val context: Context, private val close: () ->
     private lateinit var input: EditText
 
     fun create(): View {
-        val page = UiKit.page(context).apply { setPadding(16, 16, 16, 20) }
+        val page = UiKit.page(context).apply { setPadding(UiKit.dp(context, 16), UiKit.dp(context, 16), UiKit.dp(context, 16), UiKit.dp(context, 20)) }
         val header = UiKit.horizontal(context)
         header.addView(UiKit.text(context, "←", 22f, AppColors.green, true).apply {
             setOnClickListener { close() }
         })
         header.addView(UiKit.text(context, "Language Tools", 20f, AppColors.ink, true).apply {
-            setPadding(12, 2, 0, 0)
+            setPadding(UiKit.dp(context, 12), UiKit.dp(context, 2), UiKit.dp(context, 0), UiKit.dp(context, 0))
         })
         page.addView(header)
         page.addView(UiKit.text(context, "অনুবাদ, শব্দের অর্থ ও লেখার সহায়তা", 11f, AppColors.muted))
@@ -53,7 +53,7 @@ class LanguageToolsScreen(private val context: Context, private val close: () ->
         card.addView(UiKit.text(context, "From Language", 10f, AppColors.muted, true))
         card.addView(sourceSpinner)
         card.addView(UiKit.text(context, "⇅  ভাষা অদলবদল", 11f, AppColors.green, true).apply {
-            setPadding(0, 7, 0, 7)
+            setPadding(UiKit.dp(context, 0), UiKit.dp(context, 7), UiKit.dp(context, 0), UiKit.dp(context, 7))
             setOnClickListener {
                 val from = sourceSpinner.selectedItemPosition
                 val to = targetSpinner.selectedItemPosition
@@ -70,7 +70,7 @@ class LanguageToolsScreen(private val context: Context, private val close: () ->
             minLines = 4
             maxLines = 7
             textSize = 14f
-            setPadding(12, 10, 12, 10)
+            setPadding(UiKit.dp(context, 12), UiKit.dp(context, 10), UiKit.dp(context, 12), UiKit.dp(context, 10))
             background = UiKit.rounded(AppColors.background, 10, AppColors.border)
             gravity = Gravity.TOP or Gravity.START
         }
@@ -78,7 +78,7 @@ class LanguageToolsScreen(private val context: Context, private val close: () ->
         UiKit.addGap(card, 10)
         val translateButton = UiKit.text(context, "Translate  →", 14f, AppColors.white, true).apply {
             gravity = Gravity.CENTER
-            setPadding(12, 12, 12, 12)
+            setPadding(UiKit.dp(context, 12), UiKit.dp(context, 12), UiKit.dp(context, 12), UiKit.dp(context, 12))
             background = UiKit.rounded(AppColors.green, 10, AppColors.green)
             isClickable = true
             isFocusable = true
