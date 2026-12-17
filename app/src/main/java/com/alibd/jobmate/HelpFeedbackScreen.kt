@@ -23,7 +23,7 @@ class HelpFeedbackScreen(private val context: Context) {
 
         page.addView(UiKit.actionRow(
             context,
-            if (english) "How to use Ali Jobmate" else "Ali Jobmate ব্যবহারবিধি",
+            if (english) "How to use Job Mate" else "Job Mate ব্যবহারবিধি",
             if (english) "Learn about the main app features" else "অ্যাপের প্রধান ফিচারগুলো সম্পর্কে জানুন",
             "?"
         ) { showHowTo() })
@@ -108,7 +108,7 @@ class HelpFeedbackScreen(private val context: Context) {
                 val share = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
                     putExtra(Intent.EXTRA_SUBJECT, subject.text.toString().trim().ifBlank {
-                        if (english) "Ali Jobmate Feedback" else "Ali Jobmate মতামত"
+                        if (english) "Job Mate Feedback" else "Job Mate মতামত"
                     })
                     putExtra(Intent.EXTRA_TEXT, content)
                 }
@@ -121,7 +121,7 @@ class HelpFeedbackScreen(private val context: Context) {
         page.addView(feedback)
 
         UiKit.addGap(page, 14)
-        page.addView(UiKit.text(context, "Ali Jobmate • Version 1.0", 11f, AppColors.muted).apply {
+        page.addView(UiKit.text(context, "Job Mate • Version 1.0", 11f, AppColors.muted).apply {
             gravity = android.view.Gravity.CENTER
         })
         return UiKit.scroll(context, page)
@@ -134,7 +134,7 @@ class HelpFeedbackScreen(private val context: Context) {
             "হোম: চাকরির সার্কুলার ও প্রয়োজনীয় টুল দেখুন।\nচাকরি: প্রকাশিত চাকরি খুঁজুন।\nসংরক্ষিত: পছন্দের চাকরি ও আবেদনের তালিকা দেখুন।\nনোটিশ: সংরক্ষিত পদের নোটিশ অনুসরণ করুন।\nপ্রোফাইল: ব্যক্তিগত, যোগাযোগ, ঠিকানা ও শিক্ষার তথ্য রাখুন।\nরিমাইন্ডার: গুরুত্বপূর্ণ তারিখ মনে রাখুন।"
         }
         android.app.AlertDialog.Builder(context)
-            .setTitle(if (english) "How to use Ali Jobmate" else "Ali Jobmate ব্যবহারবিধি")
+            .setTitle(if (english) "How to use Job Mate" else "Job Mate ব্যবহারবিধি")
             .setMessage(message)
             .setPositiveButton(if (english) "OK" else "ঠিক আছে", null)
             .show()
