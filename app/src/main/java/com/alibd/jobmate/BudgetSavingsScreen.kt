@@ -14,7 +14,7 @@ import java.util.Locale
 class BudgetSavingsScreen(private val context: Context, private val close: () -> Unit) {
     private lateinit var page: LinearLayout
     fun create(): View {
-        page = UiKit.vertical(context).apply { setPadding(16, 14, 16, 20) }
+        page = UiKit.vertical(context).apply { setPadding(UiKit.dp(context, 16), UiKit.dp(context, 14), UiKit.dp(context, 16), UiKit.dp(context, 20)) }
         val header = UiKit.horizontal(context)
         header.addView(UiKit.sectionTitle(context, "বাজেট ও সঞ্চয়", "মাসিক খরচের সীমা ও সঞ্চয়ের লক্ষ্য"), LinearLayout.LayoutParams(0, -2, 1f))
         header.addView(UiKit.text(context, "✕", 22f, AppColors.muted, true).apply {
@@ -89,7 +89,7 @@ class BudgetSavingsScreen(private val context: Context, private val close: () ->
         text = label; isAllCaps = false; textSize = 12f; setOnClickListener { click() }
     }
     private fun smallButton(label: String, click: () -> Unit) = Button(context).apply {
-        text = label; isAllCaps = false; textSize = 9f; minHeight = 30; minimumHeight = 30; setPadding(4, 0, 4, 0); setOnClickListener { click() }
+        text = label; isAllCaps = false; textSize = 9f; minHeight = 30; minimumHeight = 30; setPadding(UiKit.dp(context, 4), UiKit.dp(context, 0), UiKit.dp(context, 4), UiKit.dp(context, 0)); setOnClickListener { click() }
     }
 
     private fun budgetDialog(current: Double) {
@@ -105,7 +105,7 @@ class BudgetSavingsScreen(private val context: Context, private val close: () ->
     }
 
     private fun goalDialog(existing: SavingsGoal? = null) {
-        val form = UiKit.vertical(context).apply { setPadding(8, 4, 8, 2) }
+        val form = UiKit.vertical(context).apply { setPadding(UiKit.dp(context, 8), UiKit.dp(context, 4), UiKit.dp(context, 8), UiKit.dp(context, 2)) }
         val name = EditText(context).apply { hint = "লক্ষ্যের নাম"; setText(existing?.title.orEmpty()) }
         val target = EditText(context).apply { hint = "লক্ষ্য টাকা (৳)"; inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL; setText(existing?.target?.toLong()?.toString().orEmpty()) }
         val saved = EditText(context).apply { hint = "এখন পর্যন্ত জমা (৳)"; inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL; setText(existing?.saved?.toLong()?.toString().orEmpty()) }
