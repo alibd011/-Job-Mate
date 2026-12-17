@@ -3,7 +3,6 @@ package com.alibd.jobmate
 import android.content.Context
 import android.view.Gravity
 import android.widget.LinearLayout
-import android.widget.TextView
 
 class BottomNavigationBar(
     context: Context,
@@ -38,7 +37,7 @@ class BottomNavigationBar(
             }
             item.addView(UiKit.text(context, tab.icon, 20f,
                 if (active) AppColors.primary else AppColors.muted, true).apply { gravity = Gravity.CENTER })
-            item.addView(UiKit.text(context, tab.label, 10f,
+            item.addView(UiKit.text(context, tab.displayLabel(context), 10f,
                 if (active) AppColors.primary else AppColors.muted, active).apply { gravity = Gravity.CENTER })
             addView(item, LayoutParams(0, -2, 1f))
         }
