@@ -11,15 +11,15 @@ class SavedScreen(private val context: Context, private val nav: AppNavigator) {
     private var selected = 0
 
     fun create(): View {
-        val page = UiKit.page(context)
+        val page = UiKit.page(context).apply { setPadding(UiKit.dp(context, 16), UiKit.dp(context, 14), UiKit.dp(context, 16), UiKit.dp(context, 20)) }
         page.addView(UiKit.sectionTitle(context, "সংরক্ষিত", "চাকরি ও আবেদন এক জায়গায় গুছিয়ে রাখুন"))
         UiKit.addGap(page, 10)
 
         val tabs = UiKit.horizontal(context).apply {
-            setPadding(2, 2, 2, 2)
+            setPadding(UiKit.dp(context, 2), UiKit.dp(context, 2), UiKit.dp(context, 2), UiKit.dp(context, 2))
             background = UiKit.rounded(0xFFF0EEF7.toInt(), 14, 0xFFF0EEF7.toInt())
         }
-        tabs.addView(tab("সংরক্ষিত চাকরি", 0), LinearLayout.LayoutParams(0, 34, 1f))
+        tabs.addView(tab("সংরক্ষিত চাকরি", 0), LinearLayout.LayoutParams(0, UiKit.dp(context, 42), 1f))
         tabs.addView(tab("আমার আবেদন", 1), LinearLayout.LayoutParams(0, 34, 1f))
         page.addView(tabs)
         UiKit.addGap(page, 10)
@@ -57,12 +57,12 @@ class SavedScreen(private val context: Context, private val nav: AppNavigator) {
     private fun renderContent() {
         if (!::content.isInitialized) return
         content.removeAllViews()
-        val card = UiKit.card(context, 16).apply { setPadding(12, 12, 12, 12) }
+        val card = UiKit.card(context, 16).apply { setPadding(UiKit.dp(context, 14), UiKit.dp(context, 14), UiKit.dp(context, 14), UiKit.dp(context, 14)) }
         val symbol = if (selected == 0) "♡" else "▣"
         card.addView(UiKit.text(context, symbol, 32f, AppColors.primary, true).apply {
             gravity = Gravity.CENTER
             background = UiKit.rounded(AppColors.primaryLight, 20)
-        }, LinearLayout.LayoutParams(48, 48).apply { gravity = Gravity.CENTER_HORIZONTAL })
+        }, LinearLayout.LayoutParams(UiKit.dp(context, 52), UiKit.dp(context, 52)).apply { gravity = Gravity.CENTER_HORIZONTAL })
         UiKit.addGap(card, 9)
         card.addView(UiKit.text(context,
             if (selected == 0) "এখনো কোনো চাকরি সংরক্ষণ করেননি" else "এখনো কোনো আবেদন যোগ করা হয়নি",
