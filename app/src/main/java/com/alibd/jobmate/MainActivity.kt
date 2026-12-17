@@ -76,6 +76,14 @@ class MainActivity : Activity(), AppNavigator {
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
+    override fun openStudyLearning() {
+        val dialog = android.app.Dialog(this)
+        dialog.setContentView(StudyLearningScreen(this) { dialog.dismiss() }.create())
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    }
+
     override fun openProfileSection(section: ProfileSection) {
         val dialog = android.app.Dialog(this)
         dialog.setContentView(ProfileSectionScreen(this, section) { dialog.dismiss() })
