@@ -9,7 +9,8 @@ import android.widget.FrameLayout
 class MainActivity : Activity(), AppNavigator {
     private lateinit var content: FrameLayout
     private lateinit var bottomNavigation: BottomNavigationBar
-    private var currentTab = AppTab.HOME\n    private var toolsScreen: ToolsScreen? = null
+    private var currentTab = AppTab.HOME
+    private var toolsScreen: ToolsScreen? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -76,7 +77,23 @@ class MainActivity : Activity(), AppNavigator {
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
-    override fun openTools() {\n        val dialog = android.app.Dialog(this)\n        toolsScreen = ToolsScreen(this) { dialog.dismiss(); toolsScreen = null }\n        dialog.setContentView(toolsScreen!!.create())\n        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)\n        dialog.show()\n        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)\n    }\n\n    override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {\n        super.onActivityResult(requestCode, resultCode, data)\n        if (requestCode == ToolsScreen.REQUEST_IMAGE || requestCode == ToolsScreen.REQUEST_PDF) {\n            toolsScreen?.handleActivityResult(requestCode, resultCode, data)\n        }\n    }\n\n    override fun openStudyLearning() {
+    override fun openTools() {
+        val dialog = android.app.Dialog(this)
+        toolsScreen = ToolsScreen(this) { dialog.dismiss(); toolsScreen = null }
+        dialog.setContentView(toolsScreen!!.create())
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == ToolsScreen.REQUEST_IMAGE || requestCode == ToolsScreen.REQUEST_PDF) {
+            toolsScreen?.handleActivityResult(requestCode, resultCode, data)
+        }
+    }
+
+    override fun openStudyLearning() {
         val dialog = android.app.Dialog(this)
         dialog.setContentView(StudyLearningScreen(this) { dialog.dismiss() }.create())
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
