@@ -50,6 +50,21 @@ class RemindersScreen(private val context: Context) {
         page.addView(summary)
         UiKit.addGap(page, 18)
 
+        page.addView(UiKit.text(context, "দ্রুত রিমাইন্ডার যোগ", 13f, AppColors.ink, true))
+        UiKit.addGap(page, 8)
+        val typeShortcuts = UiKit.horizontal(context)
+        listOf("আবেদনের শেষ তারিখ", "আবেদন ফি জমা", "পরীক্ষার তারিখ").forEach { type ->
+            val shortLabel = when (type) {
+                "আবেদনের শেষ তারিখ" -> "শেষ তারিখ"
+                "আবেদন ফি জমা" -> "ফি জমা"
+                else -> "পরীক্ষা"
+            }
+            typeShortcuts.addView(actionButton(shortLabel, AppColors.primary) { showEditor(null, type) },
+                LinearLayout.LayoutParams(0, 38, 1f).apply { marginEnd = 5 })
+        }
+        page.addView(typeShortcuts)
+        UiKit.addGap(page, 16)
+
         val titleRow = UiKit.horizontal(context)
         titleRow.addView(UiKit.text(context, "আমার রিমাইন্ডার", 16f, AppColors.ink, true),
             LinearLayout.LayoutParams(0, -2, 1f))
@@ -113,9 +128,9 @@ class RemindersScreen(private val context: Context) {
         val tomorrow = todayStart + 24L * 60L * 60L * 1000L
         val todayCount = all.count { !it.completed && it.timeMillis in todayStart until tomorrow }
         val upcomingCount = all.count { !it.completed && it.timeMillis >= tomorrow }
-        summary.addView(statCard("সব", all.size.toString(), AppColors.primary), LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = 7 })
+        summary.addView(statCard("আজকের রিমাইন্ডার", todayCount.toString(), AppColors.orange), LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = 7 })
         summary.addView(statCard("আসন্ন", upcomingCount.toString(), AppColors.green), LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = 7 })
-        summary.addView(statCard("আজ", todayCount.toString(), AppColors.orange), LinearLayout.LayoutParams(0, -2, 1f))
+        summary.addView(statCard("মোট", all.size.toString(), AppColors.primary), LinearLayout.LayoutParams(0, -2, 1f))
         val shown = all.filter {
             when (filter) {
                 "আসন্ন" -> !it.completed && it.timeMillis >= System.currentTimeMillis()
@@ -179,7 +194,7 @@ class RemindersScreen(private val context: Context) {
         return card
     }
 
-    private fun showEditor(existing: Reminder?) {
+    private fun showEditor(existing: Reminder?, initialType: String? = null) {
         var selectedTime = existing?.timeMillis ?: (System.currentTimeMillis() + 60L * 60L * 1000L)
         val form = UiKit.vertical(context, AppColors.white).apply { setPadding(18, 8, 18, 4) }
         val titleInput = EditText(context).apply {
@@ -191,7 +206,7 @@ class RemindersScreen(private val context: Context) {
         val typeSpinner = Spinner(context)
         val types = listOf("আবেদনের শেষ তারিখ", "আবেদন ফি জমা", "প্রবেশপত্র ডাউনলোড", "পরীক্ষার তারিখ", "ভাইভা / ব্যবহারিক পরীক্ষা", "অন্যান্য")
         typeSpinner.adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
-        val oldIndex = types.indexOf(existing?.type).coerceAtLeast(0)
+        val oldIndex = types.indexOf(existing?.type ?: initialType).coerceAtLeast(0)
         typeSpinner.setSelection(oldIndex)
         val noteInput = EditText(context).apply {
             hint = "নোট (ঐচ্ছিক)"
