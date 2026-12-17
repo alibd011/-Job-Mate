@@ -5,13 +5,13 @@ import android.view.Gravity
 import android.widget.LinearLayout
 import android.widget.TextView
 
-class ProfileSectionScreen(context: Context, section: ProfileSection) : LinearLayout(context) {
+class ProfileSectionScreen(context: Context, section: ProfileSection, onClose: () -> Unit) : LinearLayout(context) {
     init {
         orientation = VERTICAL
         setPadding(20, 28, 20, 20)
         setBackgroundColor(AppColors.background)
         addView(UiKit.text(context, "‹   প্রোফাইলে ফিরুন", 14f, AppColors.primary, true).apply {
-            setOnClickListener { (parent as? android.view.ViewGroup)?.let { (it.parent as? android.view.ViewGroup)?.removeView(it) } }
+            setOnClickListener { onClose() }
         })
         UiKit.addGap(this, 20)
         addView(UiKit.sectionTitle(context, section.title, section.subtitle))
