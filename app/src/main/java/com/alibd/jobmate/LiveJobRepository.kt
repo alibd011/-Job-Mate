@@ -7,6 +7,7 @@ import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 enum class JobGroup { GOVERNMENT, BANK, PRIVATE, OTHER }
 
@@ -155,10 +156,22 @@ object LiveJobRepository {
 
     private fun parseApiDate(value: String?): Long? {
         if (value.isNullOrBlank() || value == "null") return null
-        try {
-            val iso = java.time.Instant.parse(value).toEpochMilli()
-            return iso
-        } catch (_: Exception) { }
+        val formats = listOf(
+            "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+            "yyyy-MM-dd'T'HH:mm:ss'Z'",
+            "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+            "yyyy-MM-dd'T'HH:mm:ssXXX",
+            "yyyy-MM-dd"
+        )
+        formats.forEach { pattern ->
+            try {
+                val formatter = SimpleDateFormat(pattern, Locale.US).apply {
+                    isLenient = false
+                    if (pattern.endsWith("'Z'")) timeZone = TimeZone.getTimeZone("UTC")
+                }
+                return formatter.parse(value)?.time
+            } catch (_: Exception) { }
+        }
         return parseDate(value)
     }
 
