@@ -237,10 +237,12 @@ class ToolsScreen(private val context: Context, private val close: () -> Unit) {
     }
 
 
-    private fun openRenderer(uri: Uri): Pair<android.graphics.pdf.PdfRenderer, android.os.ParcelFileDescriptor>? = try {
-        val fd = context.contentResolver.openFileDescriptor(uri, "r") ?: return null
-        android.graphics.pdf.PdfRenderer(fd) to fd
-    } catch (e: Exception) { toast("PDF পড়া যায়নি: " + e.message); null }
+    private fun openRenderer(uri: Uri): Pair<android.graphics.pdf.PdfRenderer, android.os.ParcelFileDescriptor>? {
+        return try {
+            val fd = context.contentResolver.openFileDescriptor(uri, "r") ?: return null
+            android.graphics.pdf.PdfRenderer(fd) to fd
+        } catch (e: Exception) { toast("PDF পড়া যায়নি: " + e.message); null }
+    }
 
     private fun showPdfInfo(uri: Uri) {
         val pair = openRenderer(uri) ?: return
