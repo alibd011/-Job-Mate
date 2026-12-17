@@ -17,6 +17,7 @@ import com.google.mlkit.nl.translate.DownloadConditions
 import com.google.mlkit.nl.translate.TranslateLanguage
 import com.google.mlkit.nl.translate.Translation
 import com.google.mlkit.nl.translate.TranslatorOptions
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -214,7 +215,7 @@ class LanguageToolsScreen(private val context: Context, private val close: () ->
             }
             output.text = if (english) "Searching..." else "অর্থ খোঁজা হচ্ছে..."
             runNetwork(output, if (english) "Could not find this word." else "শব্দটির অর্থ পাওয়া যায়নি।") {
-                val json = JSONObject(URL("https://api.dictionaryapi.dev/api/v2/entries/en/" + word).readText())
+                val json = JSONArray(URL("https://api.dictionaryapi.dev/api/v2/entries/en/" + word).readText())
                 val entry = json.optJSONObject(0) ?: JSONObject()
                 val meanings = entry.optJSONArray("meanings")
                 val lines = mutableListOf<String>()
