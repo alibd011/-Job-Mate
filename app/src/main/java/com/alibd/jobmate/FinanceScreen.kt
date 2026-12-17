@@ -23,7 +23,7 @@ class FinanceScreen(private val context: Context, private val close: () -> Unit)
     private lateinit var entries: LinearLayout
 
     fun create(): View {
-        val page = UiKit.vertical(context).apply { setPadding(16, 14, 16, 20) }
+        val page = UiKit.vertical(context).apply { setPadding(UiKit.dp(context, 16), UiKit.dp(context, 14), UiKit.dp(context, 16), UiKit.dp(context, 20)) }
         val scroll = UiKit.scroll(context, page)
         val header = UiKit.horizontal(context)
         header.addView(UiKit.sectionTitle(context, "আমার হিসাব", "আয়, দৈনিক খরচ ও আবেদন ফি"), LinearLayout.LayoutParams(0, -2, 1f))
@@ -38,7 +38,7 @@ class FinanceScreen(private val context: Context, private val close: () -> Unit)
             text = "বাজেট ও সঞ্চয়  →"; textSize = 12f; setTypeface(typeface, Typeface.BOLD)
             setTextColor(AppColors.green); gravity = Gravity.CENTER
             background = UiKit.rounded(AppColors.greenLight, 10, AppColors.greenLight)
-            setPadding(12, 11, 12, 11)
+            setPadding(UiKit.dp(context, 12), UiKit.dp(context, 11), UiKit.dp(context, 12), UiKit.dp(context, 11))
             setOnClickListener {
                 val dialog = android.app.Dialog(context)
                 dialog.setContentView(BudgetSavingsScreen(context) { dialog.dismiss() }.create())
@@ -97,7 +97,7 @@ class FinanceScreen(private val context: Context, private val close: () -> Unit)
             val color = if (entry.type == "আয়") AppColors.green else AppColors.orange
             row.addView(UiKit.text(context, "$sign ৳${money(entry.amount)}", 12f, color, true)); card.addView(row)
             val date = SimpleDateFormat("dd MMM yyyy", Locale("bn", "BD")).format(Date(entry.timeMillis))
-            card.addView(UiKit.text(context, "${entry.category} · ${entry.method} · $date", 9.5f, AppColors.muted).apply { setPadding(0, 4, 0, 0) })
+            card.addView(UiKit.text(context, "${entry.category} · ${entry.method} · $date", 9.5f, AppColors.muted).apply { setPadding(UiKit.dp(context, 0), UiKit.dp(context, 4), UiKit.dp(context, 0), UiKit.dp(context, 0)) })
             val actions = UiKit.horizontal(context).apply { gravity = Gravity.END }
             actions.addView(smallAction("সম্পাদনা") { showEditor(entry.type, entry) })
             actions.addView(smallAction("মুছুন") {
@@ -114,12 +114,12 @@ class FinanceScreen(private val context: Context, private val close: () -> Unit)
     }
 
     private fun smallAction(label: String, click: () -> Unit) = Button(context).apply {
-        text = label; textSize = 9f; isAllCaps = false; setTextColor(AppColors.primary); setPadding(5, 0, 5, 0)
+        text = label; textSize = 9f; isAllCaps = false; setTextColor(AppColors.primary); setPadding(UiKit.dp(context, 5), UiKit.dp(context, 0), UiKit.dp(context, 5), UiKit.dp(context, 0))
         minHeight = 30; minimumHeight = 30; setOnClickListener { click() }
     }
 
     private fun showEditor(type: String, existing: FinanceEntry? = null) {
-        val form = UiKit.vertical(context, AppColors.white).apply { setPadding(8, 4, 8, 2) }
+        val form = UiKit.vertical(context, AppColors.white).apply { setPadding(UiKit.dp(context, 8), UiKit.dp(context, 4), UiKit.dp(context, 8), UiKit.dp(context, 2)) }
         val amount = EditText(context).apply {
             hint = "টাকার পরিমাণ"; inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
             setText(existing?.amount?.let { if (it % 1.0 == 0.0) it.toLong().toString() else it.toString() } ?: "")
