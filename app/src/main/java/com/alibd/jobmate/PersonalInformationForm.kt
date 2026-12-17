@@ -105,8 +105,8 @@ class PersonalInformationForm(private val formContext: Context) : LinearLayout(f
         value.setOnClickListener {
             val now = Calendar.getInstance()
             DatePickerDialog(formContext, { _, year, month, day ->
-                text = "%02d/%02d/%04d".format(day, month + 1, year)
-                setTextColor(AppColors.ink)
+                value.text = "%02d/%02d/%04d".format(day, month + 1, year)
+                value.setTextColor(AppColors.ink)
             }, now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH)).show()
         }
         addView(value, UiKit.params(-1, 48, 5))
