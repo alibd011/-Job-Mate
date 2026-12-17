@@ -29,7 +29,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
 
         val top = UiKit.horizontal(context)
         val brand = UiKit.vertical(context)
-        brand.addView(UiKit.text(context, "Ali Jobmate", 21f, AppColors.ink, true))
+        brand.addView(UiKit.text(context, "Job Mate", 21f, AppColors.ink, true))
         brand.addView(UiKit.text(context,
             if (english) "Your career companion" else "আপনার ক্যারিয়ারের সহযাত্রী",
             11f, AppColors.muted))
@@ -127,7 +127,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
         page.addView(sectionLabel(if (english) "MORE" else "অন্যান্য"))
         UiKit.addGap(page, 9)
         page.addView(actionRow(
-            if (english) "Share Ali Jobmate" else "Ali Jobmate শেয়ার করুন",
+            if (english) "Share Job Mate" else "Job Mate শেয়ার করুন",
             if (english) "Invite friends to use the app" else "বন্ধুদের অ্যাপটি ব্যবহারের আমন্ত্রণ জানান",
             "↗"
         ) { shareApp() })
@@ -163,7 +163,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
         ) { nav.openRateApp() })
         UiKit.addGap(page, 7)
         page.addView(actionRow(
-            if (english) "About Ali Jobmate" else "Ali Jobmate সম্পর্কে",
+            if (english) "About Job Mate" else "Job Mate সম্পর্কে",
             if (english) "App information" else "অ্যাপের তথ্য",
             "i"
         ) { nav.openAbout() })
@@ -176,7 +176,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
             showLogoutConfirmation()
         })
         UiKit.addGap(page, 14)
-        page.addView(UiKit.text(context, "Ali Jobmate", 11f, AppColors.muted, true).apply {
+        page.addView(UiKit.text(context, "Job Mate", 11f, AppColors.muted, true).apply {
             gravity = Gravity.CENTER
         })
 
@@ -233,9 +233,9 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
 
     private fun shareApp() {
         val message = if (english) {
-            "Try Ali Jobmate — your career companion for job circulars, CV building and job preparation."
+            "Try Job Mate — your career companion for job circulars, CV building and job preparation."
         } else {
-            "Ali Jobmate ব্যবহার করে দেখুন — চাকরির সার্কুলার, CV তৈরি ও চাকরির প্রস্তুতির জন্য আপনার ক্যারিয়ার সহযাত্রী।"
+            "Job Mate ব্যবহার করে দেখুন — চাকরির সার্কুলার, CV তৈরি ও চাকরির প্রস্তুতির জন্য আপনার ক্যারিয়ার সহযাত্রী।"
         }
         try {
             val intent = Intent(Intent.ACTION_SEND).apply {
@@ -244,7 +244,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
             }
             context.startActivity(Intent.createChooser(
                 intent,
-                if (english) "Share Ali Jobmate" else "Ali Jobmate শেয়ার করুন"
+                if (english) "Share Job Mate" else "Job Mate শেয়ার করুন"
             ))
         } catch (_: Exception) {
             showInfo(if (english) "Unable to open the share menu." else "শেয়ার মেনু খোলা যায়নি।")
@@ -255,8 +255,8 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
         AlertDialog.Builder(context)
             .setTitle(if (english) "Logout" else "লগআউট")
             .setMessage(
-                if (english) "Do you want to log out of Ali Jobmate?" 
-                else "আপনি কি Ali Jobmate থেকে লগআউট করতে চান?"
+                if (english) "Do you want to log out of Job Mate?" 
+                else "আপনি কি Job Mate থেকে লগআউট করতে চান?"
             )
             .setNegativeButton(if (english) "Cancel" else "বাতিল", null)
             .setPositiveButton(if (english) "Logout" else "লগআউট") { _, _ ->
