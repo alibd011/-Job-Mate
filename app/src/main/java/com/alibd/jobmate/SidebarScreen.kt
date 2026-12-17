@@ -59,7 +59,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
         profileCard.addView(completion)
         UiKit.addGap(profileCard, 7)
         profileCard.addView(View(context).apply {
-            background = UiKit.rounded(0x665FFFFFF.toInt(), 8)
+            background = UiKit.rounded(0x66FFFFFF.toInt(), 8)
         }, LinearLayout.LayoutParams(-1, 6))
         page.addView(profileCard)
 
