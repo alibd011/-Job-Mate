@@ -138,12 +138,16 @@ class EducationExperienceForm(private val ctx: Context) : LinearLayout(ctx) {
             top.addView(UiKit.text(ctx, "${item.degree} • ${item.passingYear}", 13f, AppColors.ink, true),
                 LayoutParams(0, -2, 1f))
             top.addView(UiKit.text(ctx, "Edit", 11f, AppColors.primary, true).apply {
-                setPadding(UiKit.dp(ctx, 8), UiKit.dp(ctx, 5), UiKit.dp(ctx, 8), UiKit.dp(ctx, 5))
+                setPadding(UiKit.dp(ctx, 12), UiKit.dp(ctx, 10), UiKit.dp(ctx, 12), UiKit.dp(ctx, 10))
+                minimumHeight = UiKit.dp(ctx, 44)
+                gravity = Gravity.CENTER
                 isClickable = true
                 setOnClickListener { loadRecord(index) }
             })
             top.addView(UiKit.text(ctx, "Delete", 11f, AppColors.orange, true).apply {
-                setPadding(UiKit.dp(ctx, 8), UiKit.dp(ctx, 5), UiKit.dp(ctx, 0), UiKit.dp(ctx, 5))
+                setPadding(UiKit.dp(ctx, 12), UiKit.dp(ctx, 10), UiKit.dp(ctx, 12), UiKit.dp(ctx, 10))
+                minimumHeight = UiKit.dp(ctx, 44)
+                gravity = Gravity.CENTER
                 isClickable = true
                 setOnClickListener {
                     records.removeAt(index)
