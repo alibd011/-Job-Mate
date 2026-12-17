@@ -25,7 +25,7 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
         val tiles = UiKit.vertical(context)
         val items = listOf(
             QuickAccessItem("Image, PDF & Text Tools", "Resize · Convert · Compress · Edit", "▧") { nav.openTools() },
-            QuickAccessItem("CV / Resume", "Create · Edit · Download", "▤") { },
+            QuickAccessItem("CV / Resume", "Create · Edit · Download", "▤") { nav.openCvResume() },
             QuickAccessItem("Job Preparation", "MCQ · Model Test · Previous Questions", "✓") { },
             QuickAccessItem("Job Reminders", "Deadline · Fee · Admit · Exam", "◷") { nav.openReminders() },
             QuickAccessItem("Language Tools", "Dictionary · Translate · Grammar", "文") { },
