@@ -11,7 +11,8 @@ import android.widget.Toast
 
 class PrivacySecurityScreen(
     private val context: Context,
-    private val onClose: () -> Unit
+    private val onClose: () -> Unit,
+    private val onOpenPermissions: () -> Unit
 ) {
     private val english get() = AppPreferences.isEnglish(context)
 
@@ -41,9 +42,9 @@ class PrivacySecurityScreen(
         page.addView(infoCard(
             "◈",
             if (english) "App Permissions" else "অ্যাপের অনুমতি",
-            if (english) "Review or change permissions granted to Ali Jobmate in Android settings." else "Android Settings থেকে Ali Jobmate-এর অনুমতি দেখুন বা পরিবর্তন করুন।",
+            if (english) "Review what access the app uses and manage permissions." else "অ্যাপের অনুমতি সম্পর্কে জানুন এবং নিয়ন্ত্রণ করুন।",
             if (english) "Manage Permissions" else "অনুমতি পরিচালনা করুন"
-        ) { openAppDetails() })
+        ) { onOpenPermissions() })
         UiKit.addGap(page, 10)
 
         page.addView(infoCard(
