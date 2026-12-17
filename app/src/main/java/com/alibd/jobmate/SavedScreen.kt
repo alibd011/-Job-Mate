@@ -13,13 +13,13 @@ class SavedScreen(private val context: Context, private val nav: AppNavigator) {
     fun create(): View {
         val page = UiKit.page(context)
         page.addView(UiKit.sectionTitle(context, "সংরক্ষিত", "চাকরি ও আবেদন এক জায়গায় গুছিয়ে রাখুন"))
-        UiKit.addGap(page, 16)
+        UiKit.addGap(page, 10)
 
         val tabs = UiKit.horizontal(context).apply {
-            setPadding(4, 4, 4, 4)
+            setPadding(2, 2, 2, 2)
             background = UiKit.rounded(0xFFF0EEF7.toInt(), 14, 0xFFF0EEF7.toInt())
         }
-        tabs.addView(tab("সংরক্ষিত চাকরি", 0), LinearLayout.LayoutParams(0, 42, 1f))
+        tabs.addView(tab("সংরক্ষিত চাকরি", 0), LinearLayout.LayoutParams(0, 34, 1f))
         tabs.addView(tab("আমার আবেদন", 1), LinearLayout.LayoutParams(0, 42, 1f))
         page.addView(tabs)
         UiKit.addGap(page, 16)
@@ -57,20 +57,20 @@ class SavedScreen(private val context: Context, private val nav: AppNavigator) {
     private fun renderContent() {
         if (!::content.isInitialized) return
         content.removeAllViews()
-        val card = UiKit.card(context, 22)
+        val card = UiKit.card(context, 16).apply { setPadding(12, 12, 12, 12) }
         val symbol = if (selected == 0) "♡" else "▣"
         card.addView(UiKit.text(context, symbol, 32f, AppColors.primary, true).apply {
             gravity = Gravity.CENTER
             background = UiKit.rounded(AppColors.primaryLight, 20)
-        }, LinearLayout.LayoutParams(62, 62).apply { gravity = Gravity.CENTER_HORIZONTAL })
-        UiKit.addGap(card, 14)
+        }, LinearLayout.LayoutParams(48, 48).apply { gravity = Gravity.CENTER_HORIZONTAL })
+        UiKit.addGap(card, 9)
         card.addView(UiKit.text(context,
             if (selected == 0) "এখনো কোনো চাকরি সংরক্ষণ করেননি" else "এখনো কোনো আবেদন যোগ করা হয়নি",
             15f, AppColors.ink, true).apply { gravity = Gravity.CENTER })
         card.addView(UiKit.text(context,
             if (selected == 0) "চাকরির তালিকা থেকে পছন্দের সার্কুলার সংরক্ষণ করলে এখানে পাবেন।" else "আপনার আবেদন করা চাকরিগুলো এখানে গুছিয়ে রাখতে পারবেন।",
             11f, AppColors.muted).apply { gravity = Gravity.CENTER; setPadding(4, 7, 4, 0) })
-        UiKit.addGap(card, 15)
+        UiKit.addGap(card, 9)
         card.addView(UiKit.text(context,
             if (selected == 0) "চাকরি খুঁজুন  →" else "চাকরির তালিকা দেখুন  →",
             12f, AppColors.primary, true).apply {
@@ -78,7 +78,7 @@ class SavedScreen(private val context: Context, private val nav: AppNavigator) {
             setOnClickListener { nav.openTab(AppTab.JOBS) }
         })
         content.addView(card)
-        UiKit.addGap(content, 12)
+        UiKit.addGap(content, 8)
         if (selected == 1) {
             content.addView(UiKit.actionRow(context, "আবেদনের তথ্য", "প্রতিষ্ঠান, পদ, আবেদন তারিখ ও স্ট্যাটাস", "＋") {
                 nav.openTab(AppTab.JOBS)
