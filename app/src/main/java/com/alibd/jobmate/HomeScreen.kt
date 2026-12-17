@@ -2,7 +2,6 @@ package com.alibd.jobmate
 
 import android.content.Context
 import android.view.View
-import android.widget.LinearLayout
 
 class HomeScreen(private val context: Context, private val nav: AppNavigator) {
     fun create(): View {
@@ -11,8 +10,8 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
         page.addView(UiKit.text(context, "আপনার পছন্দের চাকরি খুঁজে নিন সহজেই", 13f, AppColors.muted))
         UiKit.addGap(page, 18)
         val hero = UiKit.card(context, 20).apply { background = UiKit.rounded(AppColors.primary, 20) }
-        hero.addView(UiKit.text(context, "আপনার পরবর্তী ক্যারিয়ার
-শুরু হোক এখান থেকেই", 22f, AppColors.white, true))
+        hero.addView(UiKit.text(context, """আপনার পরবর্তী ক্যারিয়ার
+শুরু হোক এখান থেকেই""", 22f, AppColors.white, true))
         hero.addView(UiKit.text(context, "চাকরির প্রস্তুতি, আবেদন ও নোটিশ—সব এক জায়গায়।", 12f, 0xFFE9E4FF.toInt()))
         UiKit.addGap(hero, 14)
         hero.addView(UiKit.text(context, "চাকরি দেখুন  →", 14f, AppColors.white, true).apply {
