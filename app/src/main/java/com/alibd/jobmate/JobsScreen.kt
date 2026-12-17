@@ -76,6 +76,19 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
             "অগ্রাধিকার: Teletalk ও সরকারি  •  ব্যাংক  •  Bdjobs ও অন্যান্য",
             9.5f, AppColors.muted).apply { setPadding(2, 0, 2, 0) }
         page.addView(priority)
+        UiKit.addGap(page, 7)
+        page.addView(UiKit.actionRow(
+            context,
+            "Teletalk-এর সব Live আবেদন দেখুন",
+            "তালিকার কোনো তথ্য না এলে অফিসিয়াল Alljobs পোর্টাল খুলুন",
+            "↗"
+        ) {
+            try {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://alljobs.teletalk.com.bd/bn/")))
+            } catch (_: Exception) {
+                Toast.makeText(context, "Teletalk পোর্টাল খোলা যাচ্ছে না", Toast.LENGTH_SHORT).show()
+            }
+        })
         UiKit.addGap(page, 8)
 
         val countRow = UiKit.horizontal(context).apply { gravity = Gravity.CENTER_VERTICAL }
