@@ -47,6 +47,35 @@ object ProfileMediaStore {
         return SavedMedia(file.absolutePath, bytes.size.toLong(), targetWidth, targetHeight)
     }
 
+
+    fun saveBitmap(context: Context, bitmap: Bitmap, type: String): SavedMedia {
+        val photo = type == "photo"
+        val targetWidth = 300
+        val targetHeight = if (photo) 300 else 80
+        val maxBytes = if (photo) 100 * 1024 else 50 * 1024
+        val scaled = Bitmap.createScaledBitmap(bitmap, targetWidth, targetHeight, true)
+        var quality = 92
+        var bytes: ByteArray
+        do {
+            val output = ByteArrayOutputStream()
+            scaled.compress(Bitmap.CompressFormat.JPEG, quality, output)
+            bytes = output.toByteArray()
+            quality -= 5
+        } while (bytes.size > maxBytes && quality >= 5)
+        if (bytes.size > maxBytes) {
+            if (scaled !== bitmap) scaled.recycle()
+            throw IllegalArgumentException("নির্ধারিত ফাইল সাইজের নিচে আনা যায়নি। অন্য ছবি দিন।")
+        }
+        val file = File(context.filesDir, if (photo) "profile_photo.jpg" else "profile_signature.jpg")
+        file.writeBytes(bytes)
+        context.getSharedPreferences("profile_media", Context.MODE_PRIVATE).edit()
+            .putString("${type}_path", file.absolutePath)
+            .putLong("${type}_bytes", bytes.size.toLong())
+            .apply()
+        if (scaled !== bitmap) scaled.recycle()
+        return SavedMedia(file.absolutePath, bytes.size.toLong(), targetWidth, targetHeight)
+    }
+
     fun path(context: Context, type: String): String? =
         context.getSharedPreferences("profile_media", Context.MODE_PRIVATE)
             .getString("${type}_path", null)?.takeIf { File(it).exists() }
