@@ -20,16 +20,28 @@ class ContactInformationForm(private val formContext: Context) : LinearLayout(fo
     fun save(): Boolean {
         val mobile = mobileField.text.toString().trim()
         val email = emailField.text.toString().trim()
+        var valid = true
         if (mobile.isNotBlank() && mobile.filter { it.isDigit() }.length !in 10..15) {
-            mobileField.error = "Enter a valid mobile number"
-            return false
+            mobileField.error = "সঠিক মোবাইল নম্বর লিখুন"
+            mobileField.background = UiKit.rounded(AppColors.white, 12, 0xFFD93025.toInt())
+            valid = false
+        } else {
+            mobileField.error = null
+            mobileField.background = UiKit.rounded(AppColors.white, 12, AppColors.border)
         }
         if (email.isNotBlank() && !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            emailField.error = "Enter a valid email address"
-            return false
+            emailField.error = "সঠিক ইমেইল ঠিকানা লিখুন"
+            emailField.background = UiKit.rounded(AppColors.white, 12, 0xFFD93025.toInt())
+            valid = false
+        } else {
+            emailField.error = null
+            emailField.background = UiKit.rounded(AppColors.white, 12, AppColors.border)
         }
-        ContactInformationStore.save(formContext, ContactInformation(mobile, email))
-        return true
+        if (!valid) return false
+        return try {
+            ContactInformationStore.save(formContext, ContactInformation(mobile, email))
+            true
+        } catch (_: Exception) { false }
     }
 
     private fun field(label: String, hintText: String, type: Int): EditText {
