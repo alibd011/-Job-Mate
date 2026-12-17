@@ -3,6 +3,7 @@ package com.alibd.jobmate
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.view.Gravity
 import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.EditText
@@ -12,36 +13,18 @@ import android.widget.Toast
 
 class LanguageToolsScreen(private val context: Context, private val close: () -> Unit) {
     private data class Language(val name: String, val code: String)
-
     private val languages = listOf(
-        Language("Auto Detect", "auto"),
-        Language("বাংলা", "bn"),
-        Language("English", "en"),
-        Language("Hindi", "hi"),
-        Language("Urdu", "ur"),
-        Language("Arabic", "ar"),
-        Language("Chinese (Simplified)", "zh-CN"),
-        Language("Chinese (Traditional)", "zh-TW"),
-        Language("Japanese", "ja"),
-        Language("Korean", "ko"),
-        Language("French", "fr"),
-        Language("Spanish", "es"),
-        Language("German", "de"),
-        Language("Portuguese", "pt"),
-        Language("Russian", "ru"),
-        Language("Italian", "it"),
-        Language("Turkish", "tr"),
-        Language("Thai", "th"),
-        Language("Indonesian", "id"),
-        Language("Malay", "ms"),
-        Language("Nepali", "ne"),
-        Language("Persian", "fa"),
-        Language("Vietnamese", "vi"),
-        Language("Dutch", "nl"),
-        Language("Polish", "pl"),
-        Language("Sinhala", "si")
+        Language("Auto Detect", "auto"), Language("বাংলা", "bn"),
+        Language("English", "en"), Language("Hindi", "hi"), Language("Urdu", "ur"),
+        Language("Arabic", "ar"), Language("Chinese (Simplified)", "zh-CN"),
+        Language("Chinese (Traditional)", "zh-TW"), Language("Japanese", "ja"),
+        Language("Korean", "ko"), Language("French", "fr"), Language("Spanish", "es"),
+        Language("German", "de"), Language("Portuguese", "pt"), Language("Russian", "ru"),
+        Language("Italian", "it"), Language("Turkish", "tr"), Language("Thai", "th"),
+        Language("Indonesian", "id"), Language("Malay", "ms"), Language("Nepali", "ne"),
+        Language("Persian", "fa"), Language("Vietnamese", "vi"), Language("Dutch", "nl"),
+        Language("Polish", "pl"), Language("Sinhala", "si")
     )
-
     private lateinit var sourceSpinner: Spinner
     private lateinit var targetSpinner: Spinner
     private lateinit var input: EditText
@@ -59,18 +42,17 @@ class LanguageToolsScreen(private val context: Context, private val close: () ->
         page.addView(UiKit.text(context, "অনুবাদ, শব্দের অর্থ ও লেখার সহায়তা", 11f, AppColors.muted))
         UiKit.addGap(page, 14)
 
-        val translateCard = UiKit.card(context, 14)
-        translateCard.addView(UiKit.text(context, "Translate · বহু ভাষায় অনুবাদ", 15f, AppColors.ink, true))
-        translateCard.addView(UiKit.text(context, "২৬টি ভাষা থেকে নির্বাচন করুন", 10f, AppColors.muted))
-        UiKit.addGap(translateCard, 10)
-
+        val card = UiKit.card(context, 14)
+        card.addView(UiKit.text(context, "Translate · বহু ভাষায় অনুবাদ", 15f, AppColors.ink, true))
+        card.addView(UiKit.text(context, "২৬টি ভাষা থেকে নির্বাচন করুন", 10f, AppColors.muted))
+        UiKit.addGap(card, 10)
         sourceSpinner = languageSpinner()
         targetSpinner = languageSpinner()
         sourceSpinner.setSelection(0)
         targetSpinner.setSelection(2)
-        translateCard.addView(UiKit.text(context, "From Language", 10f, AppColors.muted, true))
-        translateCard.addView(sourceSpinner)
-        val swap = UiKit.text(context, "⇅  ভাষা অদলবদল", 11f, AppColors.green, true).apply {
+        card.addView(UiKit.text(context, "From Language", 10f, AppColors.muted, true))
+        card.addView(sourceSpinner)
+        card.addView(UiKit.text(context, "⇅  ভাষা অদলবদল", 11f, AppColors.green, true).apply {
             setPadding(0, 7, 0, 7)
             setOnClickListener {
                 val from = sourceSpinner.selectedItemPosition
@@ -78,11 +60,10 @@ class LanguageToolsScreen(private val context: Context, private val close: () ->
                 sourceSpinner.setSelection(if (to == 0) 1 else to)
                 targetSpinner.setSelection(if (from == 0) 2 else from)
             }
-        }
-        translateCard.addView(swap)
-        translateCard.addView(UiKit.text(context, "To Language", 10f, AppColors.muted, true))
-        translateCard.addView(targetSpinner)
-        UiKit.addGap(translateCard, 8)
+        })
+        card.addView(UiKit.text(context, "To Language", 10f, AppColors.muted, true))
+        card.addView(targetSpinner)
+        UiKit.addGap(card, 8)
 
         input = EditText(context).apply {
             hint = "এখানে অনুবাদের জন্য লেখা লিখুন..."
@@ -91,30 +72,22 @@ class LanguageToolsScreen(private val context: Context, private val close: () ->
             textSize = 14f
             setPadding(12, 10, 12, 10)
             background = UiKit.rounded(AppColors.background, 10, AppColors.border)
-            gravity = android.view.Gravity.TOP or android.view.Gravity.START
+            gravity = Gravity.TOP or Gravity.START
         }
-        translateCard.addView(input, LinearLayout.LayoutParams(-1, -2))
-        UiKit.addGap(translateCard, 10)
-        translateCard.addView(UiKit.text(context, "Translate  →", 14f, AppColors.white, true).apply {\n            gravity = android.view.Gravity.CENTER\n            setPadding(12, 12, 12, 12)\n            background = UiKit.rounded(AppColors.green, 10, AppColors.green)\n            isClickable = true\n            isFocusable = true\n            setOnClickListener {
-            val text = input.text?.toString()?.trim().orEmpty()
-            if (text.isBlank()) {
-                Toast.makeText(context, "অনুবাদের জন্য লেখা লিখুন", Toast.LENGTH_SHORT).show()
-            } else {
-                val from = languages[sourceSpinner.selectedItemPosition].code
-                val to = languages[targetSpinner.selectedItemPosition].code
-                if (to == "auto") {
-                    Toast.makeText(context, "To Language নির্বাচন করুন", Toast.LENGTH_SHORT).show()
-                } else {
-                    val url = Uri.parse("https://translate.google.com/?sl=$from&tl=$to&text=" +
-                        Uri.encode(text) + "&op=translate")
-                    openUrl(url)
-                }
-            }
-        })
-        translateCard.addView(UiKit.text(context,
-            "অনুবাদ Google Translate-এ খুলবে। লেখা অনুবাদের জন্য অনলাইন সংযোগ প্রয়োজন।",
-            9.5f, AppColors.muted))
-        page.addView(translateCard)
+        card.addView(input, LinearLayout.LayoutParams(-1, -2))
+        UiKit.addGap(card, 10)
+        val translateButton = UiKit.text(context, "Translate  →", 14f, AppColors.white, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(12, 12, 12, 12)
+            background = UiKit.rounded(AppColors.green, 10, AppColors.green)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { translate() }
+        }
+        card.addView(translateButton)
+        card.addView(UiKit.text(context,
+            "অনুবাদ Google Translate-এ খুলবে। অনলাইন সংযোগ প্রয়োজন।", 9.5f, AppColors.muted))
+        page.addView(card)
         UiKit.addGap(page, 12)
 
         page.addView(UiKit.text(context, "অন্যান্য Language Tools", 14f, AppColors.ink, true))
@@ -132,17 +105,32 @@ class LanguageToolsScreen(private val context: Context, private val close: () ->
         })
         UiKit.addGap(page, 12)
         page.addView(UiKit.text(context,
-            "নোট: অনুবাদ ও অনলাইন যাচাইয়ের সময় লেখা সংশ্লিষ্ট অনলাইন সেবায় পাঠানো হতে পারে।",
+            "নোট: অনলাইন সেবায় পাঠানো লেখার গোপনীয়তা সংশ্লিষ্ট সেবার নীতির ওপর নির্ভর করে।",
             9.5f, AppColors.muted))
         return UiKit.scroll(context, page)
     }
 
-    private fun languageSpinner(): Spinner {
-        val spinner = Spinner(context)
-        val names = languages.map { it.name }
-        spinner.adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, names)
-        return spinner
+    private fun translate() {
+        val text = input.text?.toString()?.trim().orEmpty()
+        if (text.isBlank()) {
+            Toast.makeText(context, "অনুবাদের জন্য লেখা লিখুন", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val from = languages[sourceSpinner.selectedItemPosition].code
+        val to = languages[targetSpinner.selectedItemPosition].code
+        if (to == "auto") {
+            Toast.makeText(context, "To Language নির্বাচন করুন", Toast.LENGTH_SHORT).show()
+            return
+        }
+        openUrl(Uri.parse("https://translate.google.com/?sl=$from&tl=$to&text=" +
+            Uri.encode(text) + "&op=translate"))
     }
+
+    private fun languageSpinner(): Spinner =
+        Spinner(context).apply {
+            adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item,
+                languages.map { it.name })
+        }
 
     private fun openSearch(topic: String) {
         val query = input.text?.toString()?.trim().orEmpty()
