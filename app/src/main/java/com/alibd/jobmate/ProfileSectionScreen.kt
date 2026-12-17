@@ -20,10 +20,20 @@ class ProfileSectionScreen(
         setPadding(UiKit.dp(context, 18), UiKit.dp(context, 18), UiKit.dp(context, 18), UiKit.dp(context, 16))
         setBackgroundColor(AppColors.background)
 
-        addView(UiKit.text(context, "‹   প্রোফাইলে ফিরুন", 14f, AppColors.primary, true).apply {
+        val header = UiKit.horizontal(context).apply { gravity = Gravity.CENTER_VERTICAL }
+        header.addView(UiKit.text(context, "‹   প্রোফাইলে ফিরুন", 14f, AppColors.primary, true).apply {
             setPadding(UiKit.dp(context, 2), UiKit.dp(context, 8), UiKit.dp(context, 2), UiKit.dp(context, 8))
             setOnClickListener { onClose() }
-        })
+        }, LayoutParams(0, -2, 1f))
+        header.addView(UiKit.text(context, "×", 25f, AppColors.muted, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(UiKit.dp(context, 10), UiKit.dp(context, 2), UiKit.dp(context, 10), UiKit.dp(context, 2))
+            background = UiKit.rounded(AppColors.white, 20, AppColors.border)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { onClose() }
+        }, LayoutParams(UiKit.dp(context, 42), UiKit.dp(context, 42)))
+        addView(header)
 
         val scroll = ScrollView(context).apply { isFillViewport = true }
         val body = UiKit.vertical(context)
