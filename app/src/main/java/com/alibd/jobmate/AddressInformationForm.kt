@@ -102,9 +102,9 @@ private class AddressFields(
         val view = Spinner(context).apply {
             adapter = adapter(options)
             background = UiKit.rounded(AppColors.white, 12, AppColors.border)
-            setPadding(10, 0, 10, 0)
+            setPadding(UiKit.dp(formContext, 10), UiKit.dp(formContext, 0), UiKit.dp(formContext, 10), UiKit.dp(formContext, 0))
         }
-        parent.addView(view, UiKit.params(-1, 50, 5))
+        parent.addView(view, UiKit.params(-1, UiKit.dp(formContext, 54), UiKit.dp(formContext, 5)))
         UiKit.addGap(parent, 10)
         return view
     }
@@ -116,10 +116,10 @@ private class AddressFields(
             inputType = type
             textSize = 14f
             setSingleLine(true)
-            setPadding(14, 8, 14, 8)
+            setPadding(UiKit.dp(formContext, 14), UiKit.dp(formContext, 8), UiKit.dp(formContext, 14), UiKit.dp(formContext, 8))
             background = UiKit.rounded(AppColors.white, 12, AppColors.border)
         }
-        parent.addView(field, UiKit.params(-1, 48, 5))
+        parent.addView(field, UiKit.params(-1, UiKit.dp(formContext, 54), UiKit.dp(formContext, 5)))
         UiKit.addGap(parent, 10)
         return field
     }
