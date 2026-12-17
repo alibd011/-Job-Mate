@@ -77,7 +77,7 @@ class MainActivity : Activity(), AppNavigator {
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
-    override fun openTools() {
+    override fun openCvResume() {\n        val dialog = android.app.Dialog(this)\n        dialog.setContentView(CvResumeScreen(this) { dialog.dismiss() }.create())\n        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)\n        dialog.show()\n        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)\n    }\n\n    override fun openTools() {
         val dialog = android.app.Dialog(this)
         toolsScreen = ToolsScreen(this) { dialog.dismiss(); toolsScreen = null }
         dialog.setContentView(toolsScreen!!.create())
