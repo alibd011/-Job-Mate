@@ -37,5 +37,6 @@ interface AppNavigator {
     fun openPrivacySecurity()
     fun openAbout()
     fun openAppUpdate()
+    fun openAppVersionInfo()
     fun refreshApp()
 }
