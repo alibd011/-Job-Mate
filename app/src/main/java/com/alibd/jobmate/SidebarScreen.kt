@@ -136,7 +136,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
             if (english) "Help & Feedback" else "সাহায্য ও মতামত",
             if (english) "Contact and support" else "সহায়তা ও মতামত জানান",
             "?"
-        ) { showInfo(if (english) "Help and feedback options will be added here." else "সাহায্য ও মতামতের অপশন এখানে যুক্ত হবে।") })
+        ) { nav.openHelpFeedback() })
         UiKit.addGap(page, 7)
         page.addView(actionRow(
             if (english) "Rate App" else "অ্যাপ রেটিং দিন",
