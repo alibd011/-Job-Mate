@@ -51,7 +51,7 @@ class WorkExperienceForm(private val ctx: Context) : LinearLayout(ctx) {
         field("Responsibilities", responsibilities)
         val save = actionButton("Save Experience")
         save.setOnClickListener { saveRecord() }
-        addView(save, UiKit.params(-1, 44, 4))
+        addView(save, UiKit.params(-1, UiKit.dp(ctx, 50), UiKit.dp(ctx, 4)))
         UiKit.addGap(this, 14)
         addView(UiKit.text(ctx, "Saved Experience", 14f, AppColors.ink, true))
         UiKit.addGap(this, 8)
@@ -149,12 +149,16 @@ class WorkExperienceForm(private val ctx: Context) : LinearLayout(ctx) {
             val top = UiKit.horizontal(ctx)
             top.addView(UiKit.text(ctx, item.designation, 13f, AppColors.ink, true), LayoutParams(0, -2, 1f))
             top.addView(UiKit.text(ctx, "Edit", 11f, AppColors.primary, true).apply {
-                setPadding(8, 5, 8, 5)
+                setPadding(UiKit.dp(ctx, 12), UiKit.dp(ctx, 10), UiKit.dp(ctx, 12), UiKit.dp(ctx, 10))
+                minimumHeight = UiKit.dp(ctx, 44)
+                gravity = Gravity.CENTER
                 isClickable = true
                 setOnClickListener { loadRecord(index) }
             })
             top.addView(UiKit.text(ctx, "Delete", 11f, AppColors.orange, true).apply {
-                setPadding(8, 5, 0, 5)
+                setPadding(UiKit.dp(ctx, 12), UiKit.dp(ctx, 10), UiKit.dp(ctx, 12), UiKit.dp(ctx, 10))
+                minimumHeight = UiKit.dp(ctx, 44)
+                gravity = Gravity.CENTER
                 isClickable = true
                 setOnClickListener {
                     records.removeAt(index)
