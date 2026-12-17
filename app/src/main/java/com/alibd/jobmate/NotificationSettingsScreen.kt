@@ -5,6 +5,7 @@ import android.content.Intent
 import android.provider.Settings
 import android.view.View
 import android.widget.Toast
+import android.widget.Switch
 
 class NotificationSettingsScreen(
     private val context: Context,
@@ -44,6 +45,27 @@ class NotificationSettingsScreen(
 
         val categories = UiKit.card(context)
         categories.addView(UiKit.text(context, if (english) "Alert categories" else "নোটিফিকেশনের ধরন", 15f, AppColors.ink, true))
+        UiKit.addGap(categories, 6)
+        val jobAlerts = Switch(context).apply {
+            text = if (english) "New job circular alerts" else "নতুন চাকরির সার্কুলার নোটিফিকেশন"
+            textSize = 13f
+            isChecked = context.getSharedPreferences(JobCircularNotificationWorker.PREFS, Context.MODE_PRIVATE)
+                .getBoolean(JobCircularNotificationWorker.KEY_ENABLED, true)
+            setOnCheckedChangeListener { _, enabled ->
+                context.getSharedPreferences(JobCircularNotificationWorker.PREFS, Context.MODE_PRIVATE)
+                    .edit().putBoolean(JobCircularNotificationWorker.KEY_ENABLED, enabled).apply()
+                Toast.makeText(
+                    context,
+                    if (enabled) {
+                        if (english) "New job alerts enabled" else "নতুন চাকরির নোটিফিকেশন চালু হয়েছে"
+                    } else {
+                        if (english) "New job alerts disabled" else "নতুন চাকরির নোটিফিকেশন বন্ধ হয়েছে"
+                    },
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+        categories.addView(jobAlerts)
         UiKit.addGap(categories, 6)
         categories.addView(UiKit.actionRow(context,
             if (english) "New job circulars" else "নতুন চাকরির সার্কুলার",
