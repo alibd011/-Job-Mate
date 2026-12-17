@@ -2,11 +2,14 @@ package com.alibd.jobmate
 
 import android.app.Activity
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 
-class MainActivity : Activity(), AppNavigator {
+class MainActivity : Activity(), AppNavigator {\n    companion object {\n        private const val REQUEST_BACKUP_EXPORT = 7301\n        private const val REQUEST_BACKUP_RESTORE = 7302\n    }
     private lateinit var content: FrameLayout
     private lateinit var bottomNavigation: BottomNavigationBar
     private var currentTab = AppTab.HOME
@@ -81,7 +84,7 @@ class MainActivity : Activity(), AppNavigator {
 
     private fun openBackupRestore() {
         val dialog = android.app.Dialog(this)
-        dialog.setContentView(BackupRestoreScreen(this) { dialog.dismiss() }.create())
+        dialog.setContentView(BackupRestoreScreen(this, { dialog.dismiss() }, { createBackupFile() }, { chooseBackupFile() }).create())
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialog.show()
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -206,6 +209,44 @@ class MainActivity : Activity(), AppNavigator {
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialog.show()
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    }
+
+
+    private fun createBackupFile() {
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "application/zip"
+            putExtra(Intent.EXTRA_TITLE, "JobMate_Backup.zip")
+        }
+        startActivityForResult(intent, REQUEST_BACKUP_EXPORT)
+    }
+
+    private fun chooseBackupFile() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "application/zip"
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        startActivityForResult(intent, REQUEST_BACKUP_RESTORE)
+    }
+
+    private fun runBackupTask(uri: Uri, restore: Boolean) {
+        Thread {
+            try {
+                if (restore) BackupArchive.restore(this, uri) else BackupArchive.export(this, uri)
+                runOnUiThread {
+                    Toast.makeText(
+                        this,
+                        if (restore) "Restore complete. Close and reopen Job Mate to reload all data." else "Backup saved successfully.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            } catch (error: Exception) {
+                runOnUiThread {
+                    Toast.makeText(this, "Backup operation failed: ${error.message ?: "Unknown error"}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
