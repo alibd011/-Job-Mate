@@ -103,7 +103,7 @@ object LiveJobRepository {
                     candidates.forEach { (title, href, _) ->
                         val normalized = title.replace(Regex("\\s+"), " ").trim()
                         if (normalized.length >= 8) jobs.putIfAbsent(href, LiveJob(
-                            normalized, source.name, href, source.group,
+                            normalized, source.name, href, source.name,
                             source.group, verifiedDates = false
                         ))
                     }
