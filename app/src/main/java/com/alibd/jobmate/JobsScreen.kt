@@ -96,6 +96,10 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
 
         results = UiKit.vertical(context)
         page.addView(results)
+        val cached = LiveJobRepository.getCached(context)
+        jobs = cached.first
+        sourceErrors = cached.second
+        loading = jobs.isEmpty()
         updateResults()
         refreshJobs()
         return UiKit.scroll(context, page)
@@ -310,18 +314,18 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
     }
 
     private fun refreshJobs() {
-        if (loading) return
-        loading = true
-        updateResults()
-        executor.execute {
-            val result = try { LiveJobRepository.fetchAll() }
-            catch (_: Exception) { emptyList<LiveJob>() to listOf("সব উৎস") }
-            main.post {
-                jobs = result.first
-                sourceErrors = result.second
-                loading = false
-                updateResults()
-            }
+        // Cached circulars render immediately; the repository refreshes in background
+        // only when the shared cache is stale and never starts a duplicate fetch.
+        if (jobs.isEmpty()) {
+            loading = true
+            updateResults()
+        }
+        LiveJobRepository.refreshCached(context) { result ->
+            if (!::results.isInitialized || !results.isAttachedToWindow) return@refreshCached
+            jobs = result.first
+            sourceErrors = result.second
+            loading = false
+            updateResults()
         }
     }
 }
