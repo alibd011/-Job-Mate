@@ -4,86 +4,103 @@ import android.content.Context
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
+import android.widget.TextView
 
 class HomeScreen(private val context: Context, private val nav: AppNavigator) {
     fun create(): View {
-        val page = UiKit.page(context)
-        page.addView(UiKit.text(context, "স্বাগতম JobMate-এ", 23f, AppColors.ink, true))
-        page.addView(UiKit.text(context, "আপনার ক্যারিয়ারের পরবর্তী ধাপ শুরু করুন", 12f, AppColors.muted))
-        UiKit.addGap(page, 16)
+        val page = UiKit.page(context).apply { setPadding(14, 12, 14, 14) }
 
-        val hero = UiKit.card(context, 20).apply {
-            background = UiKit.rounded(AppColors.primary, 20)
+        val welcome = UiKit.card(context, 14).apply {
+            background = UiKit.rounded(AppColors.greenLight, 16, AppColors.greenLight)
         }
-        hero.addView(UiKit.text(context, "আপনার পরবর্তী ক্যারিয়ার\nশুরু হোক এখান থেকেই", 22f, AppColors.white, true))
-        hero.addView(UiKit.text(context, "চাকরির প্রস্তুতি, আবেদন ও নোটিশ—সব এক জায়গায়।", 11f, 0xFFE9E4FF.toInt()))
-        UiKit.addGap(hero, 14)
-        hero.addView(UiKit.text(context, "চাকরি খুঁজুন  →", 13f, AppColors.white, true).apply {
-            setPadding(13, 10, 13, 10)
-            background = UiKit.rounded(0x334F39B3, 12)
+        welcome.addView(UiKit.text(context, "স্বাগতম JobMate-এ", 18f, AppColors.ink, true))
+        welcome.addView(UiKit.text(context, "আপনার চাকরি ও শেখার যাত্রা শুরু করুন", 10.5f, AppColors.muted))
+        page.addView(welcome)
+        UiKit.addGap(page, 12)
+
+        page.addView(UiKit.text(context, "Quick Access", 16f, AppColors.ink, true))
+        UiKit.addGap(page, 7)
+
+        val tiles = UiKit.vertical(context)
+        val items = listOf(
+            Triple("Image, PDF & Text Tools", "Resize · Convert · Compress · Edit", "▧") { },
+            Triple("CV / Resume", "Create · Edit · Download", "▤") { },
+            Triple("Job Preparation", "MCQ · Model Test · Previous Questions", "✓") { },
+            Triple("Job Reminders", "Deadline · Fee · Admit · Exam", "◷") { nav.openReminders() },
+            Triple("Language Tools", "Dictionary · Translate · Grammar", "文") { },
+            Triple("Study & Learning", "Books · Notes · GK · Daily Learning", "▥") { nav.openStudyLearning() }
+        )
+        items.chunked(2).forEach { pair ->
+            val row = UiKit.horizontal(context)
+            pair.forEachIndexed { index, item ->
+                row.addView(quickTile(item.first, item.second, item.third, item.fourth),
+                    LinearLayout.LayoutParams(0, 68, 1f))
+                if (index == 0) row.addView(View(context), LinearLayout.LayoutParams(8, 1))
+            }
+            if (pair.size == 1) row.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
+            tiles.addView(row)
+            UiKit.addGap(tiles, 7)
+        }
+        page.addView(tiles)
+        UiKit.addGap(page, 8)
+
+        val jobsHeading = UiKit.horizontal(context)
+        jobsHeading.addView(UiKit.text(context, "সর্বশেষ চাকরির সার্কুলার", 15f, AppColors.ink, true),
+            LinearLayout.LayoutParams(0, -2, 1f))
+        jobsHeading.addView(UiKit.text(context, "সব দেখুন  →", 10.5f, AppColors.green, true).apply {
             setOnClickListener { nav.openTab(AppTab.JOBS) }
         })
-        page.addView(hero)
-        UiKit.addGap(page, 16)
+        page.addView(jobsHeading)
+        UiKit.addGap(page, 7)
 
-        val stats = UiKit.horizontal(context)
-        stats.addView(statCard("০", "সংরক্ষিত চাকরি", AppColors.primaryLight, AppColors.primary), LinearLayout.LayoutParams(0, 84, 1f))
-        stats.addView(View(context), LinearLayout.LayoutParams(8, 1))
-        stats.addView(statCard("০", "নতুন নোটিশ", AppColors.greenLight, AppColors.green), LinearLayout.LayoutParams(0, 84, 1f))
-        stats.addView(View(context), LinearLayout.LayoutParams(8, 1))
-        stats.addView(statCard("০", "রিমাইন্ডার", AppColors.orangeLight, AppColors.orange), LinearLayout.LayoutParams(0, 84, 1f))
-        page.addView(stats)
-        UiKit.addGap(page, 18)
-
-        page.addView(UiKit.sectionTitle(context, "দ্রুত প্রবেশ", "প্রয়োজনীয় অংশে এক ট্যাপে যান"))
+        val emptyJobs = UiKit.card(context, 12)
+        emptyJobs.addView(UiKit.text(context, "নতুন সার্কুলার এখানে দেখা যাবে", 12f, AppColors.ink, true))
+        emptyJobs.addView(UiKit.text(context, "চাকরির তালিকা দেখতে সব চাকরি খুলুন।", 10f, AppColors.muted))
+        emptyJobs.addView(UiKit.text(context, "সব চাকরি দেখুন  →", 10.5f, AppColors.green, true).apply {
+            setPadding(0, 6, 0, 0)
+            setOnClickListener { nav.openTab(AppTab.JOBS) }
+        })
+        page.addView(emptyJobs)
         UiKit.addGap(page, 10)
-        page.addView(UiKit.actionRow(context, "চাকরির সার্কুলার", "নতুন নিয়োগ বিজ্ঞপ্তি খুঁজুন", "▤") { nav.openTab(AppTab.JOBS) })
-        UiKit.addGap(page, 9)
-        page.addView(UiKit.actionRow(context, "সংরক্ষিত চাকরি ও আবেদন", "আপনার পছন্দের চাকরি গুছিয়ে রাখুন", "♡") { nav.openTab(AppTab.SAVED) })
-        UiKit.addGap(page, 9)
-        page.addView(UiKit.actionRow(context, "রিমাইন্ডার", "আবেদন, ফি ও পরীক্ষার তারিখ মনে রাখুন", "◷") { nav.openReminders() })
-        UiKit.addGap(page, 9)
-        page.addView(UiKit.actionRow(context, "নোটিশ", "পরীক্ষা ও নিয়োগের আপডেট দেখুন", "♧") { nav.openTab(AppTab.NOTICE) })
-        UiKit.addGap(page, 18)
 
-        page.addView(UiKit.sectionTitle(context, "সর্বশেষ আপডেট", "আপনার চাকরির গুরুত্বপূর্ণ খবর"))
-        UiKit.addGap(page, 10)
-        val notice = UiKit.card(context, 15)
         val noticeRow = UiKit.horizontal(context)
-        noticeRow.addView(UiKit.text(context, "♧", 22f, AppColors.primary, true).apply {
-            gravity = Gravity.CENTER
-            background = UiKit.rounded(AppColors.primaryLight, 12)
-        }, LinearLayout.LayoutParams(42, 42))
-        val noticeText = UiKit.vertical(context).apply { setPadding(10, 0, 0, 0) }
-        noticeText.addView(UiKit.text(context, "নতুন নোটিশ", 13f, AppColors.ink, true))
-        noticeText.addView(UiKit.text(context, "এখনো কোনো নোটিশ পাওয়া যায়নি", 10f, AppColors.muted))
-        noticeRow.addView(noticeText, LinearLayout.LayoutParams(0, -2, 1f))
-        notice.addView(noticeRow)
-        UiKit.addGap(notice, 10)
-        notice.addView(UiKit.text(context, "সব নোটিশ দেখুন  →", 11f, AppColors.primary, true).apply {
+        noticeRow.addView(UiKit.text(context, "সর্বশেষ নোটিশ", 14f, AppColors.ink, true),
+            LinearLayout.LayoutParams(0, -2, 1f))
+        noticeRow.addView(UiKit.text(context, "সব দেখুন  →", 10.5f, AppColors.green, true).apply {
             setOnClickListener { nav.openTab(AppTab.NOTICE) }
         })
+        page.addView(noticeRow)
+        UiKit.addGap(page, 6)
+        val notice = UiKit.card(context, 11)
+        notice.addView(UiKit.text(context, "আপনার চাকরির নোটিশ আপডেট এখানে দেখাবে।", 10.5f, AppColors.muted))
         page.addView(notice)
-        UiKit.addGap(page, 18)
 
-        page.addView(UiKit.sectionTitle(context, "আপনার প্রস্তুতি", "প্রোফাইল সম্পূর্ণ রাখুন"))
-        UiKit.addGap(page, 10)
-        val profile = UiKit.card(context)
-        profile.addView(UiKit.text(context, "প্রোফাইল সম্পন্ন করুন", 15f, AppColors.ink, true))
-        profile.addView(UiKit.text(context, "ব্যক্তিগত তথ্য ও শিক্ষাগত যোগ্যতা যোগ করলে আবেদন করা সহজ হবে।", 11f, AppColors.muted))
-        UiKit.addGap(profile, 10)
-        profile.addView(UiKit.text(context, "প্রোফাইল খুলুন  →", 12f, AppColors.primary, true).apply {
-            setOnClickListener { nav.openTab(AppTab.PROFILE) }
-        })
-        page.addView(profile)
         return UiKit.scroll(context, page)
     }
 
-    private fun statCard(number: String, label: String, background: Int, foreground: Int): LinearLayout =
+    private fun quickTile(title: String, subtitle: String, icon: String, click: () -> Unit): LinearLayout =
         UiKit.vertical(context, AppColors.white).apply {
-            setPadding(11, 9, 8, 8)
-            this.background = UiKit.rounded(AppColors.white, 14, AppColors.border)
-            addView(UiKit.text(context, number, 20f, foreground, true))
-            addView(UiKit.text(context, label, 9f, AppColors.muted))
+            orientation = LinearLayout.VERTICAL
+            setPadding(9, 7, 7, 6)
+            background = UiKit.rounded(AppColors.white, 12, AppColors.border)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { click() }
+            val top = UiKit.horizontal(context)
+            top.addView(UiKit.text(context, icon, 15f, AppColors.green, true).apply {
+                gravity = Gravity.CENTER
+                background = UiKit.rounded(AppColors.greenLight, 8, AppColors.greenLight)
+            }, LinearLayout.LayoutParams(25, 25))
+            top.addView(UiKit.text(context, title, 10.5f, AppColors.ink, true).apply {
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                setPadding(6, 0, 0, 0)
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(top)
+            addView(UiKit.text(context, subtitle, 8.5f, AppColors.muted).apply {
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                setPadding(0, 4, 0, 0)
+            })
         }
 }
