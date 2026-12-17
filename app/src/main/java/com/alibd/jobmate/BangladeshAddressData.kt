@@ -1,0 +1,86 @@
+package com.alibd.jobmate
+
+/**
+ * Bangladesh administrative hierarchy: 8 divisions, 64 districts, 495 upazilas.
+ * Dataset: Open Admin Data, CC-BY-4.0
+ * https://github.com/open-admin-data/bangladesh-administrative-divisions
+ */
+internal object BangladeshAddressData {
+    val divisions = listOf("Barishal", "Chattogram", "Dhaka", "Khulna", "Mymensingh", "Rajshahi", "Rangpur", "Sylhet")
+    val districts: Map<String, List<String>> = mapOf(
+        "Barishal" to listOf("Barguna", "Barishal", "Bhola", "Jhalokati", "Patuakhali", "Pirojpur"),
+        "Chattogram" to listOf("Bandarban", "Brahmanbaria", "Chandpur", "Chattogram", "Cumilla", "Cox's Bazar", "Feni", "Khagrachhari", "Lakshmipur", "Noakhali", "Rangamati"),
+        "Dhaka" to listOf("Dhaka", "Faridpur", "Gazipur", "Gopalganj", "Kishoreganj", "Madaripur", "Manikganj", "Munshiganj", "Narayanganj", "Narsingdi", "Rajbari", "Shariatpur", "Tangail"),
+        "Khulna" to listOf("Bagerhat", "Chuadanga", "Jashore", "Jhenaidah", "Khulna", "Kushtia", "Magura", "Meherpur", "Narail", "Satkhira"),
+        "Mymensingh" to listOf("Jamalpur", "Mymensingh", "Netrakona", "Sherpur"),
+        "Rajshahi" to listOf("Bogura", "Joypurhat", "Naogaon", "Natore", "Chapainababganj", "Pabna", "Rajshahi", "Sirajganj"),
+        "Rangpur" to listOf("Dinajpur", "Gaibandha", "Kurigram", "Lalmonirhat", "Nilphamari", "Panchagarh", "Rangpur", "Thakurgaon"),
+        "Sylhet" to listOf("Habiganj", "Moulvibazar", "Sunamganj", "Sylhet")
+    )
+    val upazilas: Map<String, List<String>> = mapOf(
+        "Barguna" to listOf("Amtali", "Bamna", "Barguna Sadar", "Betagi", "Patharghata", "Taltali"),
+        "Barishal" to listOf("Agailjhara", "Babuganj", "Bakerganj", "Banaripara", "Barishal Sadar (Kotwali)", "Gaurnadi", "Hijla", "Mehendiganj", "Muladi", "Ujirpur"),
+        "Bhola" to listOf("Bhola Sadar", "Borhanuddin", "Charfasson", "Daulatkhan", "Lalmohan", "Monpura", "Tazumuddin"),
+        "Jhalokati" to listOf("Jhalokathi Sadar", "Kanthalia", "Nalchhity", "Rajapur"),
+        "Patuakhali" to listOf("Bauphal", "Dashmina", "Dumki", "Galachipa", "Kalapara", "Mirzaganj", "Patuakhali Sadar", "Rangabali"),
+        "Pirojpur" to listOf("Bhandaria", "Indurkani", "Kawkhali", "Mathbaria", "Nazirpur", "Nesarabad (Swarupkathi)", "Pirojpur Sadar"),
+        "Bandarban" to listOf("Alikadam", "Bandarban Sadar", "Lama", "Naikkhongchhari", "Rowangchhari", "Ruma", "Thanchi"),
+        "Brahmanbaria" to listOf("Akhaura", "Ashuganj", "Banchharampur", "Bijoynagar", "Brahmanbaria Sadar", "Kasba", "Nabinagar", "Nasirnagar", "Sarail"),
+        "Chandpur" to listOf("Chandpur Sadar", "Faridganj", "Haimchar", "Hajiganj", "Kachua", "Matlab Dakkhin", "Matlab Uttar", "Shahrasti"),
+        "Chattogram" to listOf("Anwara", "Banshkhali", "Boalkhali", "Chandanaish", "Fatikchhari", "Hathazari", "Karnaphuli", "Lohagara", "Mirsarai", "Patiya", "Rangunia", "Raozan", "Sandwip", "Satkania", "Sitakunda"),
+        "Cumilla" to listOf("Adarsha Sadar", "Barura", "Brahmanpara", "Burichang", "Chandina", "Chauddagram", "Daudkandi", "Debidwar", "Homna", "Laksam", "Lalmai", "Manoharganj", "Meghna", "Muradnagar", "Nangalkot", "Sadar Dakkhin", "Titas"),
+        "Cox's Bazar" to listOf("Chakaria", "Coxs Bazar Sadar", "Eidgaon", "Kutubdia", "Maheshkhali", "Pekua", "Ramu", "Teknaf", "Ukhia"),
+        "Feni" to listOf("Chhagalnaiya", "Daganbhuiyan", "Feni Sadar", "Fulgazi", "Parashuram", "Sonagazi"),
+        "Khagrachhari" to listOf("Dighinala", "Guimara", "Khagrachhari Sadar", "Lakkhichhari", "Mahalchhari", "Manikchhari", "Matiranga", "Panchhari", "Ramgarh"),
+        "Lakshmipur" to listOf("Kamalnagar", "Lakshmipur Sadar", "Raipur", "Ramganj", "Ramgati"),
+        "Noakhali" to listOf("Begumganj", "Chatkhil", "Companiganj", "Hatiya", "Kabirhat", "Noakhali Sadar", "Senbag", "Sonaimuri", "Subarnachar"),
+        "Rangamati" to listOf("Baghaichhari", "Barkal", "Belaichhari", "Jurachhari", "Kaptai", "Kawkhali", "Langadu", "Naniarchar", "Rajasthali", "Rangamati Sadar"),
+        "Dhaka" to listOf("Dhamrai", "Dohar", "Keraniganj", "Nawabganj", "Savar"),
+        "Faridpur" to listOf("Alfadanga", "Bhanga", "Boalmari", "Char Bhadrasan", "Faridpur Sadar", "Madhukhali", "Nagarkanda", "Sadarpur", "Saltha"),
+        "Gazipur" to listOf("Gazipur Sadar", "Kaliakair", "Kaliganj", "Kapasia", "Sreepur"),
+        "Gopalganj" to listOf("Gopalganj Sadar", "Kashiani", "Kotalipara", "Muksudpur", "Tungipara"),
+        "Kishoreganj" to listOf("Austagram", "Bajitpur", "Bhairab", "Hossainpur", "Itna", "Karimganj", "Katiadi", "Kishoreganj Sadar", "Kuliarchar", "Mithamain", "Nikli", "Pakundia", "Tarail"),
+        "Madaripur" to listOf("Dasar", "Kalkini", "Madaripur Sadar", "Rajoir", "Shibchar"),
+        "Manikganj" to listOf("Daulatpur", "Ghior", "Harirampur", "Manikganj Sadar", "Saturia", "Shibalay", "Singair"),
+        "Munshiganj" to listOf("Gazaria", "Louhajang", "Munshiganj Sadar", "Sirajdikhan", "Sreenagar", "Tongibari"),
+        "Narayanganj" to listOf("Araihazar", "Bandar", "Narayanganj Sadar", "Rupganj", "Sonargaon"),
+        "Narsingdi" to listOf("Belabo", "Manohardi", "Narsingdi Sadar", "Palash", "Raipura", "Shibpur"),
+        "Rajbari" to listOf("Baliakandi", "Goalanda", "Kalukhali", "Pangsha", "Rajbari Sadar"),
+        "Shariatpur" to listOf("Bhedarganj", "Damudya", "Gosairhat", "Naria", "Shariatpur Sadar", "Zajira"),
+        "Tangail" to listOf("Basail", "Bhuanpur", "Delduar", "Dhanbari", "Ghatail", "Gopalpur", "Kalihati", "Madhupur", "Mirzapur", "Nagarpur", "Sakhipur", "Tangail Sadar"),
+        "Bagerhat" to listOf("Bagerhat Sadar", "Chitalmari", "Fakirhat", "Kachua", "Mollahat", "Mongla", "Morelganj", "Rampal", "Sharankhola"),
+        "Chuadanga" to listOf("Alamdanga", "Chuadanga Sadar", "Damurhuda", "Jibannagar"),
+        "Jashore" to listOf("Abhaynagar", "Bagharpara", "Chaugachha", "Jashore Sadar", "Jhikargachha", "Keshabpur", "Manirampur", "Sharsha"),
+        "Jhenaidah" to listOf("Harinakundu", "Jhenaidah Sadar", "Kaliganj", "Kotchandpur", "Maheshpur", "Shailkupa"),
+        "Khulna" to listOf("Batiaghata", "Dacope", "Dighalia", "Dumuria", "Koyra", "Paikgachha", "Phultala", "Rupsa", "Terokhada"),
+        "Kushtia" to listOf("Bheramara", "Daulatpur", "Khoksa", "Kumarkhali", "Kushtia Sadar", "Mirpur"),
+        "Magura" to listOf("Magura Sadar", "Mohammadpur", "Shalikha", "Sreepur"),
+        "Meherpur" to listOf("Gangni", "Meherpur Sadar", "Mujibnagar"),
+        "Narail" to listOf("Kalia", "Lohagara", "Narail Sadar"),
+        "Satkhira" to listOf("Ashashuni", "Debhata", "Kalaroa", "Kaliganj", "Satkhira Sadar", "Shyamnagar", "Tala"),
+        "Jamalpur" to listOf("Bakshiganj", "Dewanganj", "Islampur", "Jamalpur Sadar", "Madarganj", "Melandaha", "Sarishabari"),
+        "Mymensingh" to listOf("Bhaluka", "Dhobaura", "Fulbaria", "Fulpur", "Gafargaon", "Gouripur", "Haluaghat", "Ishwarganj", "Muktagachha", "Mymensingh Sadar", "Nandail", "Tarakanda", "Trishal"),
+        "Netrakona" to listOf("Atpara", "Barhatta", "Durgapur", "Kalmakanda", "Kendua", "Khaliajuri", "Madan", "Mohanganj", "Netrakona Sadar", "Purbadhala"),
+        "Sherpur" to listOf("Jhenaigati", "Nakla", "Nalitabari", "Sherpur Sadar", "Sreebardi"),
+        "Bogura" to listOf("Adamdighi", "Bogura Sadar", "Dhunat", "Dupchachia", "Gabtali", "Kahaloo", "Nandigram", "Sariakandi", "Shajahanpur", "Sherpur", "Shibganj", "Sonatala"),
+        "Joypurhat" to listOf("Akkelpur", "Joypurhat Sadar", "Kalai", "Khetlal", "Panchbibi"),
+        "Naogaon" to listOf("Atrai", "Badalgachhi", "Dhamoirhat", "Mahadebpur", "Manda", "Naogaon Sadar", "Niamatpur", "Patnitala", "Porsha", "Raninagar", "Sapahar"),
+        "Natore" to listOf("Bagatipara", "Baraigram", "Gurudaspur", "Lalpur", "Naldanga", "Natore Sadar", "Singra"),
+        "Chapainababganj" to listOf("Bholahat", "Chapainawabganj Sadar", "Gomastapur", "Nachole", "Shibganj"),
+        "Pabna" to listOf("Atgharia", "Bera", "Bhangura", "Chatmohar", "Faridpur", "Ishwardi", "Pabna Sadar", "Santhia", "Sujanagar"),
+        "Rajshahi" to listOf("Bagha", "Bagmara", "Charghat", "Durgapur", "Godagari", "Mohanpur", "Paba", "Puthia", "Tanore"),
+        "Sirajganj" to listOf("Belkuchi", "Chouhali", "Kamarkhanda", "Kazipur", "Rayganj", "Shahjadpur", "Sirajganj Sadar", "Tarash", "Ullapara"),
+        "Dinajpur" to listOf("Birampur", "Birganj", "Birol", "Bochaganj", "Chirirbandar", "Dinajpur Sadar", "Fulbari", "Ghoraghat", "Hakimpur", "Kaharole", "Khansama", "Nababganj", "Parbatipur"),
+        "Gaibandha" to listOf("Fulchhari", "Gaibandha Sadar", "Gobindaganj", "Palashbari", "Sadullapur", "Saghata", "Sundarganj"),
+        "Kurigram" to listOf("Bhurungamari", "Chilmari", "Kurigram Sadar", "Nageshwari", "Phulbari", "Rajarhat", "Rajibpur", "Roumari", "Ulipur"),
+        "Lalmonirhat" to listOf("Aditmari", "Hatibandha", "Kaliganj", "Lalmonirhat Sadar", "Patgram"),
+        "Nilphamari" to listOf("Dimla", "Domar", "Jaldhaka", "Kishoreganj", "Nilphamari Sadar", "Saidpur"),
+        "Panchagarh" to listOf("Atowari", "Boda", "Debiganj", "Panchagarh Sadar", "Tetulia"),
+        "Rangpur" to listOf("Badarganj", "Gangachara", "Kaunia", "Mithapukur", "Pirgachha", "Pirganj", "Rangpur Sadar", "Taraganj"),
+        "Thakurgaon" to listOf("Baliadangi", "Haripur", "Pirganj", "Ranishankail", "Thakurgaon Sadar"),
+        "Habiganj" to listOf("Ajmiriganj", "Bahubal", "Baniachong", "Chunarughat", "Habiganj Sadar", "Lakhai", "Madhabpur", "Nabiganj", "Shayestaganj"),
+        "Moulvibazar" to listOf("Baralekha", "Juri", "Kamalganj", "Kulaura", "Moulvibazar Sadar", "Rajnagar", "Sreemangal"),
+        "Sunamganj" to listOf("Bishwambharpur", "Chhatak", "Derai", "Dharmapasha", "Dowarabazar", "Jagannathpur", "Jamalganj", "Madhyanagar", "Shalla", "Shantiganj", "Sunamganj Sadar", "Tahirpur"),
+        "Sylhet" to listOf("Balaganj", "Beanibazar", "Bishwanath", "Companiganj", "Dakkhin Surma", "Fenchuganj", "Golapganj", "Gowainghat", "Jaintapur", "Kanaighat", "Osmaninagar", "Sylhet Sadar", "Zakiganj")
+    )
+}
