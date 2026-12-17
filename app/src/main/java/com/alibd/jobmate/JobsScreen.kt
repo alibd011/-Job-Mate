@@ -3,6 +3,9 @@ package com.alibd.jobmate
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
 import android.net.Uri
 import android.view.Gravity
 import android.view.View
@@ -198,7 +201,7 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
             setPadding(UiKit.dp(context, 4), UiKit.dp(context, 4), UiKit.dp(context, 4), UiKit.dp(context, 4))
             background = UiKit.rounded(AppColors.white, UiKit.dp(context, 14), AppColors.border)
         }
-        tile.addView(UiKit.text(context, if (label == "BD") "বাংলা" else label, if (label == "GOVT") 11f else 13f,
+        tile.addView(UiKit.text(context, if (label == "BD") "TELE" else label, if (label == "GOVT") 11f else 13f,
             if (label == "BANK") Color.rgb(32, 91, 145) else AppColors.green, true).apply {
             gravity = Gravity.CENTER
         })
@@ -206,7 +209,7 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
             "BPSC" -> "কর্ম কমিশন"
             "BANK" -> "ব্যাংক"
             "JOB" -> "চাকরি"
-            "BD" -> "সরকারি"
+            "BD" -> "JOBS"
             else -> "সরকারি"
         }, 8f, AppColors.muted).apply { gravity = Gravity.CENTER })
         return tile
@@ -242,19 +245,18 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
         details.addView(UiKit.text(context, deadline, 10f, AppColors.muted))
         card.addView(details, LinearLayout.LayoutParams(0, -2, 1f))
 
-        val saved = UiKit.text(context, if (SavedJobStore.isSaved(context, job.url)) "♥" else "♡", 23f,
-            if (SavedJobStore.isSaved(context, job.url)) AppColors.green else AppColors.muted, true).apply {
-            gravity = Gravity.CENTER
+        val saved = BookmarkIconView(context, SavedJobStore.isSaved(context, job.url)).apply {
             contentDescription = "চাকরি সংরক্ষণ"
-            setPadding(UiKit.dp(context, 5), 0, UiKit.dp(context, 5), 0)
+            isClickable = true
+            isFocusable = true
             setOnClickListener {
                 val nowSaved = SavedJobStore.toggle(context, job)
-                text = if (nowSaved) "♥" else "♡"
-                setTextColor(if (nowSaved) AppColors.green else AppColors.muted)
+                isSaved = nowSaved
+                invalidate()
                 Toast.makeText(context, if (nowSaved) "চাকরি সংরক্ষিত হয়েছে" else "সংরক্ষণ থেকে সরানো হয়েছে", Toast.LENGTH_SHORT).show()
             }
         }
-        card.addView(saved, LinearLayout.LayoutParams(UiKit.dp(context, 34), UiKit.dp(context, 54)))
+        card.addView(saved, LinearLayout.LayoutParams(UiKit.dp(context, 46), UiKit.dp(context, 58)))
         val apply = UiKit.text(context, "Details &\nApply ➜", 12f, AppColors.white, true).apply {
             gravity = Gravity.CENTER
             setPadding(UiKit.dp(context, 5), UiKit.dp(context, 8), UiKit.dp(context, 5), UiKit.dp(context, 8))
@@ -266,6 +268,36 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
         card.addView(apply, LinearLayout.LayoutParams(UiKit.dp(context, 88), UiKit.dp(context, 58)))
         card.setOnClickListener { openJob(job) }
         return card
+    }
+
+
+    private inner class BookmarkIconView(context: Context, initialSaved: Boolean) : View(context) {
+        var isSaved = initialSaved
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = UiKit.dp(context, 2.4).toFloat()
+            strokeJoin = Paint.Join.ROUND
+            strokeCap = Paint.Cap.ROUND
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val w = UiKit.dp(context, 23).toFloat()
+            val h = UiKit.dp(context, 29).toFloat()
+            val left = (width - w) / 2f
+            val top = (height - h) / 2f
+            val path = Path().apply {
+                moveTo(left + w * 0.18f, top + h * 0.06f)
+                lineTo(left + w * 0.82f, top + h * 0.06f)
+                lineTo(left + w * 0.82f, top + h * 0.94f)
+                lineTo(left + w * 0.5f, top + h * 0.70f)
+                lineTo(left + w * 0.18f, top + h * 0.94f)
+                close()
+            }
+            paint.color = if (isSaved) AppColors.green else AppColors.muted
+            paint.style = if (isSaved) Paint.Style.FILL else Paint.Style.STROKE
+            canvas.drawPath(path, paint)
+        }
     }
 
     private fun openJob(job: LiveJob) {
