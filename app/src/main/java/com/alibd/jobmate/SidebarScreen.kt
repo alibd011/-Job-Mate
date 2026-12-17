@@ -20,7 +20,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
     fun show() {
         val dialog = Dialog(context)
         val page = UiKit.vertical(context, AppColors.background).apply {
-            setPadding(18, 18, 18, 18)
+            setPadding(UiKit.dp(context, 18), UiKit.dp(context, 18), UiKit.dp(context, 18), UiKit.dp(context, 18))
         }
         val scroll = ScrollView(context).apply {
             isFillViewport = true
@@ -40,12 +40,12 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
             isClickable = true
             setOnClickListener { dialog.dismiss() }
         }
-        top.addView(close, LinearLayout.LayoutParams(42, 42))
+        top.addView(close, LinearLayout.LayoutParams(UiKit.dp(context, 42), UiKit.dp(context, 42)))
         page.addView(top)
         UiKit.addGap(page, 16)
 
         val profile = UiKit.horizontal(context).apply {
-            setPadding(14, 14, 14, 14)
+            setPadding(UiKit.dp(context, 14), UiKit.dp(context, 14), UiKit.dp(context, 14), UiKit.dp(context, 14))
             background = UiKit.rounded(AppColors.white, 17, AppColors.border)
             isClickable = true
             isFocusable = true
@@ -55,8 +55,8 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
             gravity = Gravity.CENTER
             background = UiKit.rounded(AppColors.primaryLight, 28)
         }
-        profile.addView(avatar, LinearLayout.LayoutParams(50, 50))
-        val profileText = UiKit.vertical(context).apply { setPadding(12, 0, 0, 0) }
+        profile.addView(avatar, LinearLayout.LayoutParams(UiKit.dp(context, 50), UiKit.dp(context, 50)))
+        val profileText = UiKit.vertical(context).apply { setPadding(UiKit.dp(context, 12), UiKit.dp(context, 0), UiKit.dp(context, 0), UiKit.dp(context, 0)) }
         profileText.addView(UiKit.text(context,
             if (english) "Your Profile" else "আপনার প্রোফাইল",
             15f, AppColors.ink, true))
@@ -105,7 +105,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
         page.addView(sectionLabel(if (english) "RECENT NOTIFICATIONS" else "সাম্প্রতিক নোটিফিকেশন"))
         UiKit.addGap(page, 9)
         val notifications = UiKit.horizontal(context).apply {
-            setPadding(13, 14, 13, 14)
+            setPadding(UiKit.dp(context, 13), UiKit.dp(context, 14), UiKit.dp(context, 13), UiKit.dp(context, 14))
             background = UiKit.rounded(AppColors.white, 15, AppColors.border)
         }
         val bell = UiKit.text(context, "♧", 19f, AppColors.muted, true).apply {
@@ -113,7 +113,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
             background = UiKit.rounded(AppColors.background, 12)
         }
         notifications.addView(bell, LinearLayout.LayoutParams(40, 40))
-        val emptyText = UiKit.vertical(context).apply { setPadding(11, 0, 0, 0) }
+        val emptyText = UiKit.vertical(context).apply { setPadding(UiKit.dp(context, 11), UiKit.dp(context, 0), UiKit.dp(context, 0), UiKit.dp(context, 0)) }
         emptyText.addView(UiKit.text(context,
             if (english) "No recent notifications" else "নতুন কোনো নোটিফিকেশন নেই",
             12f, AppColors.ink, true))
@@ -191,7 +191,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
 
     private fun overviewCard(title: String, subtitle: String, icon: String, click: () -> Unit): LinearLayout {
         val card = UiKit.vertical(context, AppColors.white).apply {
-            setPadding(12, 12, 12, 12)
+            setPadding(UiKit.dp(context, 12), UiKit.dp(context, 12), UiKit.dp(context, 12), UiKit.dp(context, 12))
             background = UiKit.rounded(AppColors.white, 15, AppColors.border)
             isClickable = true
             isFocusable = true
@@ -212,7 +212,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
 
     private fun actionRow(title: String, subtitle: String, icon: String, click: () -> Unit): LinearLayout {
         val row = UiKit.horizontal(context).apply {
-            setPadding(12, 10, 12, 10)
+            setPadding(UiKit.dp(context, 12), UiKit.dp(context, 10), UiKit.dp(context, 12), UiKit.dp(context, 10))
             background = UiKit.rounded(AppColors.white, 14, AppColors.border)
             isClickable = true
             isFocusable = true
@@ -223,7 +223,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
             background = UiKit.rounded(AppColors.background, 10)
         }
         row.addView(mark, LinearLayout.LayoutParams(36, 36))
-        val labels = UiKit.vertical(context).apply { setPadding(10, 0, 4, 0) }
+        val labels = UiKit.vertical(context).apply { setPadding(UiKit.dp(context, 10), UiKit.dp(context, 0), UiKit.dp(context, 4), UiKit.dp(context, 0)) }
         labels.addView(UiKit.text(context, title, 12f, AppColors.ink, true))
         labels.addView(UiKit.text(context, subtitle, 9f, AppColors.muted))
         row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
