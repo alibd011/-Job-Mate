@@ -10,7 +10,7 @@ class AppVersionScreen(private val context: Context, private val onClose: () -> 
     private val english get() = AppPreferences.isEnglish(context)
 
     fun create(): View {
-        val page = UiKit.vertical(context, AppColors.background).apply { setPadding(18, 18, 18, 18) }
+        val page = UiKit.vertical(context, AppColors.background).apply { setPadding(UiKit.dp(context, 18), UiKit.dp(context, 18), UiKit.dp(context, 18), UiKit.dp(context, 18)) }
         val scroll = ScrollView(context).apply { isFillViewport = true; addView(page) }
         val header = UiKit.horizontal(context).apply { gravity = Gravity.CENTER_VERTICAL }
         header.addView(UiKit.text(context, if (english) "App Version" else "অ্যাপ ভার্সন",
@@ -29,7 +29,7 @@ class AppVersionScreen(private val context: Context, private val onClose: () -> 
         } catch (_: Exception) { "1.0" }
 
         val hero = UiKit.vertical(context, AppColors.white).apply {
-            setPadding(20, 22, 20, 22)
+            setPadding(UiKit.dp(context, 20), UiKit.dp(context, 22), UiKit.dp(context, 20), UiKit.dp(context, 22))
             gravity = Gravity.CENTER
             background = UiKit.rounded(AppColors.white, 20, AppColors.border)
         }
@@ -48,7 +48,7 @@ class AppVersionScreen(private val context: Context, private val onClose: () -> 
         UiKit.addGap(page, 16)
 
         val info = UiKit.vertical(context, AppColors.white).apply {
-            setPadding(14, 5, 14, 5)
+            setPadding(UiKit.dp(context, 14), UiKit.dp(context, 5), UiKit.dp(context, 14), UiKit.dp(context, 5))
             background = UiKit.rounded(AppColors.white, 16, AppColors.border)
         }
         addInfoRow(info, if (english) "App Name" else "অ্যাপের নাম", "Job Mate")
@@ -68,7 +68,7 @@ class AppVersionScreen(private val context: Context, private val onClose: () -> 
         page.addView(UiKit.text(context, if (english) "Close" else "বন্ধ করুন",
             13f, AppColors.ink, true).apply {
             gravity = Gravity.CENTER
-            setPadding(12, 13, 12, 13)
+            setPadding(UiKit.dp(context, 12), UiKit.dp(context, 13), UiKit.dp(context, 12), UiKit.dp(context, 13))
             background = UiKit.rounded(AppColors.white, 14, AppColors.border)
             setOnClickListener { onClose() }
         })
@@ -78,7 +78,7 @@ class AppVersionScreen(private val context: Context, private val onClose: () -> 
     private fun addInfoRow(parent: LinearLayout, label: String, value: String, smallValue: Boolean = false) {
         val row = UiKit.horizontal(context).apply {
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(2, 13, 2, 13)
+            setPadding(UiKit.dp(context, 2), UiKit.dp(context, 13), UiKit.dp(context, 2), UiKit.dp(context, 13))
         }
         row.addView(UiKit.text(context, label, 11f, AppColors.muted),
             LinearLayout.LayoutParams(0, -2, 1f))
