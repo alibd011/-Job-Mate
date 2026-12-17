@@ -3,6 +3,7 @@ package com.alibd.jobmate
 import android.app.Activity
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 
 class MainActivity : Activity(), AppNavigator {
@@ -52,15 +53,27 @@ class MainActivity : Activity(), AppNavigator {
         renderTab()
     }
 
+    override fun refreshApp() {
+        showApp()
+    }
+
+    override fun openSettings() {
+        val dialog = android.app.Dialog(this)
+        dialog.setContentView(SettingsScreen(this) {
+            dialog.dismiss()
+            refreshApp()
+        }.create())
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    }
+
     override fun openReminders() {
         val dialog = android.app.Dialog(this)
         dialog.setContentView(RemindersScreen(this).create())
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialog.show()
-        dialog.window?.setLayout(
-            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-            android.view.ViewGroup.LayoutParams.MATCH_PARENT
-        )
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
     override fun openProfileSection(section: ProfileSection) {
@@ -68,9 +81,6 @@ class MainActivity : Activity(), AppNavigator {
         dialog.setContentView(ProfileSectionScreen(this, section) { dialog.dismiss() })
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialog.show()
-        dialog.window?.setLayout(
-            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-            android.view.ViewGroup.LayoutParams.MATCH_PARENT
-        )
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 }
