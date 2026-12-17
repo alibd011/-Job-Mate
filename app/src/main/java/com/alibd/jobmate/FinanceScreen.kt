@@ -33,6 +33,21 @@ class FinanceScreen(private val context: Context, private val close: () -> Unit)
         page.addView(header)
         UiKit.addGap(page, 12)
         summary = UiKit.horizontal(context); page.addView(summary)
+        UiKit.addGap(page, 8)
+        val budgetButton = TextView(context).apply {
+            text = "বাজেট ও সঞ্চয়  →"; textSize = 12f; setTypeface(typeface, Typeface.BOLD)
+            setTextColor(AppColors.green); gravity = Gravity.CENTER
+            background = UiKit.rounded(AppColors.greenLight, 10, AppColors.greenLight)
+            setPadding(12, 11, 12, 11)
+            setOnClickListener {
+                val dialog = android.app.Dialog(context)
+                dialog.setContentView(BudgetSavingsScreen(context) { dialog.dismiss() }.create())
+                dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+                dialog.show()
+                dialog.window?.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
+            }
+        }
+        page.addView(budgetButton)
         UiKit.addGap(page, 12)
         page.addView(UiKit.text(context, "দ্রুত যোগ করুন", 14f, AppColors.ink, true))
         UiKit.addGap(page, 7)
