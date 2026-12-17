@@ -95,6 +95,14 @@ class MainActivity : Activity(), AppNavigator {
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
+    override fun openAbout() {
+        val dialog = android.app.Dialog(this)
+        dialog.setContentView(AboutAliJobmateScreen(this) { dialog.dismiss() }.create())
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    }
+
     override fun openFinance() {
         val dialog = android.app.Dialog(this)
         dialog.setContentView(FinanceScreen(this) { dialog.dismiss() }.create())
