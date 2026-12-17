@@ -69,7 +69,17 @@ class MainActivity : Activity(), AppNavigator {
             openPrivacySecurity()
         }, {
             openNotificationSettings()
+        }, {
+            openStorageManagement()
         }).create())
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    }
+
+    private fun openStorageManagement() {
+        val dialog = android.app.Dialog(this)
+        dialog.setContentView(StorageManagementScreen(this) { dialog.dismiss() }.create())
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialog.show()
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
