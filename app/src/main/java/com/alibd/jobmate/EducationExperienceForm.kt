@@ -53,9 +53,7 @@ class EducationExperienceForm(private val ctx: Context) : LinearLayout(ctx) {
         addView(recordsBox)
         renderRecords()
         UiKit.addGap(this, 18)
-        addView(UiKit.text(ctx, "Work Experience", 15f, AppColors.ink, true))
-        UiKit.addGap(this, 8)
-        addView(UiKit.text(ctx, "Work experience details can be added in the next profile section update.", 11f, AppColors.muted))
+        addView(WorkExperienceForm(ctx))
     }
 
     private fun spinner(options: List<String>) = Spinner(ctx).apply {
