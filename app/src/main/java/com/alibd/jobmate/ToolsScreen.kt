@@ -21,7 +21,7 @@ class ToolsScreen(private val context: Context, private val close: () -> Unit) {
     private val activity get() = context as Activity
 
     fun create(): View {
-        val page = UiKit.page(context).apply { setPadding(16, 16, 16, 20) }
+        val page = UiKit.page(context).apply { setPadding(UiKit.dp(context, 16), UiKit.dp(context, 16), UiKit.dp(context, 16), UiKit.dp(context, 20)) }
         val header = UiKit.horizontal(context)
         header.addView(UiKit.sectionTitle(context, "Image, PDF & Text Tools", "ছবি, PDF ও লেখার প্রয়োজনীয় টুলস"),
             LinearLayout.LayoutParams(0, -2, 1f))
@@ -165,7 +165,7 @@ class ToolsScreen(private val context: Context, private val close: () -> Unit) {
 
     private fun showCustomSize(uri: Uri) {
         val box = UiKit.vertical(context)
-        box.setPadding(20, 8, 20, 0)
+        box.setPadding(UiKit.dp(context, 20), UiKit.dp(context, 8), UiKit.dp(context, 20), UiKit.dp(context, 0))
         val width = EditText(context).apply { hint = "Width (px)"; inputType = 2; setText("500") }
         val height = EditText(context).apply { hint = "Height (px)"; inputType = 2; setText("500") }
         val lock = android.widget.CheckBox(context).apply { text = "Aspect Ratio Lock"; isChecked = true }
@@ -192,7 +192,7 @@ class ToolsScreen(private val context: Context, private val close: () -> Unit) {
     }
 
     private fun showQualityDialog(bitmap: Bitmap, format: String, mime: String) {
-        val box = UiKit.vertical(context).apply { setPadding(20, 8, 20, 0) }
+        val box = UiKit.vertical(context).apply { setPadding(UiKit.dp(context, 20), UiKit.dp(context, 8), UiKit.dp(context, 20), UiKit.dp(context, 0)) }
         val quality = android.widget.SeekBar(context).apply { max = 90; progress = 65 }
         val label = UiKit.text(context, "Quality: 75%", 13f)
         quality.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
@@ -269,7 +269,7 @@ class ToolsScreen(private val context: Context, private val close: () -> Unit) {
             android.widget.ImageView(context).apply { setImageBitmap(bitmap); adjustViewBounds = true; scaleType = android.widget.ImageView.ScaleType.FIT_CENTER }
         } else null
         pair.first.close(); pair.second.close()
-        val content = UiKit.vertical(context).apply { setPadding(16, 8, 16, 8) }
+        val content = UiKit.vertical(context).apply { setPadding(UiKit.dp(context, 16), UiKit.dp(context, 8), UiKit.dp(context, 16), UiKit.dp(context, 8)) }
         content.addView(UiKit.text(context, "মোট পৃষ্ঠা: " + count + "  •  প্রথম পৃষ্ঠার Preview", 12f, AppColors.muted))
         if (preview != null) content.addView(preview, LinearLayout.LayoutParams(-1, 440))
         AlertDialog.Builder(context).setTitle("PDF Preview").setView(content)
@@ -379,7 +379,7 @@ class ToolsScreen(private val context: Context, private val close: () -> Unit) {
 
     private fun cropImage(uri: Uri) {
         val bmp = loadBitmap(uri) ?: return
-        val box = UiKit.vertical(context).apply { setPadding(18, 8, 18, 0) }
+        val box = UiKit.vertical(context).apply { setPadding(UiKit.dp(context, 18), UiKit.dp(context, 8), UiKit.dp(context, 18), UiKit.dp(context, 0)) }
         val x = EditText(context).apply { hint = "Left (px)"; inputType = 2; setText("0") }
         val y = EditText(context).apply { hint = "Top (px)"; inputType = 2; setText("0") }
         val w = EditText(context).apply { hint = "Width (px)"; inputType = 2; setText((bmp.width / 2).toString()) }
@@ -450,7 +450,7 @@ class ToolsScreen(private val context: Context, private val close: () -> Unit) {
         }
     }
     private fun showTextEditor() {
-        val box = UiKit.vertical(context).apply { setPadding(18, 8, 18, 0) }
+        val box = UiKit.vertical(context).apply { setPadding(UiKit.dp(context, 18), UiKit.dp(context, 8), UiKit.dp(context, 18), UiKit.dp(context, 0)) }
         val input = EditText(context).apply {
             hint = "এখানে আপনার লেখা লিখুন..."
             minLines = 7
