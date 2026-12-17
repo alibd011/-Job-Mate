@@ -12,7 +12,8 @@ import android.widget.FrameLayout
 class MainActivity : Activity(), AppNavigator {
     companion object {
         private const val REQUEST_BACKUP_EXPORT = 7301
-        private const val REQUEST_BACKUP_RESTORE = 7302\n        private const val REQUEST_BACKUP_FOLDER = 7303
+        private const val REQUEST_BACKUP_RESTORE = 7302
+        private const val REQUEST_BACKUP_FOLDER = 7303
     }
     private lateinit var content: FrameLayout
     private lateinit var bottomNavigation: BottomNavigationBar
@@ -263,6 +264,20 @@ class MainActivity : Activity(), AppNavigator {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (resultCode == RESULT_OK && data?.data != null && requestCode == REQUEST_BACKUP_FOLDER) {
+            val treeUri = data.data!!
+            val flags = data.flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            try {
+                contentResolver.takePersistableUriPermission(treeUri, flags)
+                getSharedPreferences(BackupScheduler.PREFS, MODE_PRIVATE).edit()
+                    .putString(BackupScheduler.DRIVE_TREE_URI, treeUri.toString()).apply()
+                BackupScheduler.schedule(this)
+                Toast.makeText(this, "Daily automatic backup enabled for the selected folder.", Toast.LENGTH_LONG).show()
+            } catch (error: Exception) {
+                Toast.makeText(this, "Could not enable automatic backup: ${error.message}", Toast.LENGTH_LONG).show()
+            }
+            return
+        }
         if (requestCode == ToolsScreen.REQUEST_IMAGE || requestCode == ToolsScreen.REQUEST_PDF || requestCode == ToolsScreen.REQUEST_WORD) {
             toolsScreen?.handleActivityResult(requestCode, resultCode, data)
         }
