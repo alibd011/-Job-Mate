@@ -19,6 +19,9 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
     private val main = Handler(Looper.getMainLooper())
     private var loadingNotices = false
     private var notices: List<JobNotice> = emptyList()
+    private var liveJobs: List<LiveJob> = emptyList()
+    private var jobErrors: List<String> = emptyList()
+    private var loadingJobs = false
     private var noticeErrors: List<String> = emptyList()
     private lateinit var pageContent: LinearLayout
     private lateinit var swipe: SwipeRefreshLayout
@@ -82,22 +85,9 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
         page.addView(jobsHeading)
         UiKit.addGap(page, 7)
 
-        val jobs = UiKit.card(context, 12)
-        jobs.addView(UiKit.text(
-            context,
-            if (english) "Open Jobs to view the latest live circulars" else "সর্বশেষ লাইভ সার্কুলার দেখতে চাকরি পেজে যান",
-            12f, AppColors.ink, true
-        ))
-        jobs.addView(UiKit.text(
-            context,
-            if (english) "Live listings are loaded on the Jobs page from available sources." else "চাকরি পেজে পাওয়া উৎসগুলোর লাইভ সার্কুলার দেখুন।",
-            10f, AppColors.muted
-        ))
-        jobs.addView(UiKit.text(context, if (english) "Open Jobs  →" else "চাকরি দেখুন  →", 10.5f, AppColors.green, true).apply {
-            setPadding(0, UiKit.dp(context, 6), 0, 0)
-            setOnClickListener { nav.openTab(AppTab.JOBS) }
-        })
-        page.addView(jobs)
+        val jobsBlock = UiKit.vertical(context).apply { tag = "home_live_jobs" }
+        page.addView(jobsBlock)
+        renderHomeJobs()
         UiKit.addGap(page, 10)
 
         val noticeRow = UiKit.horizontal(context)
@@ -127,7 +117,103 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
             })
         }
         refreshNotices()
+        refreshHomeJobs()
         return swipe
+    }
+
+    private fun renderHomeJobs() {
+        if (!::pageContent.isInitialized) return
+        val english = AppPreferences.isEnglish(context)
+        val block = pageContent.findViewWithTag<LinearLayout>("home_live_jobs") ?: return
+        block.removeAllViews()
+        val now = System.currentTimeMillis()
+        val active = liveJobs.filter { job ->
+            job.isLive && (job.startDate == null || job.startDate <= now) &&
+                (job.endDate == null || job.endDate >= now)
+        }.distinctBy { it.url }.take(4)
+        if (active.isEmpty()) {
+            val empty = UiKit.card(context, 12)
+            empty.addView(UiKit.text(
+                context,
+                if (loadingJobs) {
+                    if (english) "Loading current job circulars…" else "চলমান চাকরির সার্কুলার লোড হচ্ছে…"
+                } else {
+                    if (english) "No confirmed ongoing circulars found" else "এখন নিশ্চিতভাবে চলমান কোনো সার্কুলার পাওয়া যায়নি"
+                },
+                11.5f, AppColors.ink, true
+            ))
+            empty.addView(UiKit.text(
+                context,
+                if (english) "Open Jobs to see all available listings." else "সব পাওয়া সার্কুলার দেখতে চাকরি পেজে যান।",
+                9.5f, AppColors.muted
+            ))
+            block.addView(empty)
+            return
+        }
+        active.forEach { job ->
+            val card = UiKit.card(context, 12).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(UiKit.dp(context, 11), UiKit.dp(context, 10), UiKit.dp(context, 9), UiKit.dp(context, 10))
+            }
+            val info = UiKit.vertical(context)
+            info.addView(UiKit.text(context, job.title, 11.5f, AppColors.ink, true))
+            UiKit.addGap(info, 3)
+            info.addView(UiKit.text(context, job.organization, 9.5f, AppColors.muted))
+            UiKit.addGap(info, 4)
+            info.addView(UiKit.text(
+                context,
+                if (job.endDate != null) {
+                    (if (english) "Deadline: " else "শেষ তারিখ: ") + LiveJobRepository.formatDate(job.endDate)
+                } else {
+                    if (english) "Deadline not available" else "শেষ তারিখ: তথ্য পাওয়া যায়নি"
+                },
+                9f, AppColors.muted
+            ))
+            card.addView(info, LinearLayout.LayoutParams(0, -2, 1f))
+            val apply = UiKit.text(
+                context,
+                if (english) "Details & Apply" else "Details & Apply",
+                9.5f, AppColors.white, true
+            ).apply {
+                gravity = Gravity.CENTER
+                minimumHeight = UiKit.dp(context, 44)
+                minWidth = UiKit.dp(context, 104)
+                setPadding(UiKit.dp(context, 9), UiKit.dp(context, 7), UiKit.dp(context, 9), UiKit.dp(context, 7))
+                background = UiKit.rounded(AppColors.green, UiKit.dp(context, 10), AppColors.green)
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    try {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(job.url)))
+                    } catch (_: Exception) {
+                        try { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(job.applyUrl))) } catch (_: Exception) { }
+                    }
+                }
+            }
+            card.addView(apply, LinearLayout.LayoutParams(UiKit.dp(context, 112), -2).apply {
+                leftMargin = UiKit.dp(context, 8)
+            })
+            block.addView(card)
+            UiKit.addGap(block, 6)
+        }
+    }
+
+    private fun refreshHomeJobs() {
+        if (loadingJobs) return
+        loadingJobs = true
+        renderHomeJobs()
+        executor.execute {
+            val result = try { LiveJobRepository.fetchAll() }
+            catch (_: Exception) { emptyList<LiveJob>() to listOf("all") }
+            main.post {
+                if (executor.isShutdown) return@post
+                liveJobs = result.first
+                jobErrors = result.second
+                loadingJobs = false
+                renderHomeJobs()
+            }
+        }
     }
 
     private fun greeting(english: Boolean): String {
