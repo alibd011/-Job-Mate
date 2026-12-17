@@ -48,7 +48,7 @@ class SettingsScreen(
         appearance.addView(UiKit.text(context,
             if (english) "Apply language  →" else "ভাষা প্রয়োগ করুন  →",
             13f, AppColors.primary, true).apply {
-            setPadding(12, 11, 12, 11)
+            setPadding(UiKit.dp(context, 12), UiKit.dp(context, 11), UiKit.dp(context, 12), UiKit.dp(context, 11))
             gravity = Gravity.CENTER
             background = UiKit.rounded(AppColors.primaryLight, 12)
             setOnClickListener {
