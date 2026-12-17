@@ -1,6 +1,8 @@
 package com.alibd.jobmate
 
 import android.content.Context
+import android.content.res.ColorStateList
+import android.widget.ProgressBar
 import android.view.Gravity
 import android.view.View
 import android.graphics.BitmapFactory
@@ -72,9 +74,14 @@ class ProfileScreen(private val context: Context, private val nav: AppNavigator)
         progressRow.addView(UiKit.text(context, completionText, 11f, AppColors.primary, true))
         summary.addView(progressRow)
         UiKit.addGap(summary, 6)
-        summary.addView(View(context).apply {
-            background = UiKit.rounded(AppColors.primaryLight, 8)
-        }, LinearLayout.LayoutParams(-1, UiKit.dp(context, 6)))
+        summary.addView(ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            progress = completion
+            progressTintList = ColorStateList.valueOf(AppColors.green)
+            progressBackgroundTintList = ColorStateList.valueOf(AppColors.primaryLight)
+            isIndeterminate = false
+            contentDescription = if (english) "Profile completion ${completion} percent" else "প্রোফাইল ${completion}% সম্পন্ন"
+        }, LinearLayout.LayoutParams(-1, UiKit.dp(context, 12)))
         summary.addView(UiKit.text(context,
             if (english) "Complete each section to build your profile." else "প্রতিটি অংশের তথ্য যোগ করলে প্রোফাইল সম্পূর্ণ হবে।",
             9.5f, AppColors.muted).apply { setPadding(0, 6, 0, 0) })
