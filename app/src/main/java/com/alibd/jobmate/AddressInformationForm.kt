@@ -138,26 +138,3 @@ private class AddressFields(
     }
 }
 
-private object BangladeshAddressData {
-    val divisions = listOf("Barishal", "Chattogram", "Dhaka", "Khulna", "Mymensingh", "Rajshahi", "Rangpur", "Sylhet")
-    val districts = mapOf(
-        "Barishal" to listOf("Barguna", "Barishal", "Bhola", "Jhalokati", "Patuakhali", "Pirojpur"),
-        "Chattogram" to listOf("Bandarban", "Brahmanbaria", "Chandpur", "Chattogram", "Cumilla", "Cox's Bazar", "Feni", "Khagrachhari", "Lakshmipur", "Noakhali", "Rangamati"),
-        "Dhaka" to listOf("Dhaka", "Faridpur", "Gazipur", "Gopalganj", "Kishoreganj", "Madaripur", "Manikganj", "Munshiganj", "Narayanganj", "Narsingdi", "Rajbari", "Shariatpur", "Tangail"),
-        "Khulna" to listOf("Bagerhat", "Chuadanga", "Jashore", "Jhenaidah", "Khulna", "Kushtia", "Magura", "Meherpur", "Narail", "Satkhira"),
-        "Mymensingh" to listOf("Jamalpur", "Mymensingh", "Netrokona", "Sherpur"),
-        "Rajshahi" to listOf("Bogura", "Chapainawabganj", "Joypurhat", "Naogaon", "Natore", "Pabna", "Rajshahi", "Sirajganj"),
-        "Rangpur" to listOf("Dinajpur", "Gaibandha", "Kurigram", "Lalmonirhat", "Nilphamari", "Panchagarh", "Rangpur", "Thakurgaon"),
-        "Sylhet" to listOf("Habiganj", "Moulvibazar", "Sunamganj", "Sylhet")
-    )
-    val upazilas = mapOf(
-        "Dhaka" to listOf("Dhamrai", "Dohar", "Keraniganj", "Nawabganj", "Savar", "Tejgaon", "Uttara"),
-        "Gazipur" to listOf("Gazipur Sadar", "Kaliakair", "Kaliganj", "Kapasia", "Sreepur"),
-        "Narayanganj" to listOf("Araihazar", "Bandar", "Narayanganj Sadar", "Rupganj", "Sonargaon"),
-        "Chattogram" to listOf("Anwara", "Banshkhali", "Boalkhali", "Fatikchhari", "Hathazari", "Lohagara", "Mirsharai", "Patiya", "Rangunia", "Raozan", "Sandwip", "Satkania", "Sitakunda"),
-        "Cumilla" to listOf("Barura", "Brahmanpara", "Burichang", "Chandina", "Chauddagram", "Cumilla Adarsha Sadar", "Daudkandi", "Debidwar", "Homna", "Laksam", "Meghna", "Muradnagar", "Nangalkot", "Titas"),
-        "Sylhet" to listOf("Balaganj", "Beanibazar", "Bishwanath", "Companiganj", "Fenchuganj", "Golapganj", "Gowainghat", "Jaintiapur", "Kanaighat", "Osmani Nagar", "South Surma", "Sylhet Sadar", "Zakiganj"),
-        "Rajshahi" to listOf("Bagha", "Bagmara", "Charghat", "Durgapur", "Godagari", "Mohanpur", "Paba", "Puthia", "Tanore"),
-        "Khulna" to listOf("Batiaghata", "Dacope", "Dighalia", "Dumuria", "Koyra", "Paikgachha", "Phultala", "Rupsa", "Terokhada")
-    )
-}
