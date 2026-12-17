@@ -14,7 +14,8 @@ class BottomNavigationBar(
     init {
         orientation = HORIZONTAL
         gravity = Gravity.CENTER
-        setPadding(4, 7, 4, 7)
+        setPadding(UiKit.dp(context, 4), UiKit.dp(context, 7), UiKit.dp(context, 4), UiKit.dp(context, 7))
+        minimumHeight = UiKit.dp(context, 64)
         setBackgroundColor(AppColors.white)
         renderItems()
     }
@@ -30,14 +31,15 @@ class BottomNavigationBar(
             val active = tab == current
             val item = UiKit.vertical(context, AppColors.white).apply {
                 gravity = Gravity.CENTER
-                setPadding(2, 3, 2, 3)
+                setPadding(UiKit.dp(context, 3), UiKit.dp(context, 5), UiKit.dp(context, 3), UiKit.dp(context, 5))
+                minimumHeight = UiKit.dp(context, 52)
                 isClickable = true
                 isFocusable = true
                 setOnClickListener { onSelect(tab) }
             }
-            item.addView(UiKit.text(context, tab.icon, 20f,
+            item.addView(UiKit.text(context, tab.icon, 23f,
                 if (active) AppColors.primary else AppColors.muted, true).apply { gravity = Gravity.CENTER })
-            item.addView(UiKit.text(context, tab.displayLabel(context), 10f,
+            item.addView(UiKit.text(context, tab.displayLabel(context), 12f,
                 if (active) AppColors.primary else AppColors.muted, active).apply { gravity = Gravity.CENTER })
             addView(item, LayoutParams(0, -2, 1f))
         }
