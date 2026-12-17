@@ -1,35 +1,62 @@
 package com.alibd.jobmate
 
 import android.content.Context
+import android.content.Intent
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import android.os.Handler
+import android.os.Looper
+import java.util.Calendar
+import java.util.concurrent.Executors
 
 private data class QuickAccessItem(val title: String, val subtitle: String, val icon: String, val action: () -> Unit)
 
 class HomeScreen(private val context: Context, private val nav: AppNavigator) {
+    private val executor = Executors.newSingleThreadExecutor()
+    private val main = Handler(Looper.getMainLooper())
+    private var loadingNotices = false
+    private var notices: List<JobNotice> = emptyList()
+    private var noticeErrors: List<String> = emptyList()
+    private lateinit var pageContent: LinearLayout
+    private lateinit var swipe: SwipeRefreshLayout
+    private val autoRefresh = object : Runnable {
+        override fun run() {
+            if (!loadingNotices) refreshNotices()
+            main.postDelayed(this, 30 * 60 * 1000L)
+        }
+    }
+
     fun create(): View {
+        val english = AppPreferences.isEnglish(context)
         val page = UiKit.page(context).apply { setPadding(14, 12, 14, 14) }
+        pageContent = page
 
         val welcome = UiKit.card(context, 14).apply {
             background = UiKit.rounded(AppColors.greenLight, 16, AppColors.greenLight)
         }
-        welcome.addView(UiKit.text(context, "স্বাগতম JobMate-এ", 18f, AppColors.ink, true))
-        welcome.addView(UiKit.text(context, "আপনার চাকরি ও শেখার যাত্রা শুরু করুন", 10.5f, AppColors.muted))
+        welcome.addView(UiKit.text(context, greeting(english), 18f, AppColors.ink, true))
+        welcome.addView(UiKit.text(
+            context,
+            if (english) "Start your job search and learning journey" else "আপনার চাকরি ও শেখার যাত্রা শুরু করুন",
+            10.5f, AppColors.muted
+        ))
         page.addView(welcome)
         UiKit.addGap(page, 12)
 
-        page.addView(UiKit.text(context, "Quick Access", 16f, AppColors.ink, true))
+        page.addView(UiKit.text(context, if (english) "Quick Access" else "দ্রুত সেবা", 16f, AppColors.ink, true))
         UiKit.addGap(page, 7)
 
         val tiles = UiKit.vertical(context)
         val items = listOf(
-            QuickAccessItem("Image, PDF & Text Tools", "Resize · Convert · Compress · Edit", "▧") { nav.openTools() },
-            QuickAccessItem("CV / Resume", "Create · Edit · Download", "▤") { nav.openCvResume() },
-            QuickAccessItem("Job Preparation", "MCQ · Model Test · Previous Questions", "✓") { nav.openJobPreparation() },
-            QuickAccessItem("Job Reminders", "Deadline · Fee · Admit · Exam", "◷") { nav.openReminders() },
-            QuickAccessItem("Language Tools", "Dictionary · Translate · Grammar", "文") { nav.openLanguageTools() },
-            QuickAccessItem("Study & Learning", "Books · Notes · GK · Daily Learning", "▥") { nav.openStudyLearning() }
+            QuickAccessItem(if (english) "Image, PDF & Text Tools" else "ছবি, PDF ও টেক্সট টুলস", if (english) "Resize · Convert · Compress · Edit" else "সাইজ · কনভার্ট · কমপ্রেস · এডিট", "▧") { nav.openTools() },
+            QuickAccessItem(if (english) "CV / Resume" else "CV / রিজিউম", if (english) "Create · Edit · Download" else "তৈরি · সম্পাদনা · ডাউনলোড", "▤") { nav.openCvResume() },
+            QuickAccessItem(if (english) "Job Preparation" else "চাকরির প্রস্তুতি", if (english) "MCQ · Model Test · Questions" else "MCQ · মডেল টেস্ট · প্রশ্ন", "✓") { nav.openJobPreparation() },
+            QuickAccessItem(if (english) "Job Reminders" else "চাকরির রিমাইন্ডার", if (english) "Deadline · Fee · Admit · Exam" else "শেষ তারিখ · ফি · প্রবেশপত্র · পরীক্ষা", "◷") { nav.openReminders() },
+            QuickAccessItem(if (english) "Language Tools" else "ভাষার টুলস", if (english) "Dictionary · Translate · Grammar" else "অভিধান · অনুবাদ · ব্যাকরণ", "文") { nav.openLanguageTools() },
+            QuickAccessItem(if (english) "Study & Learning" else "পড়াশোনা ও শেখা", if (english) "Books · Notes · GK · Learning" else "বই · নোট · সাধারণ জ্ঞান · শেখা", "▥") { nav.openStudyLearning() }
         )
         items.chunked(2).forEach { pair ->
             val row = UiKit.horizontal(context)
@@ -46,37 +73,133 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
         UiKit.addGap(page, 8)
 
         val jobsHeading = UiKit.horizontal(context)
-        jobsHeading.addView(UiKit.text(context, "সর্বশেষ চাকরির সার্কুলার", 15f, AppColors.ink, true),
-            LinearLayout.LayoutParams(0, -2, 1f))
-        jobsHeading.addView(UiKit.text(context, "সব দেখুন  →", 10.5f, AppColors.green, true).apply {
+        jobsHeading.addView(UiKit.text(context,
+            if (english) "Latest Job Circulars" else "সর্বশেষ চাকরির সার্কুলার",
+            15f, AppColors.ink, true), LinearLayout.LayoutParams(0, -2, 1f))
+        jobsHeading.addView(UiKit.text(context, if (english) "See all  →" else "সব দেখুন  →", 10.5f, AppColors.green, true).apply {
             setOnClickListener { nav.openTab(AppTab.JOBS) }
         })
         page.addView(jobsHeading)
         UiKit.addGap(page, 7)
 
-        val emptyJobs = UiKit.card(context, 12)
-        emptyJobs.addView(UiKit.text(context, "নতুন সার্কুলার এখানে দেখা যাবে", 12f, AppColors.ink, true))
-        emptyJobs.addView(UiKit.text(context, "চাকরির তালিকা দেখতে সব চাকরি খুলুন।", 10f, AppColors.muted))
-        emptyJobs.addView(UiKit.text(context, "সব চাকরি দেখুন  →", 10.5f, AppColors.green, true).apply {
+        val jobs = UiKit.card(context, 12)
+        jobs.addView(UiKit.text(
+            context,
+            if (english) "Job circular feed is not connected yet" else "চাকরির সার্কুলার ফিড এখনো সংযুক্ত হয়নি",
+            12f, AppColors.ink, true
+        ))
+        jobs.addView(UiKit.text(
+            context,
+            if (english) "Open Jobs to search the available circular list. No sample or unverified circulars are shown here." else "চাকরি পেজে গিয়ে সার্কুলার তালিকা দেখুন। এখানে কোনো ভুয়া বা যাচাইহীন সার্কুলার দেখানো হচ্ছে না।",
+            10f, AppColors.muted
+        ))
+        jobs.addView(UiKit.text(context, if (english) "Open Jobs  →" else "চাকরি দেখুন  →", 10.5f, AppColors.green, true).apply {
             setPadding(0, 6, 0, 0)
             setOnClickListener { nav.openTab(AppTab.JOBS) }
         })
-        page.addView(emptyJobs)
+        page.addView(jobs)
         UiKit.addGap(page, 10)
 
         val noticeRow = UiKit.horizontal(context)
-        noticeRow.addView(UiKit.text(context, "সর্বশেষ নোটিশ", 14f, AppColors.ink, true),
+        noticeRow.addView(UiKit.text(context, if (english) "Latest Matching Notices" else "সর্বশেষ মিলে যাওয়া নোটিশ", 14f, AppColors.ink, true),
             LinearLayout.LayoutParams(0, -2, 1f))
-        noticeRow.addView(UiKit.text(context, "সব দেখুন  →", 10.5f, AppColors.green, true).apply {
+        noticeRow.addView(UiKit.text(context, if (english) "See all  →" else "সব দেখুন  →", 10.5f, AppColors.green, true).apply {
             setOnClickListener { nav.openTab(AppTab.NOTICE) }
         })
         page.addView(noticeRow)
         UiKit.addGap(page, 6)
-        val notice = UiKit.card(context, 11)
-        notice.addView(UiKit.text(context, "আপনার চাকরির নোটিশ আপডেট এখানে দেখাবে।", 10.5f, AppColors.muted))
-        page.addView(notice)
+        renderNotices()
+        
+        swipe = SwipeRefreshLayout(context).apply {
+            setColorSchemeColors(AppColors.green)
+            setOnRefreshListener { refreshNotices() }
+            addView(UiKit.scroll(context, page))
+            setOnChildScrollUpCallback { _, _ -> page.canScrollVertically(-1) }
+            addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) {
+                    main.removeCallbacks(autoRefresh)
+                    main.postDelayed(autoRefresh, 30 * 60 * 1000L)
+                }
+                override fun onViewDetachedFromWindow(v: View) {
+                    main.removeCallbacks(autoRefresh)
+                    executor.shutdownNow()
+                }
+            })
+        }
+        refreshNotices()
+        return swipe
+    }
 
-        return UiKit.scroll(context, page)
+    private fun greeting(english: Boolean): String {
+        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        return when {
+            hour < 12 -> if (english) "Good morning!" else "শুভ সকাল!"
+            hour < 17 -> if (english) "Good afternoon!" else "শুভ দুপুর!"
+            else -> if (english) "Good evening!" else "শুভ সন্ধ্যা!"
+        }
+    }
+
+    private fun renderNotices() {
+        if (!::pageContent.isInitialized) return
+        val english = AppPreferences.isEnglish(context)
+        val old = pageContent.findViewWithTag<LinearLayout>("home_notice_content")
+        if (old != null) pageContent.removeView(old)
+        val block = UiKit.vertical(context).apply { tag = "home_notice_content" }
+        val saved = SavedPostStore.all(context)
+        val matched = NoticeRepository.matching(notices, saved).take(3)
+        if (matched.isEmpty()) {
+            val empty = UiKit.card(context, 11)
+            val title = when {
+                loadingNotices -> if (english) "Checking official notice boards…" else "সরকারি নোটিশ বোর্ড দেখা হচ্ছে…"
+                saved.isEmpty() -> if (english) "Save a job designation to track notices" else "নোটিশ পেতে আগে একটি পদ সংরক্ষণ করুন"
+                noticeErrors.size >= 3 -> if (english) "Official sources could not be reached" else "সরকারি নোটিশ সাইটে সংযোগ করা যায়নি"
+                else -> if (english) "No matching notice found yet" else "এখনো কোনো মিলে যাওয়া নোটিশ পাওয়া যায়নি"
+            }
+            empty.addView(UiKit.text(context, title, 11f, AppColors.ink, true))
+            empty.addView(UiKit.text(context,
+                if (english) "Only exact saved-designation matches are displayed. Pull down to refresh." else "শুধু সংরক্ষিত পদের হুবহু মিল দেখানো হয়। নতুন করে খুঁজতে নিচে টানুন।",
+                9.5f, AppColors.muted))
+            block.addView(empty)
+        } else {
+            matched.forEach { notice ->
+                val card = UiKit.card(context, 11).apply { setPadding(10, 9, 10, 9) }
+                card.addView(UiKit.text(context, notice.title, 10.5f, AppColors.ink, true))
+                UiKit.addGap(card, 4)
+                val meta = UiKit.horizontal(context)
+                meta.addView(UiKit.text(context, notice.category, 9f, AppColors.green, true),
+                    LinearLayout.LayoutParams(0, -2, 1f))
+                meta.addView(UiKit.text(context, notice.date.ifBlank { notice.source }, 8.5f, AppColors.muted))
+                card.addView(meta)
+                card.addView(UiKit.text(context, if (english) "View notice  ›" else "নোটিশ দেখুন  ›", 9.5f, AppColors.green, true).apply {
+                    gravity = Gravity.END
+                    setPadding(0, 5, 0, 0)
+                    setOnClickListener {
+                        try { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(notice.url))) } catch (_: Exception) { }
+                    }
+                })
+                block.addView(card)
+                UiKit.addGap(block, 6)
+            }
+        }
+        pageContent.addView(block)
+    }
+
+    private fun refreshNotices() {
+        if (loadingNotices) return
+        loadingNotices = true
+        if (::swipe.isInitialized) swipe.isRefreshing = true
+        renderNotices()
+        executor.execute {
+            val result = try { NoticeRepository.fetchAll() } catch (_: Exception) { emptyList<JobNotice>() to listOf("all") }
+            main.post {
+                if (executor.isShutdown) return@post
+                notices = result.first
+                noticeErrors = result.second
+                loadingNotices = false
+                if (::swipe.isInitialized) swipe.isRefreshing = false
+                renderNotices()
+            }
+        }
     }
 
     private fun quickTile(title: String, subtitle: String, icon: String, click: () -> Unit): LinearLayout =
