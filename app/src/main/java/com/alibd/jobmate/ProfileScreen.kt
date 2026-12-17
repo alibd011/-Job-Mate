@@ -9,7 +9,7 @@ import android.widget.Toast
 class ProfileScreen(private val context: Context, private val nav: AppNavigator) {
     fun create(): View {
         val english = AppPreferences.isEnglish(context)
-        val page = UiKit.page(context).apply { setPadding(14, 12, 14, 16) }
+        val page = UiKit.page(context).apply { setPadding(UiKit.dp(context, 14), UiKit.dp(context, 12), UiKit.dp(context, 14), UiKit.dp(context, 16)) }
         page.addView(UiKit.sectionTitle(
             context,
             if (english) "My Profile" else "আমার প্রোফাইল",
@@ -23,8 +23,8 @@ class ProfileScreen(private val context: Context, private val nav: AppNavigator)
             gravity = Gravity.CENTER
             background = UiKit.rounded(AppColors.primaryLight, 28)
         }
-        top.addView(avatar, LinearLayout.LayoutParams(50, 50))
-        val identity = UiKit.vertical(context).apply { setPadding(10, 0, 0, 0) }
+        top.addView(avatar, LinearLayout.LayoutParams(UiKit.dp(context, 50), UiKit.dp(context, 50)))
+        val identity = UiKit.vertical(context).apply { setPadding(UiKit.dp(context, 10), 0, 0, 0) }
         identity.addView(UiKit.text(context,
             if (english) "Your name" else "আপনার নাম", 14f, AppColors.ink, true))
         identity.addView(UiKit.text(context,
@@ -32,10 +32,10 @@ class ProfileScreen(private val context: Context, private val nav: AppNavigator)
         top.addView(identity, LinearLayout.LayoutParams(0, -2, 1f))
         top.addView(UiKit.text(context, "✎", 17f, AppColors.primary, true).apply {
             gravity = Gravity.CENTER
-            setPadding(8, 8, 8, 8)
+            setPadding(UiKit.dp(context, 8), UiKit.dp(context, 8), UiKit.dp(context, 8), UiKit.dp(context, 8))
             background = UiKit.rounded(AppColors.primaryLight, 10)
             setOnClickListener { nav.openProfileSection(ProfileSection.PERSONAL) }
-        }, LinearLayout.LayoutParams(34, 34))
+        }, LinearLayout.LayoutParams(UiKit.dp(context, 38), UiKit.dp(context, 38)))
         summary.addView(top)
         UiKit.addGap(summary, 12)
         val progressRow = UiKit.horizontal(context)
@@ -95,7 +95,7 @@ class ProfileScreen(private val context: Context, private val nav: AppNavigator)
         language.addView(UiKit.text(context, "文", 17f, AppColors.primary, true))
         language.addView(UiKit.text(context,
             if (english) "Language / ভাষা" else "ভাষা / Language", 12f, AppColors.ink, true).apply {
-            setPadding(10, 0, 0, 0)
+            setPadding(UiKit.dp(context, 10), 0, 0, 0)
         }, LinearLayout.LayoutParams(0, -2, 1f))
         language.addView(UiKit.text(context, if (english) "বাংলা" else "English", 10.5f, AppColors.primary, true))
         page.addView(language)
@@ -118,7 +118,7 @@ class ProfileScreen(private val context: Context, private val nav: AppNavigator)
         row.addView(UiKit.text(context, icon, 17f, AppColors.primary, true).apply {
             gravity = Gravity.CENTER
             background = UiKit.rounded(AppColors.primaryLight, 10)
-        }, LinearLayout.LayoutParams(34, 34))
+        }, LinearLayout.LayoutParams(UiKit.dp(context, 38), UiKit.dp(context, 38)))
         val labels = UiKit.vertical(context).apply { setPadding(9, 0, 3, 0) }
         labels.addView(UiKit.text(context, title, 12f, AppColors.ink, true))
         labels.addView(UiKit.text(context, subtitle, 9.5f, AppColors.muted))
