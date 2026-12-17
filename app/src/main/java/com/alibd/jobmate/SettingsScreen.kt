@@ -12,7 +12,8 @@ class SettingsScreen(
     private val context: Context,
     private val onLanguageChanged: () -> Unit,
     private val onOpenPrivacy: () -> Unit,
-    private val onOpenNotifications: () -> Unit
+    private val onOpenNotifications: () -> Unit,
+    private val onOpenStorage: () -> Unit
 ) {
     fun create(): android.view.View {
         val page = UiKit.page(context)
@@ -71,6 +72,16 @@ class SettingsScreen(
             if (english) "Jobs, notices, reminders, sound and vibration" else "চাকরি, নোটিশ, রিমাইন্ডার, শব্দ ও ভাইব্রেশন",
             "♫", onOpenNotifications))
         page.addView(notifications)
+        UiKit.addGap(page, 12)
+
+        val storage = UiKit.card(context)
+        storage.addView(UiKit.text(context, if (english) "Storage" else "স্টোরেজ", 15f, AppColors.ink, true))
+        UiKit.addGap(storage, 6)
+        storage.addView(UiKit.actionRow(context,
+            if (english) "Storage & Cache" else "স্টোরেজ ও ক্যাশ",
+            if (english) "View app storage and clear temporary files" else "অ্যাপের স্টোরেজ দেখুন ও অস্থায়ী ফাইল পরিষ্কার করুন",
+            "▤", onOpenStorage))
+        page.addView(storage)
         UiKit.addGap(page, 12)
 
         val security = UiKit.card(context)
