@@ -20,9 +20,9 @@ class SavedScreen(private val context: Context, private val nav: AppNavigator) {
             background = UiKit.rounded(0xFFF0EEF7.toInt(), 14, 0xFFF0EEF7.toInt())
         }
         tabs.addView(tab("সংরক্ষিত চাকরি", 0), LinearLayout.LayoutParams(0, 34, 1f))
-        tabs.addView(tab("আমার আবেদন", 1), LinearLayout.LayoutParams(0, 42, 1f))
+        tabs.addView(tab("আমার আবেদন", 1), LinearLayout.LayoutParams(0, 34, 1f))
         page.addView(tabs)
-        UiKit.addGap(page, 16)
+        UiKit.addGap(page, 10)
 
         content = UiKit.vertical(context)
         page.addView(content)
