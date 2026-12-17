@@ -62,10 +62,12 @@ class MainActivity : Activity(), AppNavigator {
 
     override fun openSettings() {
         val dialog = android.app.Dialog(this)
-        dialog.setContentView(SettingsScreen(this) {
+        dialog.setContentView(SettingsScreen(this, {
             dialog.dismiss()
             refreshApp()
-        }.create())
+        }, {
+            openPrivacySecurity()
+        }).create())
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialog.show()
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
