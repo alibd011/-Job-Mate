@@ -49,7 +49,7 @@ class MainActivity : Activity(), AppNavigator {
 
     override fun openProfileSection(section: ProfileSection) {
         val dialog = android.app.Dialog(this)
-        dialog.setContentView(ProfileSectionScreen(this, section).create())
+        dialog.setContentView(ProfileSectionScreen(this, section) { dialog.dismiss() })
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialog.window?.setLayout(
             android.view.ViewGroup.LayoutParams.MATCH_PARENT,
