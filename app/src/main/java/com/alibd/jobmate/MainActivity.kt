@@ -77,7 +77,15 @@ class MainActivity : Activity(), AppNavigator {
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
-    override fun openJobPreparation() {\n        val dialog = android.app.Dialog(this)\n        dialog.setContentView(JobPreparationScreen(this) { dialog.dismiss() }.create())\n        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)\n        dialog.show()\n        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)\n    }\n\n    override fun openCvResume() {
+    override fun openJobPreparation() {
+        val dialog = android.app.Dialog(this)
+        dialog.setContentView(JobPreparationScreen(this) { dialog.dismiss() }.create())
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    }
+
+    override fun openCvResume() {
         val dialog = android.app.Dialog(this)
         dialog.setContentView(CvResumeScreen(this) { dialog.dismiss() }.create())
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
