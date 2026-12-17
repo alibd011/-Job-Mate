@@ -95,7 +95,7 @@ class MainActivity : Activity(), AppNavigator {
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
-    override fun openAbout() {
+    override fun openAppUpdate() {\n        val dialog = android.app.Dialog(this)\n        dialog.setContentView(AppUpdateScreen(this) { dialog.dismiss() }.create())\n        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)\n        dialog.show()\n        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)\n    }\n\n    override fun openAbout() {
         val dialog = android.app.Dialog(this)
         dialog.setContentView(AboutAliJobmateScreen(this) { dialog.dismiss() }.create())
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
