@@ -11,6 +11,8 @@ import android.widget.ScrollView
 import android.widget.TextView
 
 object UiKit {
+    fun dp(context: Context, value: Int): Int =
+        (value * context.resources.displayMetrics.density + 0.5f).toInt()
     fun vertical(context: Context, color: Int = AppColors.background): LinearLayout =
         LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -27,12 +29,16 @@ object UiKit {
             setTextColor(color)
             if (bold) setTypeface(typeface, Typeface.BOLD)
             gravity = Gravity.CENTER_VERTICAL
+            includeFontPadding = true
+            setLineSpacing(dp(context, 1).toFloat(), 1.04f)
+            minimumHeight = dp(context, 24)
         }
     fun card(context: Context, padding: Int = 16): LinearLayout =
         vertical(context, AppColors.white).apply {
-            setPadding(padding, padding, padding, padding)
-            background = rounded(AppColors.white, 18, AppColors.border)
-            elevation = 1.5f
+            val inset = dp(context, padding)
+            setPadding(inset, inset, inset, inset)
+            background = rounded(AppColors.white, dp(context, 16), AppColors.border)
+            elevation = dp(context, 2).toFloat()
         }
     fun rounded(color: Int, radius: Int, stroke: Int = color): GradientDrawable =
         GradientDrawable().apply {
@@ -45,32 +51,35 @@ object UiKit {
     fun params(width: Int = -1, height: Int = -2, top: Int = 0): LinearLayout.LayoutParams =
         LinearLayout.LayoutParams(width, height).apply { topMargin = top }
     fun addGap(parent: LinearLayout, height: Int = 12) {
-        parent.addView(View(parent.context), params(-1, height))
+        parent.addView(View(parent.context), params(-1, dp(parent.context, height)))
     }
     fun sectionTitle(context: Context, title: String, subtitle: String = ""): LinearLayout {
         val box = vertical(context)
         box.addView(text(context, title, 21f, AppColors.ink, true))
         if (subtitle.isNotBlank()) {
             box.addView(text(context, subtitle, 12f, AppColors.muted).apply {
-                setPadding(0, 4, 0, 0)
+                setPadding(0, dp(context, 4), 0, 0)
             })
         }
         return box
     }
     fun actionRow(context: Context, title: String, subtitle: String, icon: String, click: () -> Unit): LinearLayout {
         val row = horizontal(context).apply {
-            setPadding(14, 13, 14, 13)
-            background = rounded(AppColors.white, 14, AppColors.border)
+            val insetH = dp(context, 14)
+            val insetV = dp(context, 12)
+            setPadding(insetH, insetV, insetH, insetV)
+            minimumHeight = dp(context, 68)
+            background = rounded(AppColors.white, dp(context, 14), AppColors.border)
             isClickable = true
             isFocusable = true
             setOnClickListener { click() }
         }
         val mark = text(context, icon, 20f, AppColors.primary, true).apply {
             gravity = Gravity.CENTER
-            background = rounded(AppColors.primaryLight, 12)
+            background = rounded(AppColors.primaryLight, dp(context, 12))
         }
-        row.addView(mark, LinearLayout.LayoutParams(42, 42))
-        val labels = vertical(context).apply { setPadding(12, 0, 4, 0) }
+        row.addView(mark, LinearLayout.LayoutParams(dp(context, 42), dp(context, 42)))
+        val labels = vertical(context).apply { setPadding(dp(context, 12), 0, dp(context, 4), 0) }
         labels.addView(text(context, title, 14f, AppColors.ink, true))
         labels.addView(text(context, subtitle, 11f, AppColors.muted))
         row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
@@ -78,5 +87,5 @@ object UiKit {
         return row
     }
     fun page(context: Context): LinearLayout =
-        vertical(context).apply { setPadding(18, 16, 18, 20) }
+        vertical(context).apply { setPadding(dp(context, 16), dp(context, 14), dp(context, 16), dp(context, 20)) }
 }
