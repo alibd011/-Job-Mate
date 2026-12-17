@@ -65,7 +65,7 @@ object LiveJobRepository {
                             val start = extractDate(text, listOf("Application Start Date", "আবেদন শুরুর তারিখ"))
                             val end = extractDate(text, listOf("Application End Date", "Application Deadline", "আবেদনের শেষ তারিখ"))
                             val org = detail.select("h3,h4").firstOrNull()?.text()?.takeIf { it.isNotBlank() } ?: "সরকারি প্রতিষ্ঠান"
-                            jobs[href] = LiveJob(title, org, href, source.name, JobGroup.GOVERNMENT, start, end, start != null || end != null)
+                            jobs[href] = LiveJob(title, org, href, source.name, JobGroup.GOVERNMENT, start, end, start != null && end != null)
                         } catch (_: Exception) { }
                     }
                 } else {
