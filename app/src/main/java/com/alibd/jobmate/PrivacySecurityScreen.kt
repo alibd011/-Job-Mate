@@ -84,7 +84,7 @@ class PrivacySecurityScreen(
         UiKit.addGap(page, 16)
 
         val note = UiKit.vertical(context, AppColors.white).apply {
-            setPadding(13, 12, 13, 12)
+            setPadding(UiKit.dp(context, 13), UiKit.dp(context, 12), UiKit.dp(context, 13), UiKit.dp(context, 12))
             background = UiKit.rounded(AppColors.white, 14, AppColors.border)
         }
         note.addView(UiKit.text(
@@ -107,7 +107,7 @@ class PrivacySecurityScreen(
             14f, AppColors.white, true
         ).apply {
             gravity = Gravity.CENTER
-            setPadding(12, 13, 12, 13)
+            setPadding(UiKit.dp(context, 12), UiKit.dp(context, 13), UiKit.dp(context, 12), UiKit.dp(context, 13))
             background = UiKit.rounded(AppColors.primary, 13)
             isClickable = true
             isFocusable = true
@@ -119,7 +119,7 @@ class PrivacySecurityScreen(
 
     private fun infoCard(icon: String, title: String, description: String, action: String, click: () -> Unit): LinearLayout {
         val card = UiKit.vertical(context, AppColors.white).apply {
-            setPadding(13, 12, 13, 12)
+            setPadding(UiKit.dp(context, 13), UiKit.dp(context, 12), UiKit.dp(context, 13), UiKit.dp(context, 12))
             background = UiKit.rounded(AppColors.white, 15, AppColors.border)
         }
         val top = UiKit.horizontal(context)
@@ -130,7 +130,7 @@ class PrivacySecurityScreen(
         top.addView(mark, LinearLayout.LayoutParams(36, 36))
         val heading = UiKit.text(context, title, 13f, AppColors.ink, true).apply {
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(10, 0, 0, 0)
+            setPadding(UiKit.dp(context, 10), UiKit.dp(context, 0), UiKit.dp(context, 0), UiKit.dp(context, 0))
         }
         top.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
         card.addView(top)
@@ -140,7 +140,7 @@ class PrivacySecurityScreen(
         val button = UiKit.text(context, action + "  ›", 11f, AppColors.primary, true).apply {
             isClickable = true
             isFocusable = true
-            setPadding(2, 4, 2, 4)
+            setPadding(UiKit.dp(context, 2), UiKit.dp(context, 4), UiKit.dp(context, 2), UiKit.dp(context, 4))
             setOnClickListener { click() }
         }
         card.addView(button)
