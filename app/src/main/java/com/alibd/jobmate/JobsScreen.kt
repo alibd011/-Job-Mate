@@ -213,7 +213,8 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
     }
 
     private fun jobCard(job: LiveJob): View {
-        val card = UiKit.horizontal(context, AppColors.white).apply {
+        val card = UiKit.horizontal(context).apply {
+            setBackgroundColor(AppColors.white)
             gravity = Gravity.CENTER_VERTICAL
             setPadding(UiKit.dp(context, 10), UiKit.dp(context, 10), UiKit.dp(context, 10), UiKit.dp(context, 10))
             background = UiKit.rounded(AppColors.white, UiKit.dp(context, 18), AppColors.border)
