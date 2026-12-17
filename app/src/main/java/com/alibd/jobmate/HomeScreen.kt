@@ -201,19 +201,19 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
     }
 
     private fun refreshHomeJobs() {
-        if (loadingJobs) return
-        loadingJobs = true
+        val cached = LiveJobRepository.getCached(context)
+        liveJobs = cached.first
+        jobErrors = cached.second
+        loadingJobs = liveJobs.isEmpty()
         renderHomeJobs()
-        executor.execute {
-            val result = try { LiveJobRepository.fetchAll() }
-            catch (_: Exception) { emptyList<LiveJob>() to listOf("all") }
-            main.post {
-                if (executor.isShutdown) return@post
-                liveJobs = result.first
-                jobErrors = result.second
-                loadingJobs = false
-                renderHomeJobs()
-            }
+
+        // Home and Jobs share one persistent cache and one in-flight refresh.
+        LiveJobRepository.refreshCached(context) { result ->
+            if (!::pageContent.isInitialized || !pageContent.isAttachedToWindow) return@refreshCached
+            liveJobs = result.first
+            jobErrors = result.second
+            loadingJobs = false
+            renderHomeJobs()
         }
     }
 
