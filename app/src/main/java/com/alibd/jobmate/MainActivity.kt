@@ -29,7 +29,7 @@ class MainActivity : Activity(), AppNavigator {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = AppColors.background
+        window.statusBarColor = AppColors.white
         window.navigationBarColor = AppColors.white
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         if (intent.getBooleanExtra(EXTRA_OPEN_JOBS, false)) currentTab = AppTab.JOBS
@@ -60,11 +60,19 @@ class MainActivity : Activity(), AppNavigator {
 
     private fun showApp() {
         val root = UiKit.vertical(this, AppColors.background)
-        // Leave a clear status-bar area above the app header on every screen.
-        root.addView(View(this), ViewGroup.LayoutParams(
+        // Reserve the real Android status-bar inset so clock/network/battery
+        // stay above the app header on devices with different cutouts and densities.
+        val statusBarSpacer = View(this).apply { setBackgroundColor(AppColors.white) }
+        root.addView(statusBarSpacer, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
-            UiKit.dp(this, 12)
+            0
         ))
+        root.setOnApplyWindowInsetsListener { view, insets ->
+            val topInset = insets.systemWindowInsetTop
+            statusBarSpacer.layoutParams = statusBarSpacer.layoutParams.apply { height = topInset }
+            view.requestLayout()
+            insets
+        }
         root.addView(AppHeader(this, { SidebarScreen(this, this).show() }, { openNotificationSettings() }))
         content = FrameLayout(this)
         root.addView(content, UiKit.weightedParams())
