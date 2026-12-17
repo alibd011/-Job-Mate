@@ -23,7 +23,7 @@ class SavedScreen(private val context: Context, private val nav: AppNavigator) {
 
     fun create(): View {
         val page = UiKit.page(context).apply { setPadding(UiKit.dp(context,16),UiKit.dp(context,14),UiKit.dp(context,16),UiKit.dp(context,20)) }
-        page.addView(UiKit.sectionTitle(context,"সংরক্ষিত","আপনার পছন্দের চাকরি ও আবেদনের তথ্য"))
+        page.addView(UiKit.text(context,"সংরক্ষিত",22f,AppColors.ink,true))
         UiKit.addGap(page,10)
         val tabs=UiKit.horizontal(context).apply {
             setPadding(UiKit.dp(context,2),UiKit.dp(context,2),UiKit.dp(context,2),UiKit.dp(context,2))
@@ -103,30 +103,56 @@ class SavedScreen(private val context: Context, private val nav: AppNavigator) {
             }
         }else{
             val apps=SavedJobStore.applications(context)
-            val add=UiKit.text(context,"＋  আবেদন যোগ করুন",14f,AppColors.white,true).apply{
-                gravity=Gravity.CENTER
-                setPadding(UiKit.dp(context,12),UiKit.dp(context,13),UiKit.dp(context,12),UiKit.dp(context,13))
-                background=UiKit.rounded(AppColors.green,13,AppColors.green)
-                setOnClickListener{showAddApplicationDialog()}
-            }
-            content.addView(add);UiKit.addGap(content,11)
-            if(apps.isEmpty()) emptyState("▣","এখনো কোনো আবেদন যোগ করা হয়নি","যে চাকরিতে আবেদন করেছেন, তার পদ ও প্রতিষ্ঠানের নাম যোগ করুন।","আবেদন যোগ করুন"){showAddApplicationDialog()}
-            else apps.forEach{app->
+            val heading=UiKit.horizontal(context).apply{gravity=Gravity.CENTER_VERTICAL}
+            heading.addView(UiKit.text(context,"আমার আবেদনের তালিকা",15f,AppColors.ink,true),LinearLayout.LayoutParams(0,-2,1f))
+            heading.addView(UiKit.text(context,"${apps.size} আবেদন",11f,AppColors.green,true))
+            content.addView(heading);UiKit.addGap(content,11)
+            if(apps.isEmpty()){
                 val card=UiKit.vertical(context,AppColors.white).apply{
-                    setPadding(UiKit.dp(context,13),UiKit.dp(context,12),UiKit.dp(context,13),UiKit.dp(context,12))
+                    gravity=Gravity.CENTER
+                    setPadding(UiKit.dp(context,18),UiKit.dp(context,22),UiKit.dp(context,18),UiKit.dp(context,22))
                     background=UiKit.rounded(AppColors.white,16,AppColors.border)
                 }
-                card.addView(UiKit.text(context,app.title,14f,AppColors.ink,true))
-                if(app.organization.isNotBlank())card.addView(UiKit.text(context,app.organization,11f,AppColors.muted))
-                UiKit.addGap(card,5)
-                card.addView(UiKit.text(context,"আবেদনের তারিখ: "+SimpleDateFormat("dd-MM-yyyy",Locale.getDefault()).format(Date(app.appliedDate)),10f,AppColors.muted))
-                card.addView(UiKit.text(context,"অবস্থা: "+app.status,11f,AppColors.green,true))
-                card.addView(UiKit.text(context,"মুছে ফেলুন",10f,AppColors.orange,true).apply{
-                    gravity=Gravity.END
-                    setPadding(0,UiKit.dp(context,8),0,0)
-                    setOnClickListener{SavedJobStore.removeApplication(context,app.id);renderContent()}
+                card.addView(UiKit.text(context,"▣",30f,AppColors.muted,true).apply{gravity=Gravity.CENTER})
+                UiKit.addGap(card,8)
+                card.addView(UiKit.text(context,"এখনো কোনো আবেদন যোগ করা হয়নি",15f,AppColors.ink,true).apply{gravity=Gravity.CENTER})
+                card.addView(UiKit.text(context,"চাকরিতে আবেদন করার পর এখানে আবেদনের তথ্য সংরক্ষণ করতে পারবে।",11f,AppColors.muted).apply{
+                    gravity=Gravity.CENTER
+                    setPadding(0,UiKit.dp(context,7),0,UiKit.dp(context,14))
                 })
-                content.addView(card);UiKit.addGap(content,9)
+                val add=UiKit.text(context,"＋  আবেদন যোগ করুন",14f,AppColors.white,true).apply{
+                    gravity=Gravity.CENTER
+                    setPadding(UiKit.dp(context,12),UiKit.dp(context,13),UiKit.dp(context,12),UiKit.dp(context,13))
+                    background=UiKit.rounded(AppColors.green,13,AppColors.green)
+                    setOnClickListener{showAddApplicationDialog()}
+                }
+                card.addView(add,LinearLayout.LayoutParams(-1,-2))
+                content.addView(card)
+            }else{
+                val add=UiKit.text(context,"＋  আবেদন যোগ করুন",13f,AppColors.white,true).apply{
+                    gravity=Gravity.CENTER
+                    setPadding(UiKit.dp(context,12),UiKit.dp(context,11),UiKit.dp(context,12),UiKit.dp(context,11))
+                    background=UiKit.rounded(AppColors.green,12,AppColors.green)
+                    setOnClickListener{showAddApplicationDialog()}
+                }
+                content.addView(add);UiKit.addGap(content,10)
+                apps.forEach{app->
+                    val card=UiKit.vertical(context,AppColors.white).apply{
+                        setPadding(UiKit.dp(context,13),UiKit.dp(context,12),UiKit.dp(context,13),UiKit.dp(context,12))
+                        background=UiKit.rounded(AppColors.white,16,AppColors.border)
+                    }
+                    card.addView(UiKit.text(context,app.title,14f,AppColors.ink,true))
+                    if(app.organization.isNotBlank())card.addView(UiKit.text(context,app.organization,11f,AppColors.muted))
+                    UiKit.addGap(card,5)
+                    card.addView(UiKit.text(context,"আবেদনের তারিখ: "+SimpleDateFormat("dd-MM-yyyy",Locale.getDefault()).format(Date(app.appliedDate)),10f,AppColors.muted))
+                    card.addView(UiKit.text(context,"অবস্থা: "+app.status,11f,AppColors.green,true))
+                    card.addView(UiKit.text(context,"মুছে ফেলুন",10f,AppColors.orange,true).apply{
+                        gravity=Gravity.END
+                        setPadding(0,UiKit.dp(context,8),0,0)
+                        setOnClickListener{SavedJobStore.removeApplication(context,app.id);renderContent()}
+                    })
+                    content.addView(card);UiKit.addGap(content,9)
+                }
             }
         }
     }
