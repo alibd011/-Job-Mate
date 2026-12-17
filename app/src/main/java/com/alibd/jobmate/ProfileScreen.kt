@@ -69,7 +69,7 @@ class ProfileScreen(private val context: Context, private val nav: AppNavigator)
         progressRow.addView(UiKit.text(context,
             if (english) "Profile completion" else "প্রোফাইল সম্পন্ন", 10.5f, AppColors.ink, true),
             LinearLayout.LayoutParams(0, -2, 1f))
-        val completion = profileCompletion()
+        val completion = ProfileCompletionCalculator.calculate(context)
         val completionText = if (english) "$completion%" else completion.toString().map { "০১২৩৪৫৬৭৮৯"[it.digitToInt()] }.joinToString("") + "%"
         progressRow.addView(UiKit.text(context, completionText, 11f, AppColors.primary, true))
         summary.addView(progressRow)
@@ -116,29 +116,6 @@ class ProfileScreen(private val context: Context, private val nav: AppNavigator)
         UiKit.addGap(page, 7)
 
         return UiKit.scroll(context, page)
-    }
-
-    private fun profileCompletion(): Int {
-        val personal = PersonalInformationStore.get(context)
-        val contact = ContactInformationStore.get(context)
-        val address = AddressInformationStore.get(context)
-        val education = EducationStore.get(context)
-        val checks = listOf(
-            personal.fullNameEnglish.isNotBlank() || personal.fullNameBangla.isNotBlank(),
-            personal.fatherName.isNotBlank(),
-            personal.motherName.isNotBlank(),
-            personal.dateOfBirth.isNotBlank(),
-            personal.gender.isNotBlank(),
-            contact.mobileNumber.isNotBlank() || contact.emailAddress.isNotBlank(),
-            address.present.division.isNotBlank(),
-            address.present.district.isNotBlank(),
-            address.present.upazila.isNotBlank(),
-            address.present.postOffice.isNotBlank(),
-            address.present.postCode.isNotBlank(),
-            address.present.villageRoadHouse.isNotBlank(),
-            education.any { it.degree.isNotBlank() && it.institute.isNotBlank() && it.passingYear.isNotBlank() }
-        )
-        return (checks.count { it }.toFloat() / checks.size * 100).toInt()
     }
 
     private fun compactRow(title: String, subtitle: String, icon: String, click: () -> Unit): LinearLayout {
