@@ -95,7 +95,7 @@ class RemindersScreen(private val context: Context) {
         info.addView(UiKit.text(context,
             "নির্ধারিত সময়ে ফোনে নোটিফিকেশন আসবে। Android-এর নোটিফিকেশন অনুমতি চালু রাখুন। ব্যাটারি সেভার বা ফোনের নিজস্ব সীমাবদ্ধতায় কিছু নোটিফিকেশন দেরি হতে পারে।",
             11f, AppColors.muted).apply { setPadding(0, 6, 0, 0) })
-        info.addView(actionButton("সাউন্ড ও ভাইব্রেশন সেটিংস", AppColors.primary) { openNotificationSettings() })
+        info.addView(actionButton("সাউন্ড ও ভাইব্রেশন সেটিংস", AppColors.primary) { ReminderSettings.openNotificationSettings(context) })
         page.addView(info)
         renderList()
         return scroll
@@ -195,91 +195,9 @@ class RemindersScreen(private val context: Context) {
     }
 
     private fun showEditor(existing: Reminder?, initialType: String? = null) {
-        var selectedTime = existing?.timeMillis ?: (System.currentTimeMillis() + 60L * 60L * 1000L)
-        val form = UiKit.vertical(context, AppColors.white).apply { setPadding(18, 8, 18, 4) }
-        val titleInput = EditText(context).apply {
-            hint = "চাকরি / পরীক্ষার নাম"
-            setText(existing?.title.orEmpty())
-            textSize = 14f
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-        }
-        val typeSpinner = Spinner(context)
-        val types = listOf("আবেদনের শেষ তারিখ", "আবেদন ফি জমা", "প্রবেশপত্র ডাউনলোড", "পরীক্ষার তারিখ", "ভাইভা / ব্যবহারিক পরীক্ষা", "অন্যান্য")
-        typeSpinner.adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
-        val oldIndex = types.indexOf(existing?.type ?: initialType).coerceAtLeast(0)
-        typeSpinner.setSelection(oldIndex)
-        val noteInput = EditText(context).apply {
-            hint = "নোট (ঐচ্ছিক)"
-            setText(existing?.note.orEmpty())
-            textSize = 14f
-        }
-        val enabledSwitch = Switch(context).apply {
-            text = "নোটিফিকেশন চালু"
-            isChecked = existing?.enabled ?: true
-        }
-        val dateButton = Button(context).apply { text = dateLabel(selectedTime) }
-        val timeButton = Button(context).apply { text = timeLabel(selectedTime) }
-        dateButton.setOnClickListener {
-            val c = Calendar.getInstance().apply { timeInMillis = selectedTime }
-            DatePickerDialog(context, { _, year, month, day ->
-                val next = Calendar.getInstance().apply {
-                    timeInMillis = selectedTime
-                    set(Calendar.YEAR, year); set(Calendar.MONTH, month); set(Calendar.DAY_OF_MONTH, day)
-                }
-                selectedTime = next.timeInMillis
-                dateButton.text = dateLabel(selectedTime)
-            }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show()
-        }
-        timeButton.setOnClickListener {
-            val c = Calendar.getInstance().apply { timeInMillis = selectedTime }
-            TimePickerDialog(context, { _, hour, minute ->
-                val next = Calendar.getInstance().apply {
-                    timeInMillis = selectedTime
-                    set(Calendar.HOUR_OF_DAY, hour); set(Calendar.MINUTE, minute); set(Calendar.SECOND, 0)
-                }
-                selectedTime = next.timeInMillis
-                timeButton.text = timeLabel(selectedTime)
-            }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), false).show()
-        }
-        form.addView(fieldLabel("চাকরি / পরীক্ষার নাম")); form.addView(titleInput)
-        form.addView(fieldLabel("রিমাইন্ডারের ধরন")); form.addView(typeSpinner)
-        form.addView(fieldLabel("তারিখ")); form.addView(dateButton)
-        form.addView(fieldLabel("সময়")); form.addView(timeButton)
-        form.addView(fieldLabel("অতিরিক্ত তথ্য")); form.addView(noteInput)
-        form.addView(enabledSwitch)
-        AlertDialog.Builder(context)
-            .setTitle(if (existing == null) "নতুন রিমাইন্ডার" else "রিমাইন্ডার সম্পাদনা")
-            .setView(form)
-            .setNegativeButton("বাতিল", null)
-            .setPositiveButton("সংরক্ষণ", null)
-            .create().also { dialog ->
-                dialog.setOnShowListener {
-                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                        val title = titleInput.text.toString().trim()
-                        if (title.isBlank()) {
-                            titleInput.error = "নাম লিখুন"
-                            return@setOnClickListener
-                        }
-                        if (selectedTime <= System.currentTimeMillis()) {
-                            android.widget.Toast.makeText(context, "ভবিষ্যতের তারিখ ও সময় নির্বাচন করুন", android.widget.Toast.LENGTH_SHORT).show()
-                            return@setOnClickListener
-                        }
-                        val reminder = Reminder(existing?.id ?: System.currentTimeMillis(), title,
-                            typeSpinner.selectedItem.toString(), selectedTime, noteInput.text.toString().trim(),
-                            enabledSwitch.isChecked, false)
-                        ReminderStore.save(context, reminder)
-                        ReminderScheduler.schedule(context, reminder)
-                        dialog.dismiss()
-                        renderList()
-                    }
-                }
-                dialog.show()
-            }
+        ReminderEditor.show(context, existing, initialType) { renderList() }
     }
 
-    private fun fieldLabel(value: String) = UiKit.text(context, value, 11f, AppColors.muted, true).apply { setPadding(0, 9, 0, 2) }
-    private fun dateLabel(time: Long) = SimpleDateFormat("dd MMM yyyy", Locale("bn", "BD")).format(Date(time))
-    private fun timeLabel(time: Long) = SimpleDateFormat("hh:mm a", Locale("bn", "BD")).format(Date(time))
     private fun actionButton(label: String, color: Int, click: () -> Unit) =
         Button(context).apply {
             text = label; textSize = 10f; isAllCaps = false
