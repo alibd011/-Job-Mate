@@ -1,6 +1,7 @@
 package com.alibd.jobmate
 
 import android.app.AlertDialog
+import android.app.DatePickerDialog
 import android.content.Context
 import android.graphics.Typeface
 import android.text.InputType
@@ -114,14 +115,30 @@ class FinanceScreen(private val context: Context, private val close: () -> Unit)
             adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, categories)
             setSelection(categories.indexOf(existing?.category).coerceAtLeast(0))
         }
-        val methods = listOf("নগদ", "বিকাশ", "নগদ", "ব্যাংক", "কার্ড", "অন্যান্য")
+        val methods = listOf("নগদ টাকা", "বিকাশ", "নগদ", "ব্যাংক", "কার্ড", "অন্যান্য")
         val method = Spinner(context).apply {
             adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, methods)
             setSelection(methods.indexOf(existing?.method).coerceAtLeast(0))
         }
         val note = EditText(context).apply { hint = "বিবরণ (ঐচ্ছিক)"; setText(existing?.note.orEmpty()) }
+        var selectedTime = existing?.timeMillis ?: System.currentTimeMillis()
+        val dateButton = Button(context).apply {
+            text = SimpleDateFormat("dd MMM yyyy", Locale("bn", "BD")).format(Date(selectedTime))
+            isAllCaps = false
+            setOnClickListener {
+                val cal = Calendar.getInstance().apply { timeInMillis = selectedTime }
+                DatePickerDialog(context, { _, y, m, d ->
+                    selectedTime = Calendar.getInstance().apply {
+                        timeInMillis = selectedTime
+                        set(Calendar.YEAR, y); set(Calendar.MONTH, m); set(Calendar.DAY_OF_MONTH, d)
+                    }.timeInMillis
+                    text = SimpleDateFormat("dd MMM yyyy", Locale("bn", "BD")).format(Date(selectedTime))
+                }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show()
+            }
+        }
         form.addView(UiKit.text(context, "পরিমাণ (৳) *", 11f, AppColors.muted, true)); form.addView(amount)
         form.addView(UiKit.text(context, "বিভাগ", 11f, AppColors.muted, true)); form.addView(category)
+        form.addView(UiKit.text(context, "তারিখ", 11f, AppColors.muted, true)); form.addView(dateButton)
         form.addView(UiKit.text(context, "পেমেন্ট মাধ্যম", 11f, AppColors.muted, true)); form.addView(method)
         form.addView(UiKit.text(context, "বিবরণ", 11f, AppColors.muted, true)); form.addView(note)
         val dialog = AlertDialog.Builder(context).setTitle(if (existing == null) "$type যোগ করুন" else "$type সম্পাদনা")
@@ -132,7 +149,7 @@ class FinanceScreen(private val context: Context, private val close: () -> Unit)
                 if (value == null || value <= 0) { amount.error = "সঠিক পরিমাণ লিখুন"; return@setOnClickListener }
                 FinanceStore.save(context, FinanceEntry(existing?.id ?: System.currentTimeMillis(), value, type,
                     category.selectedItem.toString(), method.selectedItem.toString(), note.text.toString().trim(),
-                    existing?.timeMillis ?: System.currentTimeMillis()))
+                    selectedTime))
                 dialog.dismiss(); render()
             }
         }
