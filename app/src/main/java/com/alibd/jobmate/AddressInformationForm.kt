@@ -41,10 +41,15 @@ class AddressInformationForm(private val formContext: Context) : LinearLayout(fo
     }
 
     fun save(): Boolean {
+        val currentValid = present.validate()
+        val permanentValid = sameAsPresent.isChecked || permanent.validate()
+        if (!currentValid || !permanentValid) return false
         val current = present.value()
         val permanentAddress = if (sameAsPresent.isChecked) current else permanent.value()
-        AddressInformationStore.save(formContext, AddressInformation(current, permanentAddress, sameAsPresent.isChecked))
-        return true
+        return try {
+            AddressInformationStore.save(formContext, AddressInformation(current, permanentAddress, sameAsPresent.isChecked))
+            true
+        } catch (_: Exception) { false }
     }
 }
 
@@ -95,6 +100,24 @@ private class AddressFields(
         postOffice.setText(value.postOffice)
         postCode.setText(value.postCode)
         village.setText(value.villageRoadHouse)
+    }
+
+    fun validate(): Boolean {
+        var valid = true
+        val requiredSpinners = listOf(division, district, upazila)
+        requiredSpinners.forEach { field ->
+            val ok = field.selectedItem?.toString().orEmpty() != ADDRESS_PLACEHOLDER &&
+                field.selectedItem?.toString().orEmpty().isNotBlank()
+            field.background = UiKit.rounded(AppColors.white, 12, if (ok) AppColors.border else 0xFFD93025.toInt())
+            if (!ok) valid = false
+        }
+        listOf(postOffice, postCode, village).forEach { field ->
+            val ok = field.text.toString().trim().isNotBlank()
+            field.error = if (ok) null else "এই তথ্যটি লিখুন"
+            field.background = UiKit.rounded(AppColors.white, 12, if (ok) AppColors.border else 0xFFD93025.toInt())
+            if (!ok) valid = false
+        }
+        return valid
     }
 
     fun value() = AddressPart(
