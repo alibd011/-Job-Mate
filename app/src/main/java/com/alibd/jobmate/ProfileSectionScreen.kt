@@ -13,6 +13,7 @@ class ProfileSectionScreen(
 ) : LinearLayout(context) {
     private var personalForm: PersonalInformationForm? = null
     private var contactForm: ContactInformationForm? = null
+    private var addressForm: AddressInformationForm? = null
 
     init {
         orientation = VERTICAL
@@ -38,7 +39,7 @@ class ProfileSectionScreen(
                 contactForm = ContactInformationForm(context)
                 body.addView(contactForm)
             }
-            ProfileSection.ADDRESS -> body.addView(AddressInformationForm(context))
+            ProfileSection.ADDRESS -> {\n                addressForm = AddressInformationForm(context)\n                body.addView(addressForm)\n            }
             ProfileSection.EDUCATION -> body.addView(EducationExperienceForm(context))
         }
         UiKit.addGap(body, 20)
@@ -62,7 +63,7 @@ class ProfileSectionScreen(
                             Toast.makeText(context, "Contact information saved on this device", Toast.LENGTH_SHORT).show()
                         }
                     }
-                    else -> Toast.makeText(context, "এই UI সংস্করণে তথ্য সংরক্ষণ এখনো যুক্ত হয়নি", Toast.LENGTH_SHORT).show()
+                    ProfileSection.ADDRESS -> {\n                        if (addressForm?.save() == true) {\n                            Toast.makeText(context, "Address information saved on this device", Toast.LENGTH_SHORT).show()\n                        }\n                    }\n                    ProfileSection.EDUCATION -> Toast.makeText(context, "এই UI সংস্করণে তথ্য সংরক্ষণ এখনো যুক্ত হয়নি", Toast.LENGTH_SHORT).show()
                 }
             }
         }
