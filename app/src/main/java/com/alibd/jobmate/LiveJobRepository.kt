@@ -124,7 +124,7 @@ object LiveJobRepository {
                     return@forEach
                 }
                 val response = JSONObject(body)
-                val list = response.optJSONArray("govtJobs") ?: return@forEachIndexed
+                val list = response.optJSONArray("govtJobs") ?: return@forEach
                 for (i in 0 until list.length()) {
                     val item = list.optJSONObject(i) ?: continue
                     val id = item.optString("job_primary_id").trim()
