@@ -11,6 +11,7 @@ class MainActivity : Activity(), AppNavigator {
     private lateinit var bottomNavigation: BottomNavigationBar
     private var currentTab = AppTab.HOME
     private var toolsScreen: ToolsScreen? = null
+    private var studyLearningScreen: StudyLearningScreen? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -115,11 +116,15 @@ class MainActivity : Activity(), AppNavigator {
         if (requestCode == ToolsScreen.REQUEST_IMAGE || requestCode == ToolsScreen.REQUEST_PDF || requestCode == ToolsScreen.REQUEST_WORD) {
             toolsScreen?.handleActivityResult(requestCode, resultCode, data)
         }
+        if (requestCode == StudyLearningScreen.REQUEST_PDF) {
+            studyLearningScreen?.handleActivityResult(requestCode, resultCode, data)
+        }
     }
 
     override fun openStudyLearning() {
         val dialog = android.app.Dialog(this)
-        dialog.setContentView(StudyLearningScreen(this) { dialog.dismiss() }.create())
+        studyLearningScreen = StudyLearningScreen(this) { dialog.dismiss(); studyLearningScreen = null }
+        dialog.setContentView(studyLearningScreen!!.create())
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialog.show()
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
