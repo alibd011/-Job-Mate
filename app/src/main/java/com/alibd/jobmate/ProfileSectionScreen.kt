@@ -3,30 +3,50 @@ package com.alibd.jobmate
 import android.content.Context
 import android.view.Gravity
 import android.widget.LinearLayout
-import android.widget.TextView
+import android.widget.ScrollView
+import android.widget.Toast
 
-class ProfileSectionScreen(context: Context, section: ProfileSection, onClose: () -> Unit) : LinearLayout(context) {
+class ProfileSectionScreen(
+    context: Context,
+    section: ProfileSection,
+    onClose: () -> Unit
+) : LinearLayout(context) {
     init {
         orientation = VERTICAL
-        setPadding(20, 28, 20, 20)
+        setPadding(18, 18, 18, 16)
         setBackgroundColor(AppColors.background)
+
         addView(UiKit.text(context, "‹   প্রোফাইলে ফিরুন", 14f, AppColors.primary, true).apply {
+            setPadding(2, 8, 2, 8)
             setOnClickListener { onClose() }
         })
-        UiKit.addGap(this, 20)
-        addView(UiKit.sectionTitle(context, section.title, section.subtitle))
-        UiKit.addGap(this, 16)
+
+        val scroll = ScrollView(context).apply { isFillViewport = true }
+        val body = UiKit.vertical(context)
+        UiKit.addGap(body, 12)
+        body.addView(UiKit.sectionTitle(context, section.title, section.subtitle))
+        UiKit.addGap(body, 16)
         when (section) {
-            ProfileSection.PERSONAL -> PersonalInformationForm(context).also { addView(it) }
-            ProfileSection.CONTACT -> ContactInformationForm(context).also { addView(it) }
-            ProfileSection.ADDRESS -> AddressInformationForm(context).also { addView(it) }
-            ProfileSection.EDUCATION -> EducationExperienceForm(context).also { addView(it) }
+            ProfileSection.PERSONAL -> body.addView(PersonalInformationForm(context))
+            ProfileSection.CONTACT -> body.addView(ContactInformationForm(context))
+            ProfileSection.ADDRESS -> body.addView(AddressInformationForm(context))
+            ProfileSection.EDUCATION -> body.addView(EducationExperienceForm(context))
         }
-        UiKit.addGap(this, 20)
-        addView(UiKit.text(context, "সংরক্ষণ করুন", 14f, AppColors.white, true).apply {
+        UiKit.addGap(body, 20)
+        scroll.addView(body)
+        addView(scroll, LayoutParams(-1, 0, 1f))
+
+        val save = UiKit.text(context, "সংরক্ষণ করুন", 14f, AppColors.white, true).apply {
             gravity = Gravity.CENTER
             setPadding(18, 14, 18, 14)
             background = UiKit.rounded(AppColors.primary, 14)
-        })
+            isClickable = true
+            isFocusable = true
+            setOnClickListener {
+                Toast.makeText(context, "এই UI সংস্করণে তথ্য সংরক্ষণ এখনো যুক্ত হয়নি", Toast.LENGTH_SHORT).show()
+            }
+        }
+        UiKit.addGap(this, 10)
+        addView(save, LayoutParams(-1, -2))
     }
 }
