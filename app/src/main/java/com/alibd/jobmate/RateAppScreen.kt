@@ -53,7 +53,7 @@ class RateAppScreen(
         for (rating in 1..5) {
             val star = UiKit.text(context, "☆", 34f, AppColors.muted, true).apply {
                 gravity = Gravity.CENTER
-                setPadding(5, 0, 5, 0)
+                setPadding(UiKit.dp(context, 5), UiKit.dp(context, 0), UiKit.dp(context, 5), UiKit.dp(context, 0))
                 isClickable = true
                 isFocusable = true
                 setOnClickListener {
@@ -80,7 +80,7 @@ class RateAppScreen(
             textSize = 13f
             minLines = 3
             gravity = android.view.Gravity.TOP
-            setPadding(12, 10, 12, 10)
+            setPadding(UiKit.dp(context, 12), UiKit.dp(context, 10), UiKit.dp(context, 12), UiKit.dp(context, 10))
             background = UiKit.rounded(AppColors.background, 12, AppColors.border)
         }
         feedbackCard.addView(feedbackInput, UiKit.params(-1, 104))
@@ -91,7 +91,7 @@ class RateAppScreen(
             13f, AppColors.primary, true
         ).apply {
             gravity = Gravity.CENTER
-            setPadding(12, 11, 12, 11)
+            setPadding(UiKit.dp(context, 12), UiKit.dp(context, 11), UiKit.dp(context, 12), UiKit.dp(context, 11))
             background = UiKit.rounded(AppColors.primaryLight, 12)
             isClickable = true
             isFocusable = true
@@ -107,7 +107,7 @@ class RateAppScreen(
             14f, AppColors.white, true
         ).apply {
             gravity = Gravity.CENTER
-            setPadding(14, 13, 14, 13)
+            setPadding(UiKit.dp(context, 14), UiKit.dp(context, 13), UiKit.dp(context, 14), UiKit.dp(context, 13))
             background = UiKit.rounded(AppColors.primary, 13)
             isClickable = true
             isFocusable = true
@@ -132,7 +132,7 @@ class RateAppScreen(
             13f, AppColors.muted, true
         ).apply {
             gravity = Gravity.CENTER
-            setPadding(12, 11, 12, 11)
+            setPadding(UiKit.dp(context, 12), UiKit.dp(context, 11), UiKit.dp(context, 12), UiKit.dp(context, 11))
             isClickable = true
             isFocusable = true
             setOnClickListener { onClose() }
