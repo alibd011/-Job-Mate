@@ -55,7 +55,7 @@ class StorageManagementScreen(
         addMetric(summary, if (english) "App data" else "অ্যাপ ডেটা", formatSize(other), AppColors.primary)
         UiKit.addGap(summary, 7)
         addMetric(summary, if (english) "Cache" else "ক্যাশ", formatSize(cache), AppColors.muted)
-        page.addView(summary)
+        page.addView(summary, if (page.childCount >= 1) 1 else 0)
     }
 
     private fun addMetric(parent: LinearLayout, label: String, value: String, color: Int) {
