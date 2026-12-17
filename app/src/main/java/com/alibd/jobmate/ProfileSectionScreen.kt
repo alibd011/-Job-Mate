@@ -14,6 +14,7 @@ class ProfileSectionScreen(
     private var personalForm: PersonalInformationForm? = null
     private var contactForm: ContactInformationForm? = null
     private var addressForm: AddressInformationForm? = null
+    private var educationForm: EducationExperienceForm? = null
 
     init {
         orientation = VERTICAL
@@ -53,7 +54,10 @@ class ProfileSectionScreen(
                 addressForm = AddressInformationForm(context)
                 body.addView(addressForm)
             }
-            ProfileSection.EDUCATION -> body.addView(EducationExperienceForm(context))
+            ProfileSection.EDUCATION -> {
+                educationForm = EducationExperienceForm(context)
+                body.addView(educationForm)
+            }
         }
         UiKit.addGap(body, 20)
         scroll.addView(body)
@@ -66,24 +70,19 @@ class ProfileSectionScreen(
             isClickable = true
             isFocusable = true
             setOnClickListener {
-                when (section) {
-                    ProfileSection.PERSONAL -> {
-                        personalForm?.save()
-                        Toast.makeText(context, "Personal information saved securely on this device", Toast.LENGTH_SHORT).show()
-                    }
-                    ProfileSection.CONTACT -> {
-                        if (contactForm?.save() == true) {
-                            Toast.makeText(context, "Contact information saved on this device", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                    ProfileSection.ADDRESS -> {
-                        if (addressForm?.save() == true) {
-                            Toast.makeText(context, "Address information saved on this device", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                    ProfileSection.EDUCATION -> Toast.makeText(context, "এই UI সংস্করণে তথ্য সংরক্ষণ এখনো যুক্ত হয়নি", Toast.LENGTH_SHORT).show()
+                val saved = when (section) {
+                    ProfileSection.PERSONAL -> personalForm?.save() == true
+                    ProfileSection.CONTACT -> contactForm?.save() == true
+                    ProfileSection.ADDRESS -> addressForm?.save() == true
+                    ProfileSection.EDUCATION -> educationForm?.saveAndValidate() == true
                 }
-            }
+                if (saved) {
+                    Toast.makeText(context, "তথ্য সফলভাবে সংরক্ষণ হয়েছে", Toast.LENGTH_SHORT).show()
+                    onClose()
+                } else {
+                    Toast.makeText(context, "লাল চিহ্নিত ঘরগুলো ঠিক করে আবার সংরক্ষণ করুন", Toast.LENGTH_LONG).show()
+                }
+            }            }
         }
         UiKit.addGap(this, 10)
         addView(save, LayoutParams(-1, -2))
