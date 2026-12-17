@@ -50,6 +50,33 @@ class PersonalInformationForm(private val formContext: Context) : LinearLayout(f
     }
 
     fun save(): Boolean {
+        val required = listOf(
+            englishName to "ইংরেজি নাম লিখুন",
+            fatherNameField to "পিতার নাম লিখুন",
+            motherNameField to "মাতার নাম লিখুন"
+        )
+        var valid = true
+        required.forEach { (input, message) ->
+            if (input.text.toString().trim().isBlank()) {
+                input.error = message
+                input.background = UiKit.rounded(AppColors.white, 12, 0xFFD93025.toInt())
+                valid = false
+            } else {
+                input.error = null
+                input.background = UiKit.rounded(AppColors.white, 12, AppColors.border)
+            }
+        }
+        if (dobField.text.toString() == chooseDateLabel()) {
+            dobField.background = UiKit.rounded(AppColors.white, 12, 0xFFD93025.toInt())
+            dobField.contentDescription = "জন্ম তারিখ নির্বাচন করুন"
+            valid = false
+        } else dobField.background = UiKit.rounded(AppColors.white, 12, AppColors.border)
+        if (selected(genderField).isBlank()) {
+            genderField.background = UiKit.rounded(AppColors.white, 12, 0xFFD93025.toInt())
+            valid = false
+        } else genderField.background = UiKit.rounded(AppColors.white, 12, AppColors.border)
+        if (!valid) return false
+        return try {
         PersonalInformationStore.save(formContext, PersonalInformation(
             fullNameEnglish = englishName.text.toString().trim(),
             fullNameBangla = banglaName.text.toString().trim(),
@@ -65,7 +92,10 @@ class PersonalInformationForm(private val formContext: Context) : LinearLayout(f
             birthRegistrationNumber = birthRegistrationField.text.toString().trim(),
             passportNumber = passportField.text.toString().trim()
         ))
-        return true
+        true
+        } catch (_: Exception) {
+            false
+        }
     }
 
     private fun chooseDateLabel() = if (AppPreferences.isEnglish(formContext)) "Choose date" else "নির্বাচন করুন"
