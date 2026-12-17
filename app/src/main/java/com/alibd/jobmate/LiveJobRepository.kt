@@ -1,6 +1,9 @@
 package com.alibd.jobmate
 
 import org.jsoup.Jsoup
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -49,57 +52,14 @@ object LiveJobRepository {
     fun fetchAll(): Pair<List<LiveJob>, List<String>> {
         val jobs = linkedMapOf<String, LiveJob>()
         val errors = mutableListOf<String>()
-        sources.forEach { source ->
+        fetchTeletalkApi(jobs, errors)
+        sources.filterNot { it.name == "Alljobs by Teletalk" }.forEach { source ->
             try {
                 val doc = Jsoup.connect(source.url)
                     .userAgent("Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36")
                     .timeout(TIMEOUT).followRedirects(true).get()
 
-                if (source.name == "Alljobs by Teletalk") {
-                    // Keep every Teletalk government-job detail link found on the live portal,
-                    // even if its title, dates or detail page cannot be read.
-                    val links = linkedMapOf<String, String>()
-                    doc.select("a[href]").forEach { anchor ->
-                        val href = anchor.absUrl("href").substringBefore("#")
-                        if (href.startsWith("https://alljobs.teletalk.com.bd/jobs/government/")) {
-                            links.putIfAbsent(href, anchor.text().replace(Regex("\\s+"), " ").trim())
-                        }
-                    }
-
-                    links.forEach { (href, listingTitle) ->
-                        val fallbackTitle = listingTitle.takeIf { it.length > 4 }
-                            ?: "Teletalk চাকরির বিজ্ঞপ্তি"
-                        try {
-                            val detail = Jsoup.connect(href)
-                                .userAgent("Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36")
-                                .timeout(TIMEOUT).followRedirects(true).get()
-                            val text = detail.text()
-                            val title = detail.select("h1,h2,[class*=title],[class*=job-title]")
-                                .firstOrNull()?.text()?.trim()?.takeIf { it.length > 4 } ?: fallbackTitle
-                            val start = extractDate(text, listOf("Application Start Date", "আবেদন শুরুর তারিখ"))
-                            val end = extractDate(text, listOf("Application End Date", "Application Deadline", "আবেদনের শেষ তারিখ"))
-                            val live = Regex("Status\\s*:\\s*Live", RegexOption.IGNORE_CASE).containsMatchIn(text)
-                            val org = detail.select("[class*=organization],[class*=company],h3,h4")
-                                .firstOrNull()?.text()?.trim()?.takeIf { it.isNotBlank() }
-                                ?: "Teletalk নিয়োগ বিজ্ঞপ্তি"
-                            val apply = detail.select("a[href]").firstOrNull { anchor ->
-                                val label = anchor.text().lowercase(Locale.ROOT)
-                                label.contains("apply") || label.contains("আবেদন")
-                            }?.absUrl("href")?.takeIf { it.startsWith("http") } ?: href
-
-                            jobs[href] = LiveJob(
-                                title, org, href, source.name, JobGroup.GOVERNMENT,
-                                start, end, start != null && end != null, live, apply
-                            )
-                        } catch (_: Exception) {
-                            jobs[href] = LiveJob(
-                                fallbackTitle, "Teletalk নিয়োগ বিজ্ঞপ্তি", href,
-                                source.name, JobGroup.GOVERNMENT,
-                                isLive = false, applyUrl = href
-                            )
-                        }
-                    }
-                } else {
+                if (source.name != "Alljobs by Teletalk") {
                     val candidates = doc.select("a[href]").mapNotNull { anchor ->
                         val href = anchor.absUrl("href")
                         val title = anchor.text().replace(Regex("\\s+"), " ").trim()
@@ -127,6 +87,70 @@ object LiveJobRepository {
                 else -> 3
             }
         }.thenBy { it.startDate ?: Long.MAX_VALUE }.thenBy { it.endDate ?: Long.MAX_VALUE }) to errors
+    }
+
+    private fun fetchTeletalkApi(
+        jobs: MutableMap<String, LiveJob>,
+        errors: MutableList<String>
+    ) {
+        val keywords = listOf("", "ক", "স", "প্র", "assistant", "officer", "teacher", "engineer")
+        var foundAny = false
+        keywords.forEachIndexed { index, keyword ->
+            try {
+                val encoded = java.net.URLEncoder.encode(keyword, "UTF-8")
+                val connection = (URL("https://alljobs.teletalk.com.bd/api/v1/published-jobs/search?searchKeyword=$encoded")
+                    .openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    connectTimeout = TIMEOUT
+                    readTimeout = TIMEOUT
+                    setRequestProperty("User-Agent", "JobMate Android")
+                    setRequestProperty("Accept", "application/json")
+                }
+                val body = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                connection.disconnect()
+                val response = JSONObject(body)
+                val list = response.optJSONArray("govtJobs") ?: return@forEachIndexed
+                if (list.length() > 0) foundAny = true
+                for (i in 0 until list.length()) {
+                    val item = list.optJSONObject(i) ?: continue
+                    val id = item.optString("job_primary_id").trim()
+                    if (id.isBlank() || id == "null") continue
+                    val detailUrl = "https://alljobs.teletalk.com.bd/jobs/government/$id"
+                    val title = item.optString("job_title_bn").takeIf { it.isNotBlank() && it != "null" }
+                        ?: item.optString("job_title").takeIf { it.isNotBlank() && it != "null" }
+                        ?: "Teletalk Live চাকরির বিজ্ঞপ্তি"
+                    val organization = item.optString("org_name_bn").takeIf { it.isNotBlank() && it != "null" }
+                        ?: item.optString("org_name").takeIf { it.isNotBlank() && it != "null" }
+                        ?: "Teletalk নিয়োগ বিজ্ঞপ্তি"
+                    val start = parseApiDate(item.optString("application_start_date"))
+                    val end = parseApiDate(item.optString("deadline_date"))
+                    val now = System.currentTimeMillis()
+                    // Published API results are current listings; remove only explicitly expired jobs.
+                    if (end != null && end < now) continue
+                    val applyUrl = item.optString("application_site_url").takeIf {
+                        it.isNotBlank() && it != "null" && it.startsWith("http")
+                    } ?: detailUrl
+                    jobs[detailUrl] = LiveJob(
+                        title, organization, detailUrl, "Alljobs by Teletalk", JobGroup.GOVERNMENT,
+                        start, end, start != null && end != null,
+                        isLive = start == null || start <= now,
+                        applyUrl = applyUrl
+                    )
+                }
+            } catch (_: Exception) {
+                if (index == 0) errors.add("Alljobs by Teletalk")
+            }
+        }
+        if (!foundAny && "Alljobs by Teletalk" !in errors) errors.add("Alljobs by Teletalk")
+    }
+
+    private fun parseApiDate(value: String?): Long? {
+        if (value.isNullOrBlank() || value == "null") return null
+        try {
+            val iso = java.time.Instant.parse(value).toEpochMilli()
+            return iso
+        } catch (_: Exception) { }
+        return parseDate(value)
     }
 
     private fun isLikelyJobLink(url: String, title: String, group: JobGroup): Boolean {
