@@ -242,6 +242,19 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
         details.addView(UiKit.text(context, deadline, 10f, AppColors.muted))
         card.addView(details, LinearLayout.LayoutParams(0, -2, 1f))
 
+        val saved = UiKit.text(context, if (SavedJobStore.isSaved(context, job.url)) "♥" else "♡", 23f,
+            if (SavedJobStore.isSaved(context, job.url)) AppColors.green else AppColors.muted, true).apply {
+            gravity = Gravity.CENTER
+            contentDescription = "চাকরি সংরক্ষণ"
+            setPadding(UiKit.dp(context, 5), 0, UiKit.dp(context, 5), 0)
+            setOnClickListener {
+                val nowSaved = SavedJobStore.toggle(context, job)
+                text = if (nowSaved) "♥" else "♡"
+                setTextColor(if (nowSaved) AppColors.green else AppColors.muted)
+                Toast.makeText(context, if (nowSaved) "চাকরি সংরক্ষিত হয়েছে" else "সংরক্ষণ থেকে সরানো হয়েছে", Toast.LENGTH_SHORT).show()
+            }
+        }
+        card.addView(saved, LinearLayout.LayoutParams(UiKit.dp(context, 34), UiKit.dp(context, 54)))
         val apply = UiKit.text(context, "Details &\nApply ➜", 12f, AppColors.white, true).apply {
             gravity = Gravity.CENTER
             setPadding(UiKit.dp(context, 5), UiKit.dp(context, 8), UiKit.dp(context, 5), UiKit.dp(context, 8))
