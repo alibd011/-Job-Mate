@@ -11,6 +11,8 @@ class ProfileSectionScreen(
     section: ProfileSection,
     onClose: () -> Unit
 ) : LinearLayout(context) {
+    private var personalForm: PersonalInformationForm? = null
+
     init {
         orientation = VERTICAL
         setPadding(18, 18, 18, 16)
@@ -27,7 +29,10 @@ class ProfileSectionScreen(
         body.addView(UiKit.sectionTitle(context, section.title, section.subtitle))
         UiKit.addGap(body, 16)
         when (section) {
-            ProfileSection.PERSONAL -> body.addView(PersonalInformationForm(context))
+            ProfileSection.PERSONAL -> {
+                personalForm = PersonalInformationForm(context)
+                body.addView(personalForm)
+            }
             ProfileSection.CONTACT -> body.addView(ContactInformationForm(context))
             ProfileSection.ADDRESS -> body.addView(AddressInformationForm(context))
             ProfileSection.EDUCATION -> body.addView(EducationExperienceForm(context))
@@ -43,7 +48,12 @@ class ProfileSectionScreen(
             isClickable = true
             isFocusable = true
             setOnClickListener {
-                Toast.makeText(context, "এই UI সংস্করণে তথ্য সংরক্ষণ এখনো যুক্ত হয়নি", Toast.LENGTH_SHORT).show()
+                if (section == ProfileSection.PERSONAL) {
+                    personalForm?.save()
+                    Toast.makeText(context, "Personal information saved securely on this device", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(context, "এই UI সংস্করণে তথ্য সংরক্ষণ এখনো যুক্ত হয়নি", Toast.LENGTH_SHORT).show()
+                }
             }
         }
         UiKit.addGap(this, 10)
