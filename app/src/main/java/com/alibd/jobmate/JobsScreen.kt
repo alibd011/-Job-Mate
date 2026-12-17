@@ -162,7 +162,7 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
         if (visible.isEmpty()) {
             val empty = UiKit.card(context, 14).apply { setPadding(UiKit.dp(context, 14), UiKit.dp(context, 16), UiKit.dp(context, 14), UiKit.dp(context, 16)) }
             empty.addView(UiKit.text(context,
-                if (loading) "Teletalk-এর Live সার্কুলারসহ তথ্য আনা হচ্ছে…" else "এই ফিল্টারে কোনো সার্কুলার পাওয়া যায়নি",
+                if (loading) "চাকরির সার্কুলার লোড হচ্ছে…" else "এই ফিল্টারে কোনো সার্কুলার পাওয়া যায়নি",
                 13f, AppColors.ink, true).apply { gravity = Gravity.CENTER })
             val detail = when {
                 loading -> "Alljobs/Teletalk থেকে প্রকাশিত চাকরির তথ্য সংগ্রহ করা হচ্ছে।"
