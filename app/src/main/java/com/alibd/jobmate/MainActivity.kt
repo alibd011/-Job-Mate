@@ -7,6 +7,7 @@ import android.widget.FrameLayout
 
 class MainActivity : Activity(), AppNavigator {
     private lateinit var content: FrameLayout
+    private lateinit var bottomNavigation: BottomNavigationBar
     private var currentTab = AppTab.HOME
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -23,10 +24,12 @@ class MainActivity : Activity(), AppNavigator {
         root.addView(AppHeader(this) { SidebarScreen(this, this).show() })
         content = FrameLayout(this)
         root.addView(content, UiKit.weightedParams())
-        root.addView(BottomNavigationBar(this, currentTab) { tab ->
+        bottomNavigation = BottomNavigationBar(this, currentTab) { tab ->
             currentTab = tab
+            bottomNavigation.setSelected(tab)
             renderTab()
-        })
+        }
+        root.addView(bottomNavigation)
         setContentView(root)
         renderTab()
     }
@@ -43,7 +46,11 @@ class MainActivity : Activity(), AppNavigator {
         content.addView(screen)
     }
 
-    override fun openTab(tab: AppTab) { currentTab = tab; renderTab() }
+    override fun openTab(tab: AppTab) {
+        currentTab = tab
+        if (::bottomNavigation.isInitialized) bottomNavigation.setSelected(tab)
+        renderTab()
+    }
 
     override fun openReminders() {
         val dialog = android.app.Dialog(this)
