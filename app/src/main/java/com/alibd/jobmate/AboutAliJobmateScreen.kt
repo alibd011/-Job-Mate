@@ -25,7 +25,7 @@ class AboutAliJobmateScreen(
         }
         val header = UiKit.horizontal(context)
         header.addView(UiKit.text(context,
-            if (english) "About Ali Jobmate" else "Ali Jobmate সম্পর্কে",
+            if (english) "About Job Mate" else "Job Mate সম্পর্কে",
             19f, AppColors.ink, true), LinearLayout.LayoutParams(0, -2, 1f))
         header.addView(UiKit.text(context, "×", 27f, AppColors.ink, true).apply {
             gravity = Gravity.CENTER
@@ -45,7 +45,7 @@ class AboutAliJobmateScreen(
             background = UiKit.rounded(AppColors.primaryLight, 24)
         }, LinearLayout.LayoutParams(70, 70))
         UiKit.addGap(hero, 12)
-        hero.addView(UiKit.text(context, "Ali Jobmate", 22f, AppColors.ink, true))
+        hero.addView(UiKit.text(context, "Job Mate", 22f, AppColors.ink, true))
         hero.addView(UiKit.text(context, "Version 1.0", 11f, AppColors.muted))
         UiKit.addGap(hero, 9)
         hero.addView(UiKit.text(context,
@@ -93,13 +93,13 @@ class AboutAliJobmateScreen(
             background = UiKit.rounded(AppColors.white, 16, AppColors.border)
         }
         info.addView(infoRow(if (english) "Developer" else "ডেভেলপার",
-            "Ali Jobmate Team"))
+            "Job Mate Team"))
         val divider = View(context).apply { setBackgroundColor(AppColors.border) }
         info.addView(divider, LinearLayout.LayoutParams(-1, 1))
         info.addView(infoRow(if (english) "Version" else "ভার্সন", "1.0"))
         page.addView(info)
         UiKit.addGap(page, 18)
-        page.addView(UiKit.text(context, "Ali Jobmate", 10f, AppColors.muted).apply {
+        page.addView(UiKit.text(context, "Job Mate", 10f, AppColors.muted).apply {
             gravity = Gravity.CENTER
         })
         UiKit.addGap(page, 10)
