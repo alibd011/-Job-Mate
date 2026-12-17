@@ -26,7 +26,7 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
         val items = listOf(
             QuickAccessItem("Image, PDF & Text Tools", "Resize · Convert · Compress · Edit", "▧") { nav.openTools() },
             QuickAccessItem("CV / Resume", "Create · Edit · Download", "▤") { nav.openCvResume() },
-            QuickAccessItem("Job Preparation", "MCQ · Model Test · Previous Questions", "✓") { },
+            QuickAccessItem("Job Preparation", "MCQ · Model Test · Previous Questions", "✓") { nav.openJobPreparation() },
             QuickAccessItem("Job Reminders", "Deadline · Fee · Admit · Exam", "◷") { nav.openReminders() },
             QuickAccessItem("Language Tools", "Dictionary · Translate · Grammar", "文") { },
             QuickAccessItem("Study & Learning", "Books · Notes · GK · Daily Learning", "▥") { nav.openStudyLearning() }
