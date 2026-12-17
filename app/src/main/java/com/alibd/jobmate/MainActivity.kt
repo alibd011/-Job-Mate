@@ -60,6 +60,11 @@ class MainActivity : Activity(), AppNavigator {
 
     private fun showApp() {
         val root = UiKit.vertical(this, AppColors.background)
+        // Leave a clear status-bar area above the app header on every screen.
+        root.addView(View(this), ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            UiKit.dp(this, 12)
+        ))
         root.addView(AppHeader(this, { SidebarScreen(this, this).show() }, { openNotificationSettings() }))
         content = FrameLayout(this)
         root.addView(content, UiKit.weightedParams())
