@@ -15,6 +15,7 @@ class MainActivity : Activity(), AppNavigator {
         window.navigationBarColor = AppColors.white
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         showApp()
+        ReminderScheduler.rescheduleAll(this)
     }
 
     private fun showApp() {
@@ -42,19 +43,23 @@ class MainActivity : Activity(), AppNavigator {
         content.addView(screen)
     }
 
-    override fun openTab(tab: AppTab) {
-        currentTab = tab
-        renderTab()
+    override fun openTab(tab: AppTab) { currentTab = tab; renderTab() }
+
+    override fun openReminders() {
+        val dialog = android.app.Dialog(this)
+        dialog.setContentView(RemindersScreen(this).create())
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
+        dialog.window?.setLayout(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT
+        )
     }
 
     override fun openProfileSection(section: ProfileSection) {
         val dialog = android.app.Dialog(this)
         dialog.setContentView(ProfileSectionScreen(this, section) { dialog.dismiss() })
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dialog.window?.setLayout(
-            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-            android.view.ViewGroup.LayoutParams.MATCH_PARENT
-        )
         dialog.show()
         dialog.window?.setLayout(
             android.view.ViewGroup.LayoutParams.MATCH_PARENT,
