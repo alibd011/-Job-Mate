@@ -4,59 +4,119 @@ import android.content.Context
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
+import android.widget.Toast
 
 class ProfileScreen(private val context: Context, private val nav: AppNavigator) {
     fun create(): View {
-        val page = UiKit.page(context)
-        page.addView(UiKit.sectionTitle(context, "আমার প্রোফাইল", "আবেদনের জন্য প্রয়োজনীয় তথ্য এক জায়গায় রাখুন"))
+        val english = AppPreferences.isEnglish(context)
+        val page = UiKit.page(context).apply { setPadding(14, 12, 14, 16) }
+        page.addView(UiKit.sectionTitle(
+            context,
+            if (english) "My Profile" else "আমার প্রোফাইল",
+            if (english) "Keep your job application information in one place" else "আবেদনের প্রয়োজনীয় তথ্য এক জায়গায় রাখুন"
+        ))
+        UiKit.addGap(page, 10)
+
+        val summary = UiKit.card(context, 13)
+        val top = UiKit.horizontal(context)
+        val avatar = UiKit.text(context, "J", 22f, AppColors.primary, true).apply {
+            gravity = Gravity.CENTER
+            background = UiKit.rounded(AppColors.primaryLight, 28)
+        }
+        top.addView(avatar, LinearLayout.LayoutParams(50, 50))
+        val identity = UiKit.vertical(context).apply { setPadding(10, 0, 0, 0) }
+        identity.addView(UiKit.text(context,
+            if (english) "Your name" else "আপনার নাম", 14f, AppColors.ink, true))
+        identity.addView(UiKit.text(context,
+            if (english) "Add email or phone" else "ইমেইল বা ফোন যোগ করুন", 10.5f, AppColors.muted))
+        top.addView(identity, LinearLayout.LayoutParams(0, -2, 1f))
+        top.addView(UiKit.text(context, "✎", 17f, AppColors.primary, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(8, 8, 8, 8)
+            background = UiKit.rounded(AppColors.primaryLight, 10)
+            setOnClickListener { nav.openProfileSection(ProfileSection.PERSONAL) }
+        }, LinearLayout.LayoutParams(34, 34))
+        summary.addView(top)
+        UiKit.addGap(summary, 12)
+        val progressRow = UiKit.horizontal(context)
+        progressRow.addView(UiKit.text(context,
+            if (english) "Profile completion" else "প্রোফাইল সম্পন্ন", 10.5f, AppColors.ink, true),
+            LinearLayout.LayoutParams(0, -2, 1f))
+        progressRow.addView(UiKit.text(context, "০%", 11f, AppColors.primary, true))
+        summary.addView(progressRow)
+        UiKit.addGap(summary, 6)
+        summary.addView(View(context).apply {
+            background = UiKit.rounded(AppColors.primaryLight, 8)
+        }, LinearLayout.LayoutParams(-1, 6))
+        summary.addView(UiKit.text(context,
+            if (english) "Complete each section to build your profile." else "প্রতিটি অংশের তথ্য যোগ করলে প্রোফাইল সম্পূর্ণ হবে।",
+            9.5f, AppColors.muted).apply { setPadding(0, 6, 0, 0) })
+        page.addView(summary)
         UiKit.addGap(page, 14)
 
-        val summary = UiKit.card(context, 17)
-        val top = UiKit.horizontal(context)
-        val avatar = UiKit.text(context, "J", 24f, AppColors.primary, true).apply {
-            gravity = Gravity.CENTER
-            background = UiKit.rounded(AppColors.primaryLight, 30)
-        }
-        top.addView(avatar, LinearLayout.LayoutParams(54, 54))
-        val identity = UiKit.vertical(context).apply { setPadding(12, 0, 0, 0) }
-        identity.addView(UiKit.text(context, "আপনার নাম", 16f, AppColors.ink, true))
-        identity.addView(UiKit.text(context, "ইমেইল বা ফোন যোগ করুন", 11f, AppColors.muted))
-        top.addView(identity, LinearLayout.LayoutParams(0, -2, 1f))
-        summary.addView(top)
-        UiKit.addGap(summary, 15)
-        val progressRow = UiKit.horizontal(context)
-        progressRow.addView(UiKit.text(context, "প্রোফাইল সম্পন্ন", 11f, AppColors.ink, true), LinearLayout.LayoutParams(0, -2, 1f))
-        progressRow.addView(UiKit.text(context, "০%", 12f, AppColors.primary, true))
-        summary.addView(progressRow)
-        UiKit.addGap(summary, 8)
-        summary.addView(View(context).apply { background = UiKit.rounded(AppColors.primaryLight, 8) },
-            LinearLayout.LayoutParams(-1, 7))
-        summary.addView(UiKit.text(context, "তথ্য যোগ করলে প্রোফাইলের অগ্রগতি এখানে দেখা যাবে।", 10f, AppColors.muted).apply {
-            setPadding(0, 8, 0, 0)
-        })
-        page.addView(summary)
-        UiKit.addGap(page, 18)
-
-        page.addView(UiKit.sectionTitle(context, "ব্যক্তিগত তথ্য", "প্রতিটি অংশ আলাদাভাবে সম্পাদনা করুন"))
-        UiKit.addGap(page, 10)
-        ProfileSection.values().forEachIndexed { index, section ->
-            val icon = listOf("◎", "☎", "⌖", "▤")[index]
-            page.addView(UiKit.actionRow(context, section.title, section.subtitle, icon) {
-                nav.openProfileSection(section)
-            })
-            UiKit.addGap(page, 9)
-        }
-
-        val note = UiKit.horizontal(context).apply {
-            setPadding(13, 12, 13, 12)
-            background = UiKit.rounded(AppColors.greenLight, 14, AppColors.greenLight)
-        }
-        note.addView(UiKit.text(context, "✓", 18f, AppColors.green, true))
-        note.addView(UiKit.text(context, "তথ্য জমা দেওয়ার আগে সব বানান ও তারিখ যাচাই করুন।", 11f, AppColors.ink).apply {
-            setPadding(9, 0, 0, 0)
-        })
+        page.addView(UiKit.sectionTitle(context,
+            if (english) "Profile Information" else "প্রোফাইলের তথ্য",
+            if (english) "Edit each section separately" else "প্রতিটি অংশ আলাদাভাবে সম্পাদনা করুন"))
         UiKit.addGap(page, 8)
-        page.addView(note)
+        val sections = ProfileSection.values()
+        val icons = listOf("◎", "☎", "⌖", "▤")
+        sections.forEachIndexed { index, section ->
+            val title = if (english) listOf("Personal Information", "Contact Information", "Address Information", "Education & Experience")[index] else section.title
+            val subtitle = if (english) listOf("Name, date of birth and identity", "Mobile number and email", "Present and permanent address", "Education and work experience")[index] else section.subtitle
+            page.addView(compactRow(title, subtitle, icons[index]) { nav.openProfileSection(section) })
+            UiKit.addGap(page, 7)
+        }
+
+        page.addView(compactRow(
+            if (english) "CV / Resume Builder" else "CV / Resume তৈরি",
+            if (english) "Choose from 8 job-ready templates" else "চাকরির উপযোগী ৮টি Template",
+            "▣"
+        ) { nav.openCvResume() })
+        UiKit.addGap(page, 7)
+
+        val language = UiKit.horizontal(context).apply {
+            setPadding(11, 9, 10, 9)
+            background = UiKit.rounded(AppColors.white, 12, AppColors.border)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener {
+                AppPreferences.setLanguage(context, if (english) "bn" else "en")
+                Toast.makeText(context, if (english) "বাংলা ভাষা চালু হয়েছে" else "English language enabled", Toast.LENGTH_SHORT).show()
+                nav.refreshApp()
+            }
+        }
+        language.addView(UiKit.text(context, "文", 17f, AppColors.primary, true))
+        language.addView(UiKit.text(context,
+            if (english) "Language / ভাষা" else "ভাষা / Language", 12f, AppColors.ink, true).apply {
+            setPadding(10, 0, 0, 0)
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        language.addView(UiKit.text(context, if (english) "বাংলা" else "English", 10.5f, AppColors.primary, true))
+        page.addView(language)
+        UiKit.addGap(page, 10)
+
+        page.addView(UiKit.text(context,
+            if (english) "Review spelling and dates before using your details in an application." else "আবেদনে ব্যবহারের আগে সব বানান ও তারিখ যাচাই করুন।",
+            10f, AppColors.muted).apply { setPadding(3, 2, 3, 4) })
         return UiKit.scroll(context, page)
+    }
+
+    private fun compactRow(title: String, subtitle: String, icon: String, click: () -> Unit): LinearLayout {
+        val row = UiKit.horizontal(context).apply {
+            setPadding(10, 9, 9, 9)
+            background = UiKit.rounded(AppColors.white, 12, AppColors.border)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { click() }
+        }
+        row.addView(UiKit.text(context, icon, 17f, AppColors.primary, true).apply {
+            gravity = Gravity.CENTER
+            background = UiKit.rounded(AppColors.primaryLight, 10)
+        }, LinearLayout.LayoutParams(34, 34))
+        val labels = UiKit.vertical(context).apply { setPadding(9, 0, 3, 0) }
+        labels.addView(UiKit.text(context, title, 12f, AppColors.ink, true))
+        labels.addView(UiKit.text(context, subtitle, 9.5f, AppColors.muted))
+        row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(UiKit.text(context, "›", 20f, AppColors.muted))
+        return row
     }
 }
