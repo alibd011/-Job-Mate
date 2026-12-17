@@ -23,10 +23,7 @@ data class LiveJob(
         startDate != null && now < startDate -> "আবেদন আসন্ন"
         endDate != null && now > endDate -> "আবেদন শেষ"
         isLive -> "চলমান"
-        !verifiedDates || (startDate == null && endDate == null) -> "যাচাই হয়নি"
-        startDate != null && now < startDate -> "আবেদন আসন্ন"
-        endDate != null && now > endDate -> "আবেদন শেষ"
-        else -> "চলমান"
+        else -> "যাচাই হয়নি"
     }
 }
 
@@ -54,67 +51,65 @@ object LiveJobRepository {
         val errors = mutableListOf<String>()
         sources.forEach { source ->
             try {
-                val doc = Jsoup.connect(source.url).userAgent("Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36")
+                val doc = Jsoup.connect(source.url)
+                    .userAgent("Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36")
                     .timeout(TIMEOUT).followRedirects(true).get()
+
                 if (source.name == "Alljobs by Teletalk") {
-                    // Preserve all discovered Teletalk live job URLs even when title/details are missing.
+                    // Keep every Teletalk government-job detail link found on the live portal,
+                    // even if its title, dates or detail page cannot be read.
                     val links = linkedMapOf<String, String>()
-                    doc.select("a[href]").forEach { a ->
-                        val href = a.absUrl("href").substringBefore("#")
+                    doc.select("a[href]").forEach { anchor ->
+                        val href = anchor.absUrl("href").substringBefore("#")
                         if (href.startsWith("https://alljobs.teletalk.com.bd/jobs/government/")) {
-                            links.putIfAbsent(href, a.text().replace(Regex("\\s+"), " ").trim())
+                            links.putIfAbsent(href, anchor.text().replace(Regex("\\s+"), " ").trim())
                         }
                     }
+
                     links.forEach { (href, listingTitle) ->
+                        val fallbackTitle = listingTitle.takeIf { it.length > 4 }
+                            ?: "Teletalk চাকরির বিজ্ঞপ্তি"
                         try {
-                            val detail = Jsoup.connect(href).userAgent("Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36")
+                            val detail = Jsoup.connect(href)
+                                .userAgent("Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36")
                                 .timeout(TIMEOUT).followRedirects(true).get()
                             val text = detail.text()
-                            val title = detail.select("h1,h2,[class*=title],[class*=job-title]").firstOrNull()
-                                ?.text()?.trim()?.takeIf { it.length > 4 }
-                                ?: listingTitle.takeIf { it.length > 4 }
-                                ?: "Teletalk Live চাকরির বিজ্ঞপ্তি"
-                            val startDate = extractDate(text, listOf("Application Start Date", "আবেদন শুরুর তারিখ"))
-                            val endDate = extractDate(text, listOf("Application End Date", "Application Deadline", "আবেদনের শেষ তারিখ"))
+                            val title = detail.select("h1,h2,[class*=title],[class*=job-title]")
+                                .firstOrNull()?.text()?.trim()?.takeIf { it.length > 4 } ?: fallbackTitle
+                            val start = extractDate(text, listOf("Application Start Date", "আবেদন শুরুর তারিখ"))
+                            val end = extractDate(text, listOf("Application End Date", "Application Deadline", "আবেদনের শেষ তারিখ"))
                             val live = Regex("Status\\s*:\\s*Live", RegexOption.IGNORE_CASE).containsMatchIn(text)
-                            val org = detail.select("[class*=organization],[class*=company],h3,h4").firstOrNull()
-                                ?.text()?.trim()?.takeIf { it.isNotBlank() } ?: "Teletalk নিয়োগ বিজ্ঞপ্তি"
-                            val apply = detail.select("a[href]").firstOrNull { a ->
-                                val label = a.text().lowercase(Locale.ROOT)
+                            val org = detail.select("[class*=organization],[class*=company],h3,h4")
+                                .firstOrNull()?.text()?.trim()?.takeIf { it.isNotBlank() }
+                                ?: "Teletalk নিয়োগ বিজ্ঞপ্তি"
+                            val apply = detail.select("a[href]").firstOrNull { anchor ->
+                                val label = anchor.text().lowercase(Locale.ROOT)
                                 label.contains("apply") || label.contains("আবেদন")
                             }?.absUrl("href")?.takeIf { it.startsWith("http") } ?: href
-                            jobs[href] = LiveJob(title, org, href, source.name, JobGroup.GOVERNMENT,
-                                startDate, endDate, startDate != null && endDate != null, live, apply)
+
+                            jobs[href] = LiveJob(
+                                title, org, href, source.name, JobGroup.GOVERNMENT,
+                                start, end, start != null && end != null, live, apply
+                            )
                         } catch (_: Exception) {
                             jobs[href] = LiveJob(
-                                listingTitle.takeIf { it.length > 4 } ?: "Teletalk Live চাকরির বিজ্ঞপ্তি",
-                                "Teletalk নিয়োগ বিজ্ঞপ্তি", href, source.name, JobGroup.GOVERNMENT,
-                                isLive = true, applyUrl = href
+                                fallbackTitle, "Teletalk নিয়োগ বিজ্ঞপ্তি", href,
+                                source.name, JobGroup.GOVERNMENT,
+                                isLive = false, applyUrl = href
                             )
                         }
                     }
                 } else {
-                    val candidates = doc.select("a[href]").mapNotNull { a ->
-                        val href = a.absUrl("href")
-                        val title = a.text().replace(Regex("\\s+"), " ").trim()
+                    val candidates = doc.select("a[href]").mapNotNull { anchor ->
+                        val href = anchor.absUrl("href")
+                        val title = anchor.text().replace(Regex("\\s+"), " ").trim()
                         if (href.isBlank() || title.length < 7 || !href.startsWith("http")) null
-                        else if (isLikelyJobLink(href, title, source.group)) Triple(title, href, a) else null
+                        else if (isLikelyJobLink(href, title, source.group)) title to href else null
                     }.distinctBy { it.second }.take(18)
-                    candidates.forEach { (title, href, _) ->
-                        val normalized = title.replace(Regex("\\s+"), " ").trim()
-                        if (normalized.length >= 8) jobs.putIfAbsent(href, LiveJob(
-                            normalized, source.name, href, source.name,
-                            source.group, verifiedDates = false
-                        ))
-                    }
-                }
-            } catch (_: Exception) { }
-                    }
-                } else {
-                    candidates.forEach { (title, href, _) ->
-                        val normalized = title.replace(Regex("\\s+"), " ").trim()
-                        if (normalized.length >= 8) jobs.putIfAbsent(href, LiveJob(
-                            normalized, source.name, href, source.name, source.group,
+
+                    candidates.forEach { (title, href) ->
+                        jobs.putIfAbsent(href, LiveJob(
+                            title, source.name, href, source.name, source.group,
                             verifiedDates = false
                         ))
                     }
@@ -123,8 +118,14 @@ object LiveJobRepository {
                 errors.add(source.name)
             }
         }
+
         return jobs.values.sortedWith(compareBy<LiveJob> {
-            when (it.status()) { "চলমান" -> 0; "আবেদন আসন্ন" -> 1; "যাচাই হয়নি" -> 2; else -> 3 }
+            when (it.status()) {
+                "চলমান" -> 0
+                "আবেদন আসন্ন" -> 1
+                "যাচাই হয়নি" -> 2
+                else -> 3
+            }
         }.thenBy { it.startDate ?: Long.MAX_VALUE }.thenBy { it.endDate ?: Long.MAX_VALUE }) to errors
     }
 
@@ -148,8 +149,9 @@ object LiveJobRepository {
         labels.forEach { label ->
             val index = text.indexOf(label, ignoreCase = true)
             if (index >= 0) {
-                val fragment = text.substring(index, (index + 110).coerceAtMost(text.length))
-                val match = Regex("(20\\d{2}[-/]\\d{1,2}[-/]\\d{1,2}(?:\\s+\\d{1,2}:\\d{2})?|\\d{1,2}[-/]\\d{1,2}[-/]20\\d{2})").find(fragment)?.value
+                val fragment = text.substring(index, (index + 140).coerceAtMost(text.length))
+                val match = Regex("(20\\d{2}[-/]\\d{1,2}[-/]\\d{1,2}(?:\\s+\\d{1,2}:\\d{2})?|\\d{1,2}[-/]\\d{1,2}[-/]20\\d{2})")
+                    .find(fragment)?.value
                 if (match != null) return parseDate(match)
             }
         }
@@ -169,7 +171,7 @@ object LiveJobRepository {
     }
 
     fun formatDate(value: Long?): String {
-        if (value == null) return "তারিখ যাচাই হয়নি"
+        if (value == null) return "তথ্য পাওয়া যায়নি"
         return SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(Date(value))
     }
 }
