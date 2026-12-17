@@ -31,7 +31,7 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
 
     fun create(): View {
         val english = AppPreferences.isEnglish(context)
-        val page = UiKit.page(context).apply { setPadding(14, 12, 14, 14) }
+        val page = UiKit.page(context).apply { setPadding(UiKit.dp(context, 14), UiKit.dp(context, 12), UiKit.dp(context, 14), UiKit.dp(context, 16)) }
         pageContent = page
 
         val welcome = UiKit.card(context, 14).apply {
@@ -62,8 +62,8 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
             val row = UiKit.horizontal(context)
             pair.forEachIndexed { index, item ->
                 row.addView(quickTile(item.title, item.subtitle, item.icon, item.action),
-                    LinearLayout.LayoutParams(0, 68, 1f))
-                if (index == 0) row.addView(View(context), LinearLayout.LayoutParams(8, 1))
+                    LinearLayout.LayoutParams(0, -2, 1f).apply { minimumHeight = UiKit.dp(context, 76) })
+                if (index == 0) row.addView(View(context), LinearLayout.LayoutParams(UiKit.dp(context, 8), 1))
             }
             if (pair.size == 1) row.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
             tiles.addView(row)
@@ -85,16 +85,16 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
         val jobs = UiKit.card(context, 12)
         jobs.addView(UiKit.text(
             context,
-            if (english) "Job circular feed is not connected yet" else "চাকরির সার্কুলার ফিড এখনো সংযুক্ত হয়নি",
+            if (english) "Open Jobs to view the latest live circulars" else "সর্বশেষ লাইভ সার্কুলার দেখতে চাকরি পেজে যান",
             12f, AppColors.ink, true
         ))
         jobs.addView(UiKit.text(
             context,
-            if (english) "Open Jobs to search the available circular list. No sample or unverified circulars are shown here." else "চাকরি পেজে গিয়ে সার্কুলার তালিকা দেখুন। এখানে কোনো ভুয়া বা যাচাইহীন সার্কুলার দেখানো হচ্ছে না।",
+            if (english) "Live listings are loaded on the Jobs page from available sources." else "চাকরি পেজে পাওয়া উৎসগুলোর লাইভ সার্কুলার দেখুন।",
             10f, AppColors.muted
         ))
         jobs.addView(UiKit.text(context, if (english) "Open Jobs  →" else "চাকরি দেখুন  →", 10.5f, AppColors.green, true).apply {
-            setPadding(0, 6, 0, 0)
+            setPadding(0, UiKit.dp(context, 6), 0, 0)
             setOnClickListener { nav.openTab(AppTab.JOBS) }
         })
         page.addView(jobs)
@@ -162,7 +162,7 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
             block.addView(empty)
         } else {
             matched.forEach { notice ->
-                val card = UiKit.card(context, 11).apply { setPadding(10, 9, 10, 9) }
+                val card = UiKit.card(context, 11).apply { setPadding(UiKit.dp(context, 11), UiKit.dp(context, 10), UiKit.dp(context, 11), UiKit.dp(context, 10)) }
                 card.addView(UiKit.text(context, notice.title, 10.5f, AppColors.ink, true))
                 UiKit.addGap(card, 4)
                 val meta = UiKit.horizontal(context)
@@ -172,7 +172,7 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
                 card.addView(meta)
                 card.addView(UiKit.text(context, if (english) "View notice  ›" else "নোটিশ দেখুন  ›", 9.5f, AppColors.green, true).apply {
                     gravity = Gravity.END
-                    setPadding(0, 5, 0, 0)
+                    setPadding(0, UiKit.dp(context, 5), 0, 0)
                     setOnClickListener {
                         try { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(notice.url))) } catch (_: Exception) { }
                     }
@@ -205,18 +205,18 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
     private fun quickTile(title: String, subtitle: String, icon: String, click: () -> Unit): LinearLayout =
         UiKit.vertical(context, AppColors.white).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(9, 7, 7, 6)
-            background = UiKit.rounded(AppColors.white, 12, AppColors.border)
+            setPadding(UiKit.dp(context, 9), UiKit.dp(context, 8), UiKit.dp(context, 8), UiKit.dp(context, 8))
+            background = UiKit.rounded(AppColors.white, UiKit.dp(context, 12), AppColors.border)
             isClickable = true
             isFocusable = true
             setOnClickListener { click() }
             val top = UiKit.horizontal(context)
             top.addView(UiKit.text(context, icon, 15f, AppColors.green, true).apply {
                 gravity = Gravity.CENTER
-                background = UiKit.rounded(AppColors.greenLight, 8, AppColors.greenLight)
-            }, LinearLayout.LayoutParams(25, 25))
-            top.addView(UiKit.text(context, title, 10.5f, AppColors.ink, true).apply {
-                maxLines = 1
+                background = UiKit.rounded(AppColors.greenLight, UiKit.dp(context, 8), AppColors.greenLight)
+            }, LinearLayout.LayoutParams(UiKit.dp(context, 28), UiKit.dp(context, 28)))
+            top.addView(UiKit.text(context, title, 11.5f, AppColors.ink, true).apply {
+                maxLines = 2
                 ellipsize = android.text.TextUtils.TruncateAt.END
                 setPadding(6, 0, 0, 0)
             }, LinearLayout.LayoutParams(0, -2, 1f))
