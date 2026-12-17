@@ -25,7 +25,7 @@ class NoticeScreen(private val context: Context, private val nav: AppNavigator) 
 
     fun create(): View {
         val english = AppPreferences.isEnglish(context)
-        val page = UiKit.page(context).apply { setPadding(14, 12, 14, 16) }
+        val page = UiKit.page(context).apply { setPadding(UiKit.dp(context, 14), UiKit.dp(context, 12), UiKit.dp(context, 14), UiKit.dp(context, 16)) }
         page.addView(UiKit.sectionTitle(context,
             if (english) "Notices" else "নোটিশ",
             if (english) "Official exam and recruitment updates" else "সরকারি পরীক্ষার ও নিয়োগের আপডেট"))
@@ -34,8 +34,8 @@ class NoticeScreen(private val context: Context, private val nav: AppNavigator) 
         val summary = UiKit.horizontal(context)
         summary.addView(summaryCard(if (english) "0" else "০",
             if (english) "New notices" else "মিলে যাওয়া নোটিশ", AppColors.primary),
-            LinearLayout.LayoutParams(0, 68, 1f))
-        summary.addView(View(context), LinearLayout.LayoutParams(8, 1))
+            LinearLayout.LayoutParams(0, -2, 1f))
+        summary.addView(View(context), LinearLayout.LayoutParams(UiKit.dp(context, 8), 1))
         summary.addView(summaryCard(if (english) "3" else "৩",
             if (english) "Official sources" else "সরকারি উৎস", AppColors.green),
             LinearLayout.LayoutParams(0, 68, 1f))
@@ -78,7 +78,7 @@ class NoticeScreen(private val context: Context, private val nav: AppNavigator) 
         } else {
             saved.forEach { post ->
                 val chip = UiKit.horizontal(context).apply {
-                    setPadding(10, 7, 8, 7)
+                    setPadding(UiKit.dp(context, 10), UiKit.dp(context, 8), UiKit.dp(context, 8), UiKit.dp(context, 8))
                     background = UiKit.rounded(AppColors.greenLight, 9, AppColors.greenLight)
                 }
                 chip.addView(UiKit.text(context, "✓  $post", 10.5f, AppColors.green, true),
@@ -101,7 +101,7 @@ class NoticeScreen(private val context: Context, private val nav: AppNavigator) 
 
         val matched = NoticeRepository.matching(notices, saved)
         if (matched.isEmpty()) {
-            val empty = UiKit.card(context, 13).apply { setPadding(13, 13, 13, 13) }
+            val empty = UiKit.card(context, 13).apply { setPadding(UiKit.dp(context, 13), UiKit.dp(context, 13), UiKit.dp(context, 13), UiKit.dp(context, 13)) }
             empty.addView(UiKit.text(context, if (loading) "নোটিশ খোঁজা হচ্ছে…" else "এখনো কোনো মিলে যাওয়া নোটিশ পাওয়া যায়নি",
                 12f, AppColors.ink, true).apply { gravity = Gravity.CENTER })
             val detail = when {
@@ -117,7 +117,7 @@ class NoticeScreen(private val context: Context, private val nav: AppNavigator) 
             content.addView(empty)
         } else {
             matched.forEach { notice ->
-                val card = UiKit.card(context, 12).apply { setPadding(11, 10, 11, 10) }
+                val card = UiKit.card(context, 12).apply { setPadding(UiKit.dp(context, 11), UiKit.dp(context, 10), UiKit.dp(context, 11), UiKit.dp(context, 10)) }
                 card.addView(UiKit.text(context, notice.title, 11.5f, AppColors.ink, true))
                 UiKit.addGap(card, 5)
                 val meta = UiKit.horizontal(context)
@@ -187,14 +187,14 @@ class NoticeScreen(private val context: Context, private val nav: AppNavigator) 
 
     private fun smallAction(label: String, action: () -> Unit): TextView =
         UiKit.text(context, label, 10f, AppColors.primary, true).apply {
-            setPadding(9, 6, 9, 6)
+            setPadding(UiKit.dp(context, 10), UiKit.dp(context, 8), UiKit.dp(context, 10), UiKit.dp(context, 8))
             background = UiKit.rounded(AppColors.primaryLight, 9)
             setOnClickListener { action() }
         }
 
     private fun summaryCard(number: String, label: String, color: Int): LinearLayout =
         UiKit.vertical(context, AppColors.white).apply {
-            setPadding(10, 8, 10, 8)
+            setPadding(UiKit.dp(context, 10), UiKit.dp(context, 9), UiKit.dp(context, 10), UiKit.dp(context, 9))
             background = UiKit.rounded(AppColors.white, 13, AppColors.border)
             addView(UiKit.text(context, number, 18f, color, true))
             addView(UiKit.text(context, label, 9f, AppColors.muted))
