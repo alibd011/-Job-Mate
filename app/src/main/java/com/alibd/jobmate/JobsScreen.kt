@@ -81,18 +81,7 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
             11f, AppColors.muted).apply { setPadding(2, 0, 2, 0) }
         page.addView(priority)
         UiKit.addGap(page, 7)
-        page.addView(UiKit.actionRow(
-            context,
-            "Teletalk-এর সব Live আবেদন দেখুন",
-            "তালিকার কোনো তথ্য না এলে অফিসিয়াল Alljobs পোর্টাল খুলুন",
-            "↗"
-        ) {
-            try {
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://alljobs.teletalk.com.bd/bn/")))
-            } catch (_: Exception) {
-                Toast.makeText(context, "Teletalk পোর্টাল খোলা যাচ্ছে না", Toast.LENGTH_SHORT).show()
-            }
-        })
+        page.addView(UiKit.text(context, "Teletalk-এর সার্কুলার আগে দেখানো হবে", 11f, AppColors.green, true))
         UiKit.addGap(page, 8)
 
         val countRow = UiKit.horizontal(context).apply { gravity = Gravity.CENTER_VERTICAL }
@@ -168,10 +157,10 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
         if (visible.isEmpty()) {
             val empty = UiKit.card(context, 12).apply { setPadding(12, 12, 12, 12) }
             empty.addView(UiKit.text(context,
-                if (loading) "সরকারি ও চাকরির ওয়েবসাইট থেকে তথ্য আনা হচ্ছে…" else "এই ফিল্টারে কোনো সার্কুলার পাওয়া যায়নি",
+                if (loading) "Teletalk-এর Live সার্কুলারসহ তথ্য আনা হচ্ছে…" else "এই ফিল্টারে কোনো সার্কুলার পাওয়া যায়নি",
                 12f, AppColors.ink, true).apply { gravity = Gravity.CENTER })
             val detail = when {
-                loading -> "Teletalk, ব্যাংক e-Recruitment এবং Bdjobs যাচাই করা হচ্ছে।"
+                loading -> "Teletalk-এর একাধিক সার্চ থেকে সার্কুলার সংগ্রহ করা হচ্ছে; এরপর ব্যাংক ও Bdjobs দেখানো হবে।"
                 sourceErrors.isNotEmpty() -> "কিছু ওয়েবসাইটে সংযোগ হয়নি। রিফ্রেশ করে আবার চেষ্টা করুন।"
                 query.isNotBlank() -> "“$query” নামে কোনো ফলাফল নেই।"
                 else -> "নতুন সার্কুলার প্রকাশিত হলে রিফ্রেশ করে দেখুন।"
