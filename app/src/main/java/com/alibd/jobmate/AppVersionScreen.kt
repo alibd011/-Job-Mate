@@ -31,7 +31,7 @@ class AppVersionScreen(private val context: Context, private val onClose: () -> 
             background = UiKit.rounded(AppColors.primaryLight, 22)
         }, LinearLayout.LayoutParams(64, 64))
         UiKit.addGap(hero, 12)
-        hero.addView(UiKit.text(context, "Ali Jobmate", 21f, AppColors.ink, true))
+        hero.addView(UiKit.text(context, "Job Mate", 21f, AppColors.ink, true))
         val version = try {
             @Suppress("DEPRECATION")
             context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0"
@@ -45,13 +45,13 @@ class AppVersionScreen(private val context: Context, private val onClose: () -> 
         UiKit.addGap(page, 14)
 
         val info = UiKit.card(context, 16)
-        addInfoRow(info, if (english) "App Name" else "অ্যাপের নাম", "Ali Jobmate")
+        addInfoRow(info, if (english) "App Name" else "অ্যাপের নাম", "Job Mate")
         addDivider(info)
         addInfoRow(info, if (english) "Version" else "ভার্সন", version)
         addDivider(info)
         addInfoRow(info, if (english) "Package" else "প্যাকেজ", context.packageName)
         addDivider(info)
-        addInfoRow(info, if (english) "Developer" else "ডেভেলপার", "Ali Jobmate Team")
+        addInfoRow(info, if (english) "Developer" else "ডেভেলপার", "Job Mate Team")
         page.addView(info)
         UiKit.addGap(page, 14)
         page.addView(UiKit.text(context,
