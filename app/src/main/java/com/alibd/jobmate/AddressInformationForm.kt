@@ -102,9 +102,9 @@ private class AddressFields(
         val view = Spinner(context).apply {
             adapter = adapter(options)
             background = UiKit.rounded(AppColors.white, 12, AppColors.border)
-            setPadding(UiKit.dp(formContext, 10), UiKit.dp(formContext, 0), UiKit.dp(formContext, 10), UiKit.dp(formContext, 0))
+            setPadding(UiKit.dp(context, 10), UiKit.dp(context, 0), UiKit.dp(context, 10), UiKit.dp(context, 0))
         }
-        parent.addView(view, UiKit.params(-1, UiKit.dp(formContext, 54), UiKit.dp(formContext, 5)))
+        parent.addView(view, UiKit.params(-1, UiKit.dp(context, 54), UiKit.dp(context, 5)))
         UiKit.addGap(parent, 10)
         return view
     }
@@ -116,10 +116,10 @@ private class AddressFields(
             inputType = type
             textSize = 14f
             setSingleLine(true)
-            setPadding(UiKit.dp(formContext, 14), UiKit.dp(formContext, 8), UiKit.dp(formContext, 14), UiKit.dp(formContext, 8))
+            setPadding(UiKit.dp(context, 14), UiKit.dp(context, 8), UiKit.dp(context, 14), UiKit.dp(context, 8))
             background = UiKit.rounded(AppColors.white, 12, AppColors.border)
         }
-        parent.addView(field, UiKit.params(-1, UiKit.dp(formContext, 54), UiKit.dp(formContext, 5)))
+        parent.addView(field, UiKit.params(-1, UiKit.dp(context, 54), UiKit.dp(context, 5)))
         UiKit.addGap(parent, 10)
         return field
     }
@@ -137,4 +137,3 @@ private class AddressFields(
         return if (value.startsWith("Select ") || value.startsWith("Not listed")) "" else value
     }
 }
-
