@@ -52,7 +52,7 @@ class HelpFeedbackScreen(private val context: Context) {
         val subject = EditText(context).apply {
             hint = if (english) "Subject" else "বিষয়"
             textSize = 13f
-            singleLine = true
+            setSingleLine(true)
             setPadding(12, 10, 12, 10)
             background = UiKit.rounded(AppColors.background, 12, AppColors.border)
         }
