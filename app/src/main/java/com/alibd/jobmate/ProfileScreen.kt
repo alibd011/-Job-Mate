@@ -68,6 +68,13 @@ class ProfileScreen(private val context: Context, private val nav: AppNavigator)
         }
 
         page.addView(compactRow(
+            if (english) "Photo & Signature" else "ছবি ও স্বাক্ষর",
+            if (english) "300×300 photo under 100 KB • 300×80 signature under 50 KB" else "ছবি 100 KB-এর কম • স্বাক্ষর 50 KB-এর কম",
+            "▧"
+        ) { nav.openProfileMedia() })
+        UiKit.addGap(page, 7)
+
+        page.addView(compactRow(
             if (english) "CV / Resume Builder" else "CV / Resume তৈরি",
             if (english) "Choose from 8 job-ready templates" else "চাকরির উপযোগী ৮টি Template",
             "▣"
