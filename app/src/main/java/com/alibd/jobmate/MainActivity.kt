@@ -12,6 +12,7 @@ class MainActivity : Activity(), AppNavigator {
     private var currentTab = AppTab.HOME
     private var toolsScreen: ToolsScreen? = null
     private var studyLearningScreen: StudyLearningScreen? = null
+    private var profileMediaForm: ProfilePhotoSignatureForm? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -127,12 +128,24 @@ class MainActivity : Activity(), AppNavigator {
         if (requestCode == StudyLearningScreen.REQUEST_PDF) {
             studyLearningScreen?.handleActivityResult(requestCode, resultCode, data)
         }
+        if (requestCode == ProfilePhotoSignatureForm.REQUEST_PHOTO || requestCode == ProfilePhotoSignatureForm.REQUEST_SIGNATURE) {
+            profileMediaForm?.handleActivityResult(requestCode, resultCode, data)
+        }
     }
 
     override fun openStudyLearning() {
         val dialog = android.app.Dialog(this)
         studyLearningScreen = StudyLearningScreen(this) { dialog.dismiss(); studyLearningScreen = null }
         dialog.setContentView(studyLearningScreen!!.create())
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    }
+
+    override fun openProfileMedia() {
+        val dialog = android.app.Dialog(this)
+        profileMediaForm = ProfilePhotoSignatureForm(this)
+        dialog.setContentView(profileMediaForm!!.create())
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialog.show()
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
