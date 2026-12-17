@@ -264,6 +264,12 @@ class MainActivity : Activity(), AppNavigator {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (resultCode == RESULT_OK && data?.data != null) {
+            when (requestCode) {
+                REQUEST_BACKUP_EXPORT -> runBackupTask(data.data!!, false)
+                REQUEST_BACKUP_RESTORE -> runBackupTask(data.data!!, true)
+            }
+        }
         if (resultCode == RESULT_OK && data?.data != null && requestCode == REQUEST_BACKUP_FOLDER) {
             val treeUri = data.data!!
             val flags = data.flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
