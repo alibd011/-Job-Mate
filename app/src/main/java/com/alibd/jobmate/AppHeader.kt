@@ -12,7 +12,9 @@ class AppHeader(context: Context, openMenu: () -> Unit) : LinearLayout(context) 
         setBackgroundColor(AppColors.white)
         val brand = UiKit.vertical(context, AppColors.white)
         brand.addView(UiKit.text(context, "JobMate", 20f, AppColors.primary, true))
-        brand.addView(UiKit.text(context, "আপনার চাকরির প্রস্তুতির সঙ্গী", 10f, AppColors.muted))
+        brand.addView(UiKit.text(context,
+            if (AppPreferences.isEnglish(context)) "Your career companion" else "আপনার চাকরির প্রস্তুতির সঙ্গী",
+            10f, AppColors.muted))
         addView(brand, LayoutParams(0, -2, 1f))
         val menu = UiKit.text(context, "☰", 25f, AppColors.primary, true).apply {
             gravity = Gravity.CENTER
