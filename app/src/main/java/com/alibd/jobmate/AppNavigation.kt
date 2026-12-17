@@ -33,5 +33,6 @@ interface AppNavigator {
     fun openStudyLearning()
     fun openSettings()
     fun openHelpFeedback()
+    fun openRateApp()
     fun refreshApp()
 }
