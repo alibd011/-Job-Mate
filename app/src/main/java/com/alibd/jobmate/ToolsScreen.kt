@@ -45,16 +45,24 @@ class ToolsScreen(private val context: Context, private val close: () -> Unit) {
             chooseImage("compress")
         })
         UiKit.addGap(page, 7)
-        page.addView(UiKit.actionRow(context, "Image to PDF", "এক বা একাধিক ছবি PDF-এ তৈরি করুন", "▤") {
-            chooseImage("imagepdf")
-        })
+        page.addView(UiKit.actionRow(context, "Image Crop", "ছবির অংশ কেটে আলাদা করুন", "✂") { chooseImage("crop") })
+        UiKit.addGap(page, 7)
+        page.addView(UiKit.actionRow(context, "Image to Text (OCR)", "ছবি থেকে লেখা শনাক্ত করুন", "Aa") { chooseImage("ocr") })
+        UiKit.addGap(page, 7)
+        page.addView(UiKit.actionRow(context, "Image to PDF", "এক বা একাধিক ছবি PDF-এ তৈরি করুন", "▤") { chooseImage("imagepdf") })
         UiKit.addGap(page, 14)
 
         page.addView(UiKit.text(context, "PDF TOOLS", 11f, AppColors.green, true))
         UiKit.addGap(page, 7)
-        page.addView(UiKit.actionRow(context, "PDF খুলুন ও পেজ দেখুন", "PDF নির্বাচন করে পেজ সংখ্যা ও পেজ প্রিভিউ", "▣") {
-            choosePdf()
-        })
+        page.addView(UiKit.actionRow(context, "PDF Preview", "PDF নির্বাচন করে পেজ সংখ্যা দেখুন", "▣") { choosePdf("preview") })
+        UiKit.addGap(page, 7)
+        page.addView(UiKit.actionRow(context, "PDF Merge", "একাধিক PDF এক ফাইলে যুক্ত করুন", "＋") { choosePdf("merge") })
+        UiKit.addGap(page, 7)
+        page.addView(UiKit.actionRow(context, "PDF Split", "পেজ নম্বর দিয়ে আলাদা PDF তৈরি", "⇥") { choosePdf("split") })
+        UiKit.addGap(page, 7)
+        page.addView(UiKit.actionRow(context, "PDF Rotate", "সব পেজ ৯০°/১৮০°/২৭০° ঘোরান", "↻") { choosePdf("rotate") })
+        UiKit.addGap(page, 7)
+        page.addView(UiKit.actionRow(context, "PDF to Image", "প্রথম পেজ PNG ছবিতে রূপান্তর", "▧") { choosePdf("toimage") })
         UiKit.addGap(page, 7)
         page.addView(UiKit.actionRow(context, "Text to PDF", "নিজের লেখা দিয়ে PDF তৈরি করুন", "T") {
             showTextEditor()
@@ -87,10 +95,12 @@ class ToolsScreen(private val context: Context, private val close: () -> Unit) {
         activity.startActivityForResult(intent, REQUEST_IMAGE)
     }
 
-    private fun choosePdf() {
+    private fun choosePdf(action: String) {
+        pendingAction = action
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "application/pdf"
+            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, action == "merge")
         }
         activity.startActivityForResult(intent, REQUEST_PDF)
     }
@@ -100,21 +110,22 @@ class ToolsScreen(private val context: Context, private val close: () -> Unit) {
         val uri = data.data ?: data.clipData?.getItemAt(0)?.uri
         if (uri == null) return
         if (requestCode == REQUEST_PDF) {
-            try {
-                val descriptor = context.contentResolver.openFileDescriptor(uri, "r")
-                val renderer = descriptor?.let { android.graphics.pdf.PdfRenderer(it) }
-                val count = renderer?.pageCount ?: 0
-                renderer?.close()
-                descriptor?.close()
-                AlertDialog.Builder(context).setTitle("PDF তথ্য")
-                    .setMessage("মোট পৃষ্ঠা: $count\nPDF ফাইলটি অন্য অ্যাপে খুলতে Share চাপুন।")
-                    .setPositiveButton("Share") { _, _ -> shareUri(uri, "application/pdf") }
-                    .setNegativeButton("বন্ধ", null).show()
-            } catch (e: Exception) { toast("PDF খোলা যায়নি: ${e.message}") }
+            val selected = mutableListOf<Uri>()
+            data.clipData?.let { clip -> for (i in 0 until clip.itemCount) selected.add(clip.getItemAt(i).uri) }
+            if (selected.isEmpty()) selected.add(uri)
+            when (pendingAction) {
+                "merge" -> mergePdfs(selected)
+                "split" -> splitPdf(uri)
+                "rotate" -> rotatePdf(uri)
+                "toimage" -> pdfToImage(uri)
+                else -> showPdfInfo(uri)
+            }
             return
         }
         when (pendingAction) {
             "resize", "signature", "compress" -> showImageOptions(uri, pendingAction)
+            "crop" -> cropImage(uri)
+            "ocr" -> runOcr(uri)
             "imagepdf" -> {
                 val uris = mutableListOf<Uri>()
                 data.clipData?.let { clip -> for (i in 0 until clip.itemCount) uris.add(clip.getItemAt(i).uri) }
@@ -223,6 +234,159 @@ class ToolsScreen(private val context: Context, private val close: () -> Unit) {
             document.close()
             shareFile(file, "application/pdf")
         } catch (e: Exception) { toast("PDF তৈরি করা যায়নি: ${e.message}") }
+    }
+
+
+    private fun openRenderer(uri: Uri): Pair<android.graphics.pdf.PdfRenderer, android.os.ParcelFileDescriptor>? = try {
+        val fd = context.contentResolver.openFileDescriptor(uri, "r") ?: return null
+        android.graphics.pdf.PdfRenderer(fd) to fd
+    } catch (e: Exception) { toast("PDF পড়া যায়নি: " + e.message); null }
+
+    private fun showPdfInfo(uri: Uri) {
+        val pair = openRenderer(uri) ?: return
+        val count = pair.first.pageCount
+        pair.first.close(); pair.second.close()
+        AlertDialog.Builder(context).setTitle("PDF Preview").setMessage("মোট পৃষ্ঠা: " + count)
+            .setPositiveButton("Share") { _, _ -> shareUri(uri, "application/pdf") }
+            .setNegativeButton("বন্ধ", null).show()
+    }
+
+    private fun mergePdfs(uris: List<Uri>) {
+        if (uris.size < 2) { toast("কমপক্ষে ২টি PDF নির্বাচন করুন"); return }
+        try {
+            val out = PdfDocument()
+            var pageNo = 1
+            uris.forEach { uri ->
+                val pair = openRenderer(uri) ?: return@forEach
+                for (i in 0 until pair.first.pageCount) {
+                    val source = pair.first.openPage(i)
+                    val bmp = Bitmap.createBitmap(source.width, source.height, Bitmap.Config.ARGB_8888)
+                    source.render(bmp, null, null, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
+                    source.close()
+                    val page = out.startPage(PdfDocument.PageInfo.Builder(bmp.width, bmp.height, pageNo++).create())
+                    page.canvas.drawBitmap(bmp, 0f, 0f, null)
+                    out.finishPage(page)
+                    bmp.recycle()
+                }
+                pair.first.close(); pair.second.close()
+            }
+            val file = File(context.cacheDir, "jobmate_merged.pdf")
+            FileOutputStream(file).use { out.writeTo(it) }
+            out.close()
+            shareFile(file, "application/pdf")
+        } catch (e: Exception) { toast("PDF Merge হয়নি: " + e.message) }
+    }
+
+    private fun splitPdf(uri: Uri) {
+        val pair = openRenderer(uri) ?: return
+        val total = pair.first.pageCount
+        pair.first.close(); pair.second.close()
+        val input = EditText(context).apply { hint = "যেমন 1-3,5"; setText("1-" + total) }
+        AlertDialog.Builder(context).setTitle("PDF Split").setMessage("মোট পৃষ্ঠা: " + total).setView(input)
+            .setPositiveButton("Split") { _, _ ->
+                val selected = linkedSetOf<Int>()
+                input.text.toString().split(",").forEach { part ->
+                    val bits = part.trim().split("-")
+                    if (bits.size == 1) bits[0].toIntOrNull()?.let { if (it in 1..total) selected.add(it - 1) }
+                    if (bits.size == 2) {
+                        val a = bits[0].toIntOrNull() ?: 0
+                        val b = bits[1].toIntOrNull() ?: 0
+                        if (a in 1..total && b in a..total) for (n in a..b) selected.add(n - 1)
+                    }
+                }
+                exportPdf(uri, selected.toList(), 0f)
+            }.setNegativeButton("বাতিল", null).show()
+    }
+
+    private fun rotatePdf(uri: Uri) {
+        val pair = openRenderer(uri) ?: return
+        val count = pair.first.pageCount
+        pair.first.close(); pair.second.close()
+        AlertDialog.Builder(context).setTitle("PDF Rotate")
+            .setItems(arrayOf("90°", "180°", "270°")) { _, which ->
+                exportPdf(uri, (0 until count).toList(), arrayOf(90f, 180f, 270f)[which])
+            }.setNegativeButton("বাতিল", null).show()
+    }
+
+    private fun exportPdf(uri: Uri, indices: List<Int>, angle: Float) {
+        if (indices.isEmpty()) { toast("সঠিক পেজ নম্বর দিন"); return }
+        val pair = openRenderer(uri) ?: return
+        try {
+            val out = PdfDocument()
+            indices.forEachIndexed { index, pageIndex ->
+                if (pageIndex !in 0 until pair.first.pageCount) return@forEachIndexed
+                val source = pair.first.openPage(pageIndex)
+                val bmp = Bitmap.createBitmap(source.width, source.height, Bitmap.Config.ARGB_8888)
+                source.render(bmp, null, null, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
+                source.close()
+                val matrix = android.graphics.Matrix().apply { postRotate(angle) }
+                val finalBmp = if (angle == 0f) bmp else Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, matrix, true).also { bmp.recycle() }
+                val page = out.startPage(PdfDocument.PageInfo.Builder(finalBmp.width, finalBmp.height, index + 1).create())
+                page.canvas.drawBitmap(finalBmp, 0f, 0f, null)
+                out.finishPage(page)
+                finalBmp.recycle()
+            }
+            val file = File(context.cacheDir, if (angle == 0f) "jobmate_split.pdf" else "jobmate_rotated.pdf")
+            FileOutputStream(file).use { out.writeTo(it) }
+            out.close()
+            shareFile(file, "application/pdf")
+        } catch (e: Exception) { toast("PDF তৈরি হয়নি: " + e.message) }
+        finally { pair.first.close(); pair.second.close() }
+    }
+
+    private fun pdfToImage(uri: Uri) {
+        val pair = openRenderer(uri) ?: return
+        try {
+            if (pair.first.pageCount == 0) { toast("PDF-এ পেজ নেই"); return }
+            val source = pair.first.openPage(0)
+            val scale = (1400f / source.width).coerceAtMost(2f)
+            val bmp = Bitmap.createBitmap((source.width * scale).toInt(), (source.height * scale).toInt(), Bitmap.Config.ARGB_8888)
+            source.render(bmp, null, null, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+            source.close()
+            val file = File(context.cacheDir, "jobmate_pdf_page.png")
+            FileOutputStream(file).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            bmp.recycle()
+            shareFile(file, "image/png")
+        } catch (e: Exception) { toast("PNG তৈরি হয়নি: " + e.message) }
+        finally { pair.first.close(); pair.second.close() }
+    }
+
+    private fun cropImage(uri: Uri) {
+        val bmp = loadBitmap(uri) ?: return
+        val box = UiKit.vertical(context).apply { setPadding(18, 8, 18, 0) }
+        val x = EditText(context).apply { hint = "Left (px)"; inputType = 2; setText("0") }
+        val y = EditText(context).apply { hint = "Top (px)"; inputType = 2; setText("0") }
+        val w = EditText(context).apply { hint = "Width (px)"; inputType = 2; setText((bmp.width / 2).toString()) }
+        val h = EditText(context).apply { hint = "Height (px)"; inputType = 2; setText((bmp.height / 2).toString()) }
+        box.addView(UiKit.text(context, "ছবির মাপ: " + bmp.width + " × " + bmp.height + "px", 11f, AppColors.muted))
+        box.addView(x); box.addView(y); box.addView(w); box.addView(h)
+        AlertDialog.Builder(context).setTitle("Crop Image").setView(box).setPositiveButton("Crop") { _, _ ->
+            val left = x.text.toString().toIntOrNull() ?: -1
+            val top = y.text.toString().toIntOrNull() ?: -1
+            val width = w.text.toString().toIntOrNull() ?: 0
+            val height = h.text.toString().toIntOrNull() ?: 0
+            if (left < 0 || top < 0 || width < 1 || height < 1 || left + width > bmp.width || top + height > bmp.height) {
+                toast("Crop area ছবির সীমার মধ্যে দিন")
+                return@setPositiveButton
+            }
+            processBitmap(Bitmap.createBitmap(bmp, left, top, width, height), "jobmate_crop.jpg", "image/jpeg", 90)
+        }.setNegativeButton("বাতিল", null).show()
+    }
+
+    private fun runOcr(uri: Uri) {
+        try {
+            val image = com.google.mlkit.vision.common.InputImage.fromFilePath(context, uri)
+            val recognizer = com.google.mlkit.vision.text.TextRecognition.getClient(com.google.mlkit.vision.text.latin.TextRecognizerOptions.DEFAULT_OPTIONS)
+            toast("ছবি থেকে লেখা শনাক্ত হচ্ছে…")
+            recognizer.process(image).addOnSuccessListener { result ->
+                val editor = EditText(context).apply { setText(result.text); minLines = 6; textSize = 14f }
+                AlertDialog.Builder(context).setTitle("OCR Result").setView(editor)
+                    .setPositiveButton("Copy") { _, _ -> copyText(editor.text.toString()) }
+                    .setNeutralButton("Save PDF") { _, _ -> createTextPdf(editor.text.toString()) }
+                    .setNegativeButton("বন্ধ", null).show()
+            }.addOnFailureListener { toast("OCR ব্যর্থ: " + it.localizedMessage) }
+                .addOnCompleteListener { recognizer.close() }
+        } catch (e: Exception) { toast("ছবি পড়া যায়নি: " + e.message) }
     }
 
     private fun showTextEditor() {
