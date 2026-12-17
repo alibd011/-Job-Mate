@@ -49,7 +49,7 @@ object BackupArchive {
                 val entry = zip.nextEntry ?: break
                 entries++
                 require(entries <= MAX_ENTRIES) { "Backup contains too many files" }
-                val name = entry.name.replace('\\\\', '/')
+                val name = entry.name.replace('\\', '/')
                 require(!name.startsWith("/") && !name.split('/').any { it == ".." }) { "Invalid backup path" }
                 if (name == "jobmate-backup-version.txt") {
                     val version = zip.readBytes().toString(Charsets.UTF_8).trim()
