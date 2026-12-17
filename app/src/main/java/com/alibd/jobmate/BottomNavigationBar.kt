@@ -1,0 +1,26 @@
+package com.alibd.jobmate
+
+import android.content.Context
+import android.view.Gravity
+import android.widget.LinearLayout
+
+class BottomNavigationBar(context: Context, selected: AppTab, onSelect: (AppTab) -> Unit) : LinearLayout(context) {
+    init {
+        orientation = HORIZONTAL
+        gravity = Gravity.CENTER
+        setPadding(4, 7, 4, 7)
+        setBackgroundColor(AppColors.white)
+        AppTab.values().forEach { tab ->
+            val active = tab == selected
+            val item = UiKit.vertical(context, AppColors.white).apply {
+                gravity = Gravity.CENTER
+                setPadding(2, 2, 2, 2)
+                isClickable = true
+                setOnClickListener { onSelect(tab) }
+            }
+            item.addView(UiKit.text(context, tab.icon, 20f, if (active) AppColors.primary else AppColors.muted, true).apply { gravity = Gravity.CENTER })
+            item.addView(UiKit.text(context, tab.label, 10f, if (active) AppColors.primary else AppColors.muted, active).apply { gravity = Gravity.CENTER })
+            addView(item, LayoutParams(0, -2, 1f))
+        }
+    }
+}
