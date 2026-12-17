@@ -7,6 +7,8 @@ import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Context
 import android.content.pm.PackageManager
+import android.content.Intent
+import android.provider.Settings
 import android.graphics.Typeface
 import android.os.Build
 import android.text.InputType
@@ -78,9 +80,20 @@ class RemindersScreen(private val context: Context) {
         info.addView(UiKit.text(context,
             "নির্ধারিত সময়ে ফোনে নোটিফিকেশন আসবে। Android-এর নোটিফিকেশন অনুমতি চালু রাখুন। ব্যাটারি সেভার বা ফোনের নিজস্ব সীমাবদ্ধতায় কিছু নোটিফিকেশন দেরি হতে পারে।",
             11f, AppColors.muted).apply { setPadding(0, 6, 0, 0) })
+        info.addView(actionButton("সাউন্ড ও ভাইব্রেশন সেটিংস", AppColors.primary) { openNotificationSettings() })
         page.addView(info)
         renderList()
         return scroll
+    }
+
+    private fun openNotificationSettings() {
+        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        } else {
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                android.net.Uri.parse("package:" + context.packageName))
+        }
+        try { context.startActivity(intent) } catch (_: Exception) { }
     }
 
     private fun requestNotificationPermission() {
