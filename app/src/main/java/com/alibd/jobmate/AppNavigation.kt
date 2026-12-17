@@ -24,7 +24,7 @@ interface AppNavigator {
     fun openTab(tab: AppTab)
     fun openProfileSection(section: ProfileSection)
     fun openReminders()
-    fun openTools()
+    fun openCvResume()\n    fun openTools()
     fun openStudyLearning()
     fun openSettings()
     fun refreshApp()
