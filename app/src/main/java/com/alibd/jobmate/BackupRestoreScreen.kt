@@ -9,7 +9,8 @@ class BackupRestoreScreen(
     private val context: Context,
     private val onClose: () -> Unit,
     private val onBackup: () -> Unit,
-    private val onRestore: () -> Unit,\n    private val onAutoSetup: () -> Unit\n) {
+    private val onRestore: () -> Unit,
+    private val onAutoSetup: () -> Unit\n) {
     fun create(): View {
         val english = AppPreferences.isEnglish(context)
         val page = UiKit.page(context)
