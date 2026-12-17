@@ -130,7 +130,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
             if (english) "Privacy & Security" else "গোপনীয়তা ও নিরাপত্তা",
             if (english) "App permissions and privacy" else "অ্যাপের অনুমতি ও গোপনীয়তা",
             "◇"
-        ) { openAppSettings() })
+        ) { nav.openPrivacySecurity() })
         UiKit.addGap(page, 7)
         page.addView(actionRow(
             if (english) "Help & Feedback" else "সাহায্য ও মতামত",
