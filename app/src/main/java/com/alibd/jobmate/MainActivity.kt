@@ -68,7 +68,14 @@ class MainActivity : Activity(), AppNavigator {
             bottomNavigation.setSelected(tab)
             renderTab()
         }
-        root.addView(bottomNavigation)
+        // Keep the app navigation slightly above the Android system navigation area.
+        // Use dp so the spacing follows each device's display density.
+        root.addView(bottomNavigation, android.widget.LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply {
+            bottomMargin = UiKit.dp(this@MainActivity, 8)
+        })
         setContentView(root)
         renderTab()
     }
