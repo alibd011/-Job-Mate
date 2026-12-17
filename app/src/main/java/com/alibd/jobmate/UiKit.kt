@@ -65,10 +65,10 @@ object UiKit {
     }
     fun actionRow(context: Context, title: String, subtitle: String, icon: String, click: () -> Unit): LinearLayout {
         val row = horizontal(context).apply {
-            val insetH = dp(context, 14)
-            val insetV = dp(context, 12)
+            val insetH = dp(context, 16)
+            val insetV = dp(context, 15)
             setPadding(insetH, insetV, insetH, insetV)
-            minimumHeight = dp(context, 68)
+            minimumHeight = dp(context, 84)
             background = rounded(AppColors.white, dp(context, 14), AppColors.border)
             isClickable = true
             isFocusable = true
@@ -78,10 +78,10 @@ object UiKit {
             gravity = Gravity.CENTER
             background = rounded(AppColors.primaryLight, dp(context, 12))
         }
-        row.addView(mark, LinearLayout.LayoutParams(dp(context, 42), dp(context, 42)))
+        row.addView(mark, LinearLayout.LayoutParams(dp(context, 50), dp(context, 50)))
         val labels = vertical(context).apply { setPadding(dp(context, 12), 0, dp(context, 4), 0) }
-        labels.addView(text(context, title, 14f, AppColors.ink, true))
-        labels.addView(text(context, subtitle, 11f, AppColors.muted))
+        labels.addView(text(context, title, 15.5f, AppColors.ink, true))
+        labels.addView(text(context, subtitle, 12.5f, AppColors.muted))
         row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
         row.addView(text(context, "›", 24f, AppColors.muted))
         return row
