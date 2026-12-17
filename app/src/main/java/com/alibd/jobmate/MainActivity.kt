@@ -12,7 +12,7 @@ import android.widget.FrameLayout
 class MainActivity : Activity(), AppNavigator {
     companion object {
         private const val REQUEST_BACKUP_EXPORT = 7301
-        private const val REQUEST_BACKUP_RESTORE = 7302
+        private const val REQUEST_BACKUP_RESTORE = 7302\n        private const val REQUEST_BACKUP_FOLDER = 7303
     }
     private lateinit var content: FrameLayout
     private lateinit var bottomNavigation: BottomNavigationBar
@@ -88,7 +88,7 @@ class MainActivity : Activity(), AppNavigator {
 
     private fun openBackupRestore() {
         val dialog = android.app.Dialog(this)
-        dialog.setContentView(BackupRestoreScreen(this, { dialog.dismiss() }, { createBackupFile() }, { chooseBackupFile() }).create())
+        dialog.setContentView(BackupRestoreScreen(this, { dialog.dismiss() }, { createBackupFile() }, { chooseBackupFile() }, { chooseBackupFolder() }).create())
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialog.show()
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -232,6 +232,14 @@ class MainActivity : Activity(), AppNavigator {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         startActivityForResult(intent, REQUEST_BACKUP_RESTORE)
+    }
+
+
+    private fun chooseBackupFolder() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+        }
+        startActivityForResult(intent, REQUEST_BACKUP_FOLDER)
     }
 
     private fun runBackupTask(uri: Uri, restore: Boolean) {
