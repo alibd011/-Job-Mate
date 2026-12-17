@@ -26,7 +26,7 @@ class AppUpdateScreen(private val context: Context, private val onClose: () -> U
 
     fun create(): View {
         val page = UiKit.vertical(context).apply {
-            setPadding(20, 22, 20, 20)
+            setPadding(UiKit.dp(context, 20), UiKit.dp(context, 22), UiKit.dp(context, 20), UiKit.dp(context, 20))
         }
         val top = UiKit.horizontal(context)
         val heading = UiKit.vertical(context)
