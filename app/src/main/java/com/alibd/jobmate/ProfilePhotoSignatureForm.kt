@@ -62,7 +62,7 @@ class ProfilePhotoSignatureForm(private val activity: Activity) {
         actions.addView(actionButton(if (type == "photo") "Upload photo" else "Upload signature") {
             val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                 addCategory(Intent.CATEGORY_OPENABLE)
-                type = "image/*"
+                setType("image/*")
             }
             activity.startActivityForResult(intent, if (type == "photo") REQUEST_PHOTO else REQUEST_SIGNATURE)
         }, LinearLayout.LayoutParams(0, -2, 1f))
