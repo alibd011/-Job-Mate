@@ -101,7 +101,17 @@ class MainActivity : Activity(), AppNavigator {
 
     override fun openPrivacySecurity() {
         val dialog = android.app.Dialog(this)
-        dialog.setContentView(PrivacySecurityScreen(this) { dialog.dismiss() }.create())
+        dialog.setContentView(PrivacySecurityScreen(this) { dialog.dismiss() } {
+            openAppPermissions()
+        }.create())
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    }
+
+    private fun openAppPermissions() {
+        val dialog = android.app.Dialog(this)
+        dialog.setContentView(AppPermissionsScreen(this) { dialog.dismiss() }.create())
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialog.show()
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
