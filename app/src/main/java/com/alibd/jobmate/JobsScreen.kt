@@ -205,14 +205,14 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
             job.startDate != null && job.endDate != null ->
                 "আবেদন: ${LiveJobRepository.formatDate(job.startDate)} — ${LiveJobRepository.formatDate(job.endDate)}"
             job.endDate != null -> "শেষ তারিখ: ${LiveJobRepository.formatDate(job.endDate)}"
-            else -> "আবেদনের তারিখ: যাচাই হয়নি"
+            else -> "আবেদনের তারিখ: তথ্য পাওয়া যায়নি"
         }
         card.addView(UiKit.text(context, dates, 9.5f, AppColors.ink))
         card.addView(UiKit.text(context, "মূল বিজ্ঞপ্তি / আবেদন  ↗", 10f, AppColors.green, true).apply {
             gravity = Gravity.END
             setPadding(0, 7, 0, 0)
             setOnClickListener {
-                try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(job.url))) }
+                try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(job.applyUrl))) }
                 catch (_: Exception) { Toast.makeText(context, "লিংক খোলা যাচ্ছে না", Toast.LENGTH_SHORT).show() }
             }
         })
