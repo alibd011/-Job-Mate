@@ -17,7 +17,7 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
         UiKit.addGap(hero, 14)
         hero.addView(UiKit.text(context, "চাকরি দেখুন  →", 14f, AppColors.white, true).apply {
             setPadding(12, 10, 12, 10)
-            background = UiKit.rounded(0x334FFFFFF, 12)
+            background = UiKit.rounded(0x334F39B3, 12)
             setOnClickListener { nav.openTab(AppTab.JOBS) }
         })
         page.addView(hero)
