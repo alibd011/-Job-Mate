@@ -15,6 +15,11 @@ class PersonalInformationForm(private val formContext: Context) : LinearLayout(f
     private val banglaName = field("Full Name (Bangla)", "বাংলায় পূর্ণ নাম লিখুন")
     private val fatherNameField = field("Father's Name", "Enter father's full name")
     private val motherNameField = field("Mother's Name", "Enter mother's full name")
+    private val detailsGroup = LinearLayout(formContext).apply {
+        orientation = VERTICAL
+        setPadding(UiKit.dp(formContext, 12), UiKit.dp(formContext, 12), UiKit.dp(formContext, 12), UiKit.dp(formContext, 4))
+        background = UiKit.rounded(AppColors.white, 14, AppColors.border)
+    }
     private val dobField = dateField()
     private val genderField = dropdown("Gender", listOf("Male", "Female", "Other"))
     private val maritalField = dropdown("Marital Status", listOf("Unmarried", "Married", "Divorced", "Widow", "Widower"))
@@ -79,20 +84,22 @@ class PersonalInformationForm(private val formContext: Context) : LinearLayout(f
     }
 
     private fun dropdown(label: String, options: List<String>, selectedDefault: String = ""): Spinner {
-        addView(UiKit.text(formContext, label, 12f, AppColors.ink, true))
+        val target = if (label in listOf("Gender", "Marital Status", "Nationality", "Religion", "Blood Group")) detailsGroup else this
+        target.addView(UiKit.text(formContext, label, 12f, AppColors.ink, true))
         val choices = if (selectedDefault.isNotBlank()) options else listOf("Select") + options
         val spinner = Spinner(formContext).apply {
             adapter = ArrayAdapter(formContext, android.R.layout.simple_spinner_dropdown_item, choices)
             background = UiKit.rounded(AppColors.white, 12, AppColors.border)
             setPadding(UiKit.dp(formContext, 10), UiKit.dp(formContext, 0), UiKit.dp(formContext, 10), UiKit.dp(formContext, 0))
         }
-        addView(spinner, UiKit.params(-1, 48, 5))
-        UiKit.addGap(this, 10)
+        target.addView(spinner, UiKit.params(-1, 48, 5))
+        UiKit.addGap(target, 10)
         return spinner
     }
 
     private fun dateField(): TextView {
-        addView(UiKit.text(formContext, "Date of Birth", 12f, AppColors.ink, true))
+        addView(detailsGroup, UiKit.params(-1, -2, 0))
+        detailsGroup.addView(UiKit.text(formContext, "Date of Birth", 12f, AppColors.ink, true))
         val value = TextView(formContext).apply {
             text = "Select date of birth"
             textSize = 14f
@@ -109,8 +116,8 @@ class PersonalInformationForm(private val formContext: Context) : LinearLayout(f
                 value.setTextColor(AppColors.ink)
             }, now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH)).show()
         }
-        addView(value, UiKit.params(-1, 48, 5))
-        UiKit.addGap(this, 10)
+        detailsGroup.addView(value, UiKit.params(-1, 48, 5))
+        UiKit.addGap(detailsGroup, 10)
         return value
     }
 
