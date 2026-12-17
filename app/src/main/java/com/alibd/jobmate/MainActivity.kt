@@ -1,6 +1,9 @@
 package com.alibd.jobmate
 
 import android.app.Activity
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.content.Intent
 import android.net.Uri
@@ -14,6 +17,8 @@ class MainActivity : Activity(), AppNavigator {
         private const val REQUEST_BACKUP_EXPORT = 7301
         private const val REQUEST_BACKUP_RESTORE = 7302
         private const val REQUEST_BACKUP_FOLDER = 7303
+        const val EXTRA_OPEN_JOBS = "open_jobs_from_notification"
+        private const val REQUEST_POST_NOTIFICATIONS = 7401
     }
     private lateinit var content: FrameLayout
     private lateinit var bottomNavigation: BottomNavigationBar
@@ -27,8 +32,30 @@ class MainActivity : Activity(), AppNavigator {
         window.statusBarColor = AppColors.background
         window.navigationBarColor = AppColors.white
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        if (intent.getBooleanExtra(EXTRA_OPEN_JOBS, false)) currentTab = AppTab.JOBS
         showApp()
         ReminderScheduler.rescheduleAll(this)
+        JobCircularNotificationScheduler.schedule(this)
+        requestNotificationPermissionIfNeeded()
+    }
+
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent?.getBooleanExtra(EXTRA_OPEN_JOBS, false) == true) {
+            currentTab = AppTab.JOBS
+            if (::bottomNavigation.isInitialized) bottomNavigation.setSelected(AppTab.JOBS)
+            renderTab()
+        }
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_POST_NOTIFICATIONS)
+        }
     }
 
     private fun showApp() {
