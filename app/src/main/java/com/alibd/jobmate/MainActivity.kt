@@ -1,0 +1,64 @@
+package com.alibd.jobmate
+
+import android.app.Activity
+import android.os.Bundle
+import android.view.View
+import android.widget.FrameLayout
+
+class MainActivity : Activity(), AppNavigator {
+    private lateinit var content: FrameLayout
+    private var currentTab = AppTab.HOME
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.statusBarColor = AppColors.background
+        window.navigationBarColor = AppColors.white
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        showApp()
+    }
+
+    private fun showApp() {
+        val root = UiKit.vertical(this, AppColors.background)
+        root.addView(AppHeader(this) { SidebarScreen(this, this).show() })
+        content = FrameLayout(this)
+        root.addView(content, UiKit.weightedParams())
+        root.addView(BottomNavigationBar(this, currentTab) { tab ->
+            currentTab = tab
+            renderTab()
+        })
+        setContentView(root)
+        renderTab()
+    }
+
+    private fun renderTab() {
+        content.removeAllViews()
+        val screen = when (currentTab) {
+            AppTab.HOME -> HomeScreen(this, this).create()
+            AppTab.JOBS -> JobsScreen(this, this).create()
+            AppTab.SAVED -> SavedScreen(this, this).create()
+            AppTab.NOTICE -> NoticeScreen(this, this).create()
+            AppTab.PROFILE -> ProfileScreen(this, this).create()
+        }
+        content.addView(screen)
+    }
+
+    override fun openTab(tab: AppTab) {
+        currentTab = tab
+        renderTab()
+    }
+
+    override fun openProfileSection(section: ProfileSection) {
+        val dialog = android.app.Dialog(this)
+        dialog.setContentView(ProfileSectionScreen(this, section).create())
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.window?.setLayout(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT
+        )
+        dialog.show()
+        dialog.window?.setLayout(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT
+        )
+    }
+}
