@@ -69,7 +69,11 @@ class MainActivity : Activity(), AppNavigator {
         ))
         root.setOnApplyWindowInsetsListener { view, insets ->
             val topInset = insets.systemWindowInsetTop
-            statusBarSpacer.layoutParams = statusBarSpacer.layoutParams.apply { height = topInset }
+            // Add breathing room below the system status bar before the app header.
+            val extraHeaderGap = UiKit.dp(this@MainActivity, 16)
+            statusBarSpacer.layoutParams = statusBarSpacer.layoutParams.apply {
+                height = topInset + extraHeaderGap
+            }
             view.requestLayout()
             insets
         }
