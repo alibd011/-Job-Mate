@@ -45,13 +45,13 @@ class StudyLearningScreen(private val context: Context, private val close: () ->
     )
 
     fun create(): View {
-        val page = UiKit.page(context).apply { setPadding(16, 16, 16, 20) }
+        val page = UiKit.page(context).apply { setPadding(UiKit.dp(context, 16), UiKit.dp(context, 16), UiKit.dp(context, 16), UiKit.dp(context, 20)) }
         val header = UiKit.horizontal(context)
         header.addView(UiKit.text(context, "←", 22f, AppColors.green, true).apply {
             setOnClickListener { close() }
         })
         header.addView(UiKit.text(context, "Study & Learning", 20f, AppColors.ink, true).apply {
-            setPadding(12, 2, 0, 0)
+            setPadding(UiKit.dp(context, 12), UiKit.dp(context, 2), UiKit.dp(context, 0), UiKit.dp(context, 0))
         })
         page.addView(header)
         page.addView(UiKit.text(context, "পড়াশোনা ও নতুন বিষয় শেখার জায়গা", 11f, AppColors.muted))
@@ -68,7 +68,7 @@ class StudyLearningScreen(private val context: Context, private val close: () ->
         daily.addView(UiKit.text(context, dailyLesson.title, 13f, AppColors.green, true))
         daily.addView(UiKit.text(context, dailyLesson.body, 10.5f, AppColors.ink))
         daily.addView(UiKit.text(context, "পাঠটি পড়ুন  →", 11f, AppColors.green, true).apply {
-            setPadding(0, 8, 0, 0)
+            setPadding(UiKit.dp(context, 0), UiKit.dp(context, 8), UiKit.dp(context, 0), UiKit.dp(context, 0))
             setOnClickListener { showLesson(dailyLesson) }
         })
         page.addView(daily)
@@ -119,7 +119,7 @@ class StudyLearningScreen(private val context: Context, private val close: () ->
     }
 
     private fun showLesson(lesson: Lesson) {
-        val body = UiKit.vertical(context).apply { setPadding(20, 8, 20, 4) }
+        val body = UiKit.vertical(context).apply { setPadding(UiKit.dp(context, 20), UiKit.dp(context, 8), UiKit.dp(context, 20), UiKit.dp(context, 4)) }
         body.addView(UiKit.text(context, lesson.body, 14f, AppColors.ink))
         AlertDialog.Builder(context)
             .setTitle(lesson.title)
@@ -141,7 +141,7 @@ class StudyLearningScreen(private val context: Context, private val close: () ->
             maxLines = 12
             textSize = 14f
             gravity = Gravity.TOP or Gravity.START
-            setPadding(16, 12, 16, 12)
+            setPadding(UiKit.dp(context, 16), UiKit.dp(context, 12), UiKit.dp(context, 16), UiKit.dp(context, 12))
             setText(prefs.getString("notes", ""))
         }
         AlertDialog.Builder(context)
@@ -175,7 +175,7 @@ class StudyLearningScreen(private val context: Context, private val close: () ->
             this.text = notes
             textSize = 14f
             setTextColor(AppColors.ink)
-            setPadding(18, 12, 18, 12)
+            setPadding(UiKit.dp(context, 18), UiKit.dp(context, 12), UiKit.dp(context, 18), UiKit.dp(context, 12))
         }
         val scroll = ScrollView(context).apply { addView(text) }
         AlertDialog.Builder(context).setTitle("সংরক্ষিত নোট")
