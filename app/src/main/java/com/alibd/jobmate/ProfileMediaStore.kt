@@ -30,7 +30,7 @@ object ProfileMediaStore {
             scaled.compress(Bitmap.CompressFormat.JPEG, quality, output)
             bytes = output.toByteArray()
             quality -= 5
-        } while (bytes.size > maxBytes && quality >= 35)
+        } while (bytes.size > maxBytes && quality >= 5)
 
         if (bytes.size > maxBytes) {
             scaled.recycle()
