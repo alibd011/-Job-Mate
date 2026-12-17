@@ -306,7 +306,10 @@ class MainActivity : Activity(), AppNavigator {
 
     override fun openProfileMedia() {
         val dialog = android.app.Dialog(this)
-        profileMediaForm = ProfilePhotoSignatureForm(this) { dialog.dismiss() }
+        profileMediaForm = ProfilePhotoSignatureForm(this) {
+            dialog.dismiss()
+            if (currentTab == AppTab.PROFILE) renderTab()
+        }
         dialog.setContentView(profileMediaForm!!.create())
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialog.show()
@@ -315,7 +318,10 @@ class MainActivity : Activity(), AppNavigator {
 
     override fun openProfileSection(section: ProfileSection) {
         val dialog = android.app.Dialog(this)
-        dialog.setContentView(ProfileSectionScreen(this, section) { dialog.dismiss() })
+        dialog.setContentView(ProfileSectionScreen(this, section) {
+            dialog.dismiss()
+            if (currentTab == AppTab.PROFILE) renderTab()
+        })
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialog.show()
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
