@@ -113,7 +113,7 @@ class MainActivity : Activity(), AppNavigator {
 
     override fun openAbout() {
         val dialog = android.app.Dialog(this)
-        dialog.setContentView(AboutAliJobmateScreen(this) { dialog.dismiss() }.create())
+        dialog.setContentView(AboutAliJobmateScreen(this, { dialog.dismiss() }, { openPrivacySecurity() }, { openHelpFeedback() }).create())
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialog.show()
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
