@@ -70,10 +70,10 @@ class PersonalInformationForm(private val formContext: Context) : LinearLayout(f
             inputType = type
             textSize = 14f
             setSingleLine(true)
-            setPadding(14, 8, 14, 8)
+            setPadding(UiKit.dp(formContext, 14), UiKit.dp(formContext, 8), UiKit.dp(formContext, 14), UiKit.dp(formContext, 8))
             background = UiKit.rounded(AppColors.white, 12, AppColors.border)
         }
-        addView(input, UiKit.params(-1, 48, 5))
+        addView(input, UiKit.params(-1, UiKit.dp(formContext, 54), UiKit.dp(formContext, 5)))
         UiKit.addGap(this, 10)
         return input
     }
@@ -84,7 +84,7 @@ class PersonalInformationForm(private val formContext: Context) : LinearLayout(f
         val spinner = Spinner(formContext).apply {
             adapter = ArrayAdapter(formContext, android.R.layout.simple_spinner_dropdown_item, choices)
             background = UiKit.rounded(AppColors.white, 12, AppColors.border)
-            setPadding(10, 0, 10, 0)
+            setPadding(UiKit.dp(formContext, 10), UiKit.dp(formContext, 0), UiKit.dp(formContext, 10), UiKit.dp(formContext, 0))
         }
         addView(spinner, UiKit.params(-1, 48, 5))
         UiKit.addGap(this, 10)
@@ -97,7 +97,7 @@ class PersonalInformationForm(private val formContext: Context) : LinearLayout(f
             text = "Select date of birth"
             textSize = 14f
             setTextColor(AppColors.muted)
-            setPadding(14, 14, 14, 14)
+            setPadding(UiKit.dp(formContext, 14), UiKit.dp(formContext, 14), UiKit.dp(formContext, 14), UiKit.dp(formContext, 14))
             background = UiKit.rounded(AppColors.white, 12, AppColors.border)
             isClickable = true
             isFocusable = true
