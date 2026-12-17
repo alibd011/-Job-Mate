@@ -82,7 +82,7 @@ class ProfileSectionScreen(
                 } else {
                     Toast.makeText(context, "লাল চিহ্নিত ঘরগুলো ঠিক করে আবার সংরক্ষণ করুন", Toast.LENGTH_LONG).show()
                 }
-            }            }
+            }
         }
         UiKit.addGap(this, 10)
         addView(save, LayoutParams(-1, -2))
