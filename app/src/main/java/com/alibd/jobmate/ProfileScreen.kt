@@ -26,9 +26,9 @@ class ProfileScreen(private val context: Context, private val nav: AppNavigator)
         top.addView(avatar, LinearLayout.LayoutParams(UiKit.dp(context, 50), UiKit.dp(context, 50)))
         val identity = UiKit.vertical(context).apply { setPadding(UiKit.dp(context, 10), 0, 0, 0) }
         identity.addView(UiKit.text(context,
-            if (english) "Your name" else "আপনার নাম", 14f, AppColors.ink, true))
+            PersonalInformationStore.get(context).fullNameBangla.ifBlank { PersonalInformationStore.get(context).fullNameEnglish }.ifBlank { if (english) "Your name" else "আপনার নাম" }, 14f, AppColors.ink, true))
         identity.addView(UiKit.text(context,
-            if (english) "Add email or phone" else "ইমেইল বা ফোন যোগ করুন", 10.5f, AppColors.muted))
+            ContactInformationStore.get(context).emailAddress.ifBlank { ContactInformationStore.get(context).mobileNumber }.ifBlank { if (english) "Add email or phone" else "ইমেইল বা ফোন যোগ করুন" }, 10.5f, AppColors.muted))
         top.addView(identity, LinearLayout.LayoutParams(0, -2, 1f))
         top.addView(UiKit.text(context, "✎", 17f, AppColors.primary, true).apply {
             gravity = Gravity.CENTER
@@ -42,12 +42,14 @@ class ProfileScreen(private val context: Context, private val nav: AppNavigator)
         progressRow.addView(UiKit.text(context,
             if (english) "Profile completion" else "প্রোফাইল সম্পন্ন", 10.5f, AppColors.ink, true),
             LinearLayout.LayoutParams(0, -2, 1f))
-        progressRow.addView(UiKit.text(context, "০%", 11f, AppColors.primary, true))
+        val completion = profileCompletion()
+        val completionText = if (english) "$completion%" else completion.toString().map { "০১২৩৪৫৬৭৮৯"[it.digitToInt()] }.joinToString("") + "%"
+        progressRow.addView(UiKit.text(context, completionText, 11f, AppColors.primary, true))
         summary.addView(progressRow)
         UiKit.addGap(summary, 6)
         summary.addView(View(context).apply {
             background = UiKit.rounded(AppColors.primaryLight, 8)
-        }, LinearLayout.LayoutParams(-1, 6))
+        }, LinearLayout.LayoutParams(-1, UiKit.dp(context, 6)))
         summary.addView(UiKit.text(context,
             if (english) "Complete each section to build your profile." else "প্রতিটি অংশের তথ্য যোগ করলে প্রোফাইল সম্পূর্ণ হবে।",
             9.5f, AppColors.muted).apply { setPadding(0, 6, 0, 0) })
@@ -105,6 +107,29 @@ class ProfileScreen(private val context: Context, private val nav: AppNavigator)
             if (english) "Review spelling and dates before using your details in an application." else "আবেদনে ব্যবহারের আগে সব বানান ও তারিখ যাচাই করুন।",
             10f, AppColors.muted).apply { setPadding(3, 2, 3, 4) })
         return UiKit.scroll(context, page)
+    }
+
+    private fun profileCompletion(): Int {
+        val personal = PersonalInformationStore.get(context)
+        val contact = ContactInformationStore.get(context)
+        val address = AddressInformationStore.get(context)
+        val education = EducationStore.get(context)
+        val checks = listOf(
+            personal.fullNameEnglish.isNotBlank() || personal.fullNameBangla.isNotBlank(),
+            personal.fatherName.isNotBlank(),
+            personal.motherName.isNotBlank(),
+            personal.dateOfBirth.isNotBlank(),
+            personal.gender.isNotBlank(),
+            contact.mobileNumber.isNotBlank() || contact.emailAddress.isNotBlank(),
+            address.present.division.isNotBlank(),
+            address.present.district.isNotBlank(),
+            address.present.upazila.isNotBlank(),
+            address.present.postOffice.isNotBlank(),
+            address.present.postCode.isNotBlank(),
+            address.present.villageRoadHouse.isNotBlank(),
+            education.any { it.degree.isNotBlank() && it.institute.isNotBlank() && it.passingYear.isNotBlank() }
+        )
+        return (checks.count { it }.toFloat() / checks.size * 100).toInt()
     }
 
     private fun compactRow(title: String, subtitle: String, icon: String, click: () -> Unit): LinearLayout {
