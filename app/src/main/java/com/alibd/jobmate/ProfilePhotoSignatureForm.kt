@@ -1,11 +1,12 @@
 package com.alibd.jobmate
 
 import android.app.Activity
-import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.view.Gravity
 import android.view.View
+import android.app.Dialog
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Toast
@@ -96,15 +97,63 @@ class ProfilePhotoSignatureForm(private val activity: Activity) {
                 data.data!!, Intent.FLAG_GRANT_READ_URI_PERMISSION
             )
         } catch (_: Exception) { }
-        try {
-            val saved = ProfileMediaStore.save(activity, data.data!!, type)
-            Toast.makeText(activity,
-                if (type == "photo") "Photo compressed: ${saved.bytes / 1024.0} KB" else "Signature compressed: ${saved.bytes / 1024.0} KB",
-                Toast.LENGTH_SHORT).show()
-            refresh()
-        } catch (e: Exception) {
-            Toast.makeText(activity, e.message ?: "ছবি সংরক্ষণ করা যায়নি", Toast.LENGTH_LONG).show()
+        openCropEditor(data.data!!, type)
+    }
+
+
+    private fun openCropEditor(uri: android.net.Uri, type: String) {
+        val source = try {
+            activity.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
+        } catch (_: Exception) { null }
+        if (source == null) {
+            Toast.makeText(activity, "ছবিটি পড়া যাচ্ছে না", Toast.LENGTH_LONG).show()
+            return
         }
+        val english = AppPreferences.isEnglish(activity)
+        val dialog = Dialog(activity)
+        val page = UiKit.vertical(activity, AppColors.background).apply {
+            setPadding(UiKit.dp(activity, 14), UiKit.dp(activity, 14), UiKit.dp(activity, 14), UiKit.dp(activity, 14))
+        }
+        page.addView(UiKit.sectionTitle(activity,
+            if (type == "photo") { if (english) "Edit Profile Photo" else "প্রোফাইল ছবি সম্পাদনা" }
+            else { if (english) "Edit Signature" else "স্বাক্ষর সম্পাদনা" },
+            if (type == "photo") "300 × 300 px" else "300 × 80 px"))
+        UiKit.addGap(page, 10)
+        val editor = ImageCropEditorView(activity, source, type == "signature")
+        page.addView(editor, LinearLayout.LayoutParams(-1, 0, 1f))
+        UiKit.addGap(page, 10)
+        page.addView(UiKit.text(activity,
+            if (english) "Drag to move • Pinch to zoom" else "আঙুল দিয়ে ধরে সরান • দুই আঙুলে Zoom করুন",
+            11f, AppColors.muted).apply { gravity = Gravity.CENTER })
+        UiKit.addGap(page, 12)
+        val actions = UiKit.horizontal(activity)
+        actions.addView(actionButton(if (english) "Cancel" else "বাতিল") {
+            dialog.dismiss()
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        actions.addView(actionButton(if (english) "Save" else "সংরক্ষণ") {
+            try {
+                val cropped: Bitmap = editor.croppedBitmap()
+                val saved = ProfileMediaStore.saveBitmap(activity, cropped, type)
+                cropped.recycle()
+                Toast.makeText(activity,
+                    if (english) "Saved: ${saved.bytes / 1024.0} KB" else "সংরক্ষিত: ${saved.bytes / 1024.0} KB",
+                    Toast.LENGTH_SHORT).show()
+                refresh()
+                dialog.dismiss()
+            } catch (error: Exception) {
+                Toast.makeText(activity, error.message ?: "ছবি সংরক্ষণ করা যায়নি", Toast.LENGTH_LONG).show()
+            }
+        }, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = UiKit.dp(activity, 8) })
+        page.addView(actions)
+        dialog.setContentView(page)
+        dialog.setOnDismissListener { if (!source.isRecycled) source.recycle() }
+        dialog.setOnCancelListener { if (!source.isRecycled) source.recycle() }
+        dialog.show()
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.window?.setLayout(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT
+        )
     }
 
     private fun refresh() {
