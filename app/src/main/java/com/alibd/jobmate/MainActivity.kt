@@ -85,6 +85,14 @@ class MainActivity : Activity(), AppNavigator {
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
+    override fun openLanguageTools() {
+        val dialog = android.app.Dialog(this)
+        dialog.setContentView(LanguageToolsScreen(this) { dialog.dismiss() }.create())
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    }
+
     override fun openCvResume() {
         val dialog = android.app.Dialog(this)
         dialog.setContentView(CvResumeScreen(this) { dialog.dismiss() }.create())
