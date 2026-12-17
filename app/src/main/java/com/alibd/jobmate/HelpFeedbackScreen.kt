@@ -53,7 +53,7 @@ class HelpFeedbackScreen(private val context: Context) {
             hint = if (english) "Subject" else "বিষয়"
             textSize = 13f
             setSingleLine(true)
-            setPadding(12, 10, 12, 10)
+            setPadding(UiKit.dp(context, 12), UiKit.dp(context, 10), UiKit.dp(context, 12), UiKit.dp(context, 10))
             background = UiKit.rounded(AppColors.background, 12, AppColors.border)
         }
         feedback.addView(subject, UiKit.params())
@@ -74,7 +74,7 @@ class HelpFeedbackScreen(private val context: Context) {
             textSize = 13f
             minLines = 4
             gravity = android.view.Gravity.TOP
-            setPadding(12, 10, 12, 10)
+            setPadding(UiKit.dp(context, 12), UiKit.dp(context, 10), UiKit.dp(context, 12), UiKit.dp(context, 10))
             background = UiKit.rounded(AppColors.background, 12, AppColors.border)
         }
         feedback.addView(message, UiKit.params(-1, 112))
@@ -86,7 +86,7 @@ class HelpFeedbackScreen(private val context: Context) {
             13f, AppColors.white, true
         ).apply {
             gravity = android.view.Gravity.CENTER
-            setPadding(14, 12, 14, 12)
+            setPadding(UiKit.dp(context, 14), UiKit.dp(context, 12), UiKit.dp(context, 14), UiKit.dp(context, 12))
             background = UiKit.rounded(AppColors.primary, 12)
             isClickable = true
             isFocusable = true
