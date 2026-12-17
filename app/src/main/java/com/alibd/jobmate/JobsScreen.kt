@@ -27,7 +27,7 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
     private val executor = Executors.newSingleThreadExecutor()
 
     fun create(): View {
-        val page = UiKit.page(context).apply { setPadding(UiKit.dp(context, 16), UiKit.dp(context, 12), UiKit.dp(context, 16), UiKit.dp(context, 16)) }
+        val page = UiKit.page(context).apply {\n            setPadding(UiKit.dp(context, 16), UiKit.dp(context, 12), UiKit.dp(context, 16), UiKit.dp(context, 20))\n            gravity = Gravity.CENTER_HORIZONTAL\n        }
         val heading = UiKit.horizontal(context)
         heading.addView(UiKit.text(context, "চাকরি খুঁজুন", 22f, AppColors.ink, true),
             LinearLayout.LayoutParams(0, -2, 1f))
@@ -45,13 +45,13 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
         val searchBox = UiKit.horizontal(context).apply {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(UiKit.dp(context, 12), 0, UiKit.dp(context, 12), 0)
-            minimumHeight = UiKit.dp(context, 54)
+            minimumHeight = UiKit.dp(context, 62)
             background = UiKit.rounded(AppColors.white, UiKit.dp(context, 12), AppColors.border)
         }
         searchBox.addView(UiKit.text(context, "⌕", 23f, AppColors.muted, true))
         val search = EditText(context).apply {
             hint = "পদ বা প্রতিষ্ঠানের নাম লিখুন"
-            textSize = 15f
+            textSize = 16f
             minHeight = UiKit.dp(context, 50)
             setSingleLine(true)
             setBackgroundColor(Color.TRANSPARENT)
@@ -72,17 +72,14 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
         UiKit.addGap(page, 8)
 
         val filters = UiKit.horizontal(context).apply { gravity = Gravity.CENTER_VERTICAL }
-        listOf("সব", "সরকারি", "ব্যাংক", "বেসরকারি").forEach { filters.addView(filterChip(it)) }
+        listOf("সব", "সরকারি", "ব্যাংক", "বেসরকারি").forEachIndexed { index, label ->
+            val chip = filterChip(label)
+            val params = LinearLayout.LayoutParams(0, UiKit.dp(context, 50), 1f)
+            if (index > 0) params.leftMargin = UiKit.dp(context, 6)
+            filters.addView(chip, params)
+        }
         page.addView(filters)
-        UiKit.addGap(page, 9)
-
-        val priority = UiKit.text(context,
-            "অগ্রাধিকার: Teletalk ও সরকারি  •  ব্যাংক  •  Bdjobs ও অন্যান্য",
-            11f, AppColors.muted).apply { setPadding(2, 0, 2, 0) }
-        page.addView(priority)
-        UiKit.addGap(page, 7)
-        page.addView(UiKit.text(context, "Teletalk-এর সার্কুলার আগে দেখানো হবে", 11f, AppColors.green, true))
-        UiKit.addGap(page, 8)
+        UiKit.addGap(page, 12)
 
         val countRow = UiKit.horizontal(context).apply { gravity = Gravity.CENTER_VERTICAL }
         countRow.addView(UiKit.text(context, "চাকরির সার্কুলার", 17f, AppColors.ink, true),
@@ -104,13 +101,13 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
     }
 
     private fun filterChip(value: String): TextView = UiKit.text(
-        context, value, 12f,
+        context, value, 14f,
         if (selectedFilter == value) AppColors.white else AppColors.muted,
         selectedFilter == value
     ).apply {
         gravity = Gravity.CENTER
-        setPadding(UiKit.dp(context, 14), UiKit.dp(context, 9), UiKit.dp(context, 14), UiKit.dp(context, 9))
-        minimumHeight = UiKit.dp(context, 44)
+        setPadding(UiKit.dp(context, 4), UiKit.dp(context, 10), UiKit.dp(context, 4), UiKit.dp(context, 10))
+        minimumHeight = UiKit.dp(context, 50)
         background = UiKit.rounded(
             if (selectedFilter == value) AppColors.green else AppColors.white,
             16,
@@ -146,8 +143,7 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
                 job.organization.contains(query, true) || job.source.contains(query, true)
             groupMatch && queryMatch
         }
-        return filtered
-    }
+        return filtered.sortedWith(compareBy<LiveJob> { job ->\n            when {\n                job.source.contains("teletalk", true) -> 0\n                job.group == JobGroup.GOVERNMENT -> 1\n                job.group == JobGroup.BANK -> 2\n                else -> 3\n            }\n        })\n    }
 
     private fun updateResults() {
         if (!::results.isInitialized) return
