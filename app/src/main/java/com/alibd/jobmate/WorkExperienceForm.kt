@@ -10,14 +10,16 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import java.util.Calendar
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 class WorkExperienceForm(private val ctx: Context) : LinearLayout(ctx) {
-    private val company = edit("Enter company / organization")
-    private val designation = edit("Enter designation / job title")
-    private val joiningDate = dateField("Select joining date")
-    private val leavingDate = dateField("Select leaving date")
+    private val company = edit("প্রতিষ্ঠানের নাম লিখুন")
+    private val designation = edit("পদবী লিখুন")
+    private val joiningDate = dateField("যোগদানের তারিখ নির্বাচন করুন")
+    private val leavingDate = dateField("চাকরি ছাড়ার তারিখ নির্বাচন করুন")
     private val current = CheckBox(ctx).apply {
-        text = "Currently Working Here"
+        text = "এখনো এখানে কর্মরত"
         textSize = 12f
         setTextColor(AppColors.ink)
         setOnCheckedChangeListener { _, checked ->
@@ -26,7 +28,7 @@ class WorkExperienceForm(private val ctx: Context) : LinearLayout(ctx) {
         }
     }
     private val responsibilities = EditText(ctx).apply {
-        hint = "Describe your responsibilities"
+        hint = "আপনার দায়িত্বের বিবরণ লিখুন"
         textSize = 13f
         minLines = 3
         maxLines = 5
@@ -40,20 +42,20 @@ class WorkExperienceForm(private val ctx: Context) : LinearLayout(ctx) {
 
     init {
         orientation = VERTICAL
-        addView(UiKit.text(ctx, "Work Experience", 15f, AppColors.ink, true))
+        addView(UiKit.text(ctx, "কর্ম-অভিজ্ঞতা", 15f, AppColors.ink, true))
         UiKit.addGap(this, 8)
-        field("Company / Organization", company)
-        field("Designation / Job Title", designation)
-        field("Joining Date", joiningDate)
-        field("Leaving Date", leavingDate)
+        field("প্রতিষ্ঠানের নাম", company)
+        field("পদবী", designation)
+        field("যোগদানের তারিখ", joiningDate)
+        field("চাকরি ছাড়ার তারিখ", leavingDate)
         addView(current)
         UiKit.addGap(this, 8)
-        field("Responsibilities", responsibilities)
-        val save = actionButton("Save Experience")
+        field("দায়িত্বের বিবরণ", responsibilities)
+        val save = actionButton("অভিজ্ঞতা সংরক্ষণ করুন")
         save.setOnClickListener { saveRecord() }
         addView(save, UiKit.params(-1, UiKit.dp(ctx, 50), UiKit.dp(ctx, 4)))
         UiKit.addGap(this, 14)
-        addView(UiKit.text(ctx, "Saved Experience", 14f, AppColors.ink, true))
+        addView(UiKit.text(ctx, "সংরক্ষিত কর্ম-অভিজ্ঞতা", 14f, AppColors.ink, true))
         UiKit.addGap(this, 8)
         addView(recordsBox)
         renderRecords()
@@ -106,7 +108,11 @@ class WorkExperienceForm(private val ctx: Context) : LinearLayout(ctx) {
         )
         if (item.company.isBlank() || item.designation.isBlank() || item.joiningDate.isBlank() ||
             (!item.currentlyWorking && item.leavingDate.isBlank())) {
-            Toast.makeText(ctx, "Enter company, designation and required dates", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, "প্রতিষ্ঠান, পদবী ও প্রয়োজনীয় তারিখ দিন", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (!item.currentlyWorking && !isValidDateRange(item.joiningDate, item.leavingDate)) {
+            Toast.makeText(ctx, "চাকরি ছাড়ার তারিখ যোগদানের তারিখের পরে হতে হবে", Toast.LENGTH_SHORT).show()
             return
         }
         val index = editingIndex
@@ -115,10 +121,22 @@ class WorkExperienceForm(private val ctx: Context) : LinearLayout(ctx) {
         editingIndex = null
         clearFields()
         renderRecords()
-        Toast.makeText(ctx, "Work experience saved", Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, "কর্ম-অভিজ্ঞতা সংরক্ষণ হয়েছে", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun isValidDateRange(start: String, end: String): Boolean {
+        return try {
+            val format = SimpleDateFormat("dd/MM/yyyy", Locale.US).apply { isLenient = false }
+            val startDate = format.parse(start) ?: return false
+            val endDate = format.parse(end) ?: return false
+            !endDate.before(startDate)
+        } catch (_: Exception) {
+            false
+        }
     }
 
     private fun clearFields() {
+        editingIndex = null
         company.text.clear()
         designation.text.clear()
         joiningDate.text.clear()
@@ -141,21 +159,21 @@ class WorkExperienceForm(private val ctx: Context) : LinearLayout(ctx) {
     private fun renderRecords() {
         recordsBox.removeAllViews()
         if (records.isEmpty()) {
-            recordsBox.addView(UiKit.text(ctx, "No work experience added yet.", 11f, AppColors.muted))
+            recordsBox.addView(UiKit.text(ctx, "এখনো কোনো কর্ম-অভিজ্ঞতা যোগ করা হয়নি।", 11f, AppColors.muted))
             return
         }
         records.forEachIndexed { index, item ->
             val card = UiKit.card(ctx, 11)
             val top = UiKit.horizontal(ctx)
             top.addView(UiKit.text(ctx, item.designation, 13f, AppColors.ink, true), LayoutParams(0, -2, 1f))
-            top.addView(UiKit.text(ctx, "Edit", 11f, AppColors.primary, true).apply {
+            top.addView(UiKit.text(ctx, "সম্পাদনা", 11f, AppColors.primary, true).apply {
                 setPadding(UiKit.dp(ctx, 12), UiKit.dp(ctx, 10), UiKit.dp(ctx, 12), UiKit.dp(ctx, 10))
                 minimumHeight = UiKit.dp(ctx, 44)
                 gravity = Gravity.CENTER
                 isClickable = true
                 setOnClickListener { loadRecord(index) }
             })
-            top.addView(UiKit.text(ctx, "Delete", 11f, AppColors.orange, true).apply {
+            top.addView(UiKit.text(ctx, "মুছুন", 11f, AppColors.orange, true).apply {
                 setPadding(UiKit.dp(ctx, 12), UiKit.dp(ctx, 10), UiKit.dp(ctx, 12), UiKit.dp(ctx, 10))
                 minimumHeight = UiKit.dp(ctx, 44)
                 gravity = Gravity.CENTER
@@ -163,7 +181,10 @@ class WorkExperienceForm(private val ctx: Context) : LinearLayout(ctx) {
                 setOnClickListener {
                     records.removeAt(index)
                     WorkExperienceStore.save(ctx, records)
-                    if (editingIndex == index) { editingIndex = null; clearFields() }
+                    when {
+                        editingIndex == index -> { editingIndex = null; clearFields() }
+                        editingIndex != null && editingIndex!! > index -> editingIndex = editingIndex!! - 1
+                    }
                     renderRecords()
                 }
             })
