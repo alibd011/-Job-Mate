@@ -483,7 +483,7 @@ class ToolsScreen(private val context: Context, private val close: () -> Unit) {
         try {
             val doc = PdfDocument()
             val paint = android.graphics.Paint().apply { textSize = 14f; color = android.graphics.Color.BLACK }
-            val lines = value.split("\\n")
+            val lines = value.split("\n")
             val pageHeight = 842
             var pageNumber = 1
             var page = doc.startPage(PdfDocument.PageInfo.Builder(595, pageHeight, pageNumber).create())
