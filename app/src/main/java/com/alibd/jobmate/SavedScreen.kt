@@ -18,6 +18,8 @@ import java.util.Locale
 class SavedScreen(private val context: Context, private val nav: AppNavigator) {
     private var selected = 0
     private lateinit var content: LinearLayout
+    private lateinit var savedTab: TextView
+    private lateinit var applicationsTab: TextView
 
     fun create(): View {
         val page = UiKit.page(context).apply { setPadding(UiKit.dp(context,16),UiKit.dp(context,14),UiKit.dp(context,16),UiKit.dp(context,20)) }
@@ -27,8 +29,13 @@ class SavedScreen(private val context: Context, private val nav: AppNavigator) {
             setPadding(UiKit.dp(context,2),UiKit.dp(context,2),UiKit.dp(context,2),UiKit.dp(context,2))
             background=UiKit.rounded(0xFFF0EEF7.toInt(),14,0xFFF0EEF7.toInt())
         }
-        tabs.addView(tab("সংরক্ষিত চাকরি",0),LinearLayout.LayoutParams(0,UiKit.dp(context,42),1f))
-        tabs.addView(tab("আমার আবেদন",1),LinearLayout.LayoutParams(0,UiKit.dp(context,42),1f))
+        savedTab = UiKit.text(context,"সংরক্ষিত চাকরি",13f,AppColors.green,true)
+        applicationsTab = UiKit.text(context,"আমার আবেদন",13f,AppColors.muted,false)
+        savedTab.setOnClickListener { selectTab(0) }
+        applicationsTab.setOnClickListener { selectTab(1) }
+        tabs.addView(savedTab,LinearLayout.LayoutParams(0,UiKit.dp(context,46),1f))
+        tabs.addView(applicationsTab,LinearLayout.LayoutParams(0,UiKit.dp(context,46),1f))
+        updateTabStyles()
         page.addView(tabs)
         UiKit.addGap(page,12)
         content=UiKit.vertical(context)
@@ -37,21 +44,27 @@ class SavedScreen(private val context: Context, private val nav: AppNavigator) {
         return UiKit.scroll(context,page)
     }
 
-    private fun tab(label:String,index:Int):TextView=UiKit.text(context,label,13f,
-        if(selected==index) AppColors.green else AppColors.muted,selected==index).apply {
-        gravity=Gravity.CENTER
-        background=UiKit.rounded(if(selected==index) AppColors.white else Color.TRANSPARENT,11,
-            if(selected==index) AppColors.border else Color.TRANSPARENT)
-        setOnClickListener {
-            selected=index
-            val row=parent as? LinearLayout
-            row?.let { for(i in 0 until it.childCount){
-                val child=it.getChildAt(i) as TextView
-                val active=i==selected
-                child.setTextColor(if(active) AppColors.green else AppColors.muted)
-                child.background=UiKit.rounded(if(active) AppColors.white else Color.TRANSPARENT,11,if(active) AppColors.border else Color.TRANSPARENT)
-            }}
-            renderContent()
+    private fun selectTab(index:Int) {
+        if (selected == index) return
+        selected = index
+        updateTabStyles()
+        renderContent()
+    }
+
+    private fun updateTabStyles() {
+        if (!::savedTab.isInitialized || !::applicationsTab.isInitialized) return
+        listOf(savedTab, applicationsTab).forEachIndexed { index, tab ->
+            val active = index == selected
+            tab.gravity = Gravity.CENTER
+            tab.setTextColor(if (active) AppColors.green else AppColors.muted)
+            tab.setTypeface(null, if (active) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+            tab.background = UiKit.rounded(
+                if (active) AppColors.white else Color.TRANSPARENT,
+                11,
+                if (active) AppColors.border else Color.TRANSPARENT
+            )
+            tab.isClickable = true
+            tab.isFocusable = true
         }
     }
 
