@@ -77,7 +77,8 @@ class ToolsScreen(private val context: Context, private val close: () -> Unit) {
         UiKit.addGap(page, 7)
         page.addView(UiKit.actionRow(context, "Uppercase / Lowercase", "লেখার অক্ষর বড় বা ছোট করুন", "⇧") {
             showCaseTool()
-        })        UiKit.addGap(page, 7)
+        })
+        UiKit.addGap(page, 7)
         page.addView(UiKit.actionRow(context, "Word / DOCX to PDF", "DOCX থেকে PDF তৈরি করুন", "W") { chooseWord() })
         UiKit.addGap(page, 14)
         page.addView(UiKit.text(context,
