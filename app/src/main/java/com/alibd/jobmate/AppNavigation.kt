@@ -25,6 +25,7 @@ interface AppNavigator {
     fun openProfileSection(section: ProfileSection)
     fun openReminders()
     fun openJobPreparation()
+    fun openLanguageTools()
     fun openCvResume()
     fun openTools()
     fun openStudyLearning()
