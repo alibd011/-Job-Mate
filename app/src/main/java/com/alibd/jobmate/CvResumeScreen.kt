@@ -162,7 +162,35 @@ class CvResumeScreen(private val context: Context, private val close: () -> Unit
 
     private fun loadDraft() {
         val prefs = context.getSharedPreferences("cv_resume_draft", Context.MODE_PRIVATE)
-        fields.forEach { (key, field) -> field.setText(prefs.getString(key, "")) }
+        val profile = PersonalInformationStore.get(context)
+        val contact = ContactInformationStore.get(context)
+        val address = AddressInformationStore.get(context).present
+        val addressText = listOf(
+            address.villageRoadHouse, address.postOffice, address.upazila,
+            address.district, address.division, address.postCode
+        ).filter { it.isNotBlank() }.joinToString(", ")
+        val educationText = EducationStore.get(context).joinToString("\\n") { record ->
+            listOf(record.degree, record.group, record.institute, record.board,
+                record.passingYear, record.resultType, record.result)
+                .filter { it.isNotBlank() }.joinToString(" • ")
+        }
+        val experienceText = WorkExperienceStore.get(context).joinToString("\\n") { record ->
+            listOf(record.designation, record.company, record.joiningDate,
+                record.leavingDate.takeIf { !record.currentlyWorking } ?: "Currently working",
+                record.responsibilities)
+                .filter { it.isNotBlank() }.joinToString(" • ")
+        }
+        val profileDefaults = mapOf(
+            "Full Name" to profile.fullNameEnglish.ifBlank { profile.fullNameBangla },
+            "Phone" to contact.mobileNumber,
+            "Email" to contact.emailAddress,
+            "Address" to addressText,
+            "Education" to educationText,
+            "Experience" to experienceText
+        )
+        fields.forEach { (key, field) ->
+            field.setText(prefs.getString(key, null) ?: profileDefaults[key].orEmpty())
+        }
         template = prefs.getString("template", "Standard CV") ?: "Standard CV"
         if (template !in templateNames) template = "Standard CV"
         refreshTemplateSelection()
