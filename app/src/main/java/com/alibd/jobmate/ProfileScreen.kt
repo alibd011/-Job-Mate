@@ -134,8 +134,9 @@ class ProfileScreen(private val context: Context, private val nav: AppNavigator)
 
     private fun compactRow(title: String, subtitle: String, icon: String, click: () -> Unit): LinearLayout {
         val row = UiKit.horizontal(context).apply {
-            setPadding(10, 9, 9, 9)
-            background = UiKit.rounded(AppColors.white, 12, AppColors.border)
+            setPadding(UiKit.dp(context, 14), UiKit.dp(context, 13), UiKit.dp(context, 12), UiKit.dp(context, 13))
+            minimumHeight = UiKit.dp(context, 76)
+            background = UiKit.rounded(AppColors.white, UiKit.dp(context, 14), AppColors.border)
             isClickable = true
             isFocusable = true
             setOnClickListener { click() }
@@ -145,8 +146,8 @@ class ProfileScreen(private val context: Context, private val nav: AppNavigator)
             background = UiKit.rounded(AppColors.primaryLight, 10)
         }, LinearLayout.LayoutParams(UiKit.dp(context, 38), UiKit.dp(context, 38)))
         val labels = UiKit.vertical(context).apply { setPadding(9, 0, 3, 0) }
-        labels.addView(UiKit.text(context, title, 12f, AppColors.ink, true))
-        labels.addView(UiKit.text(context, subtitle, 9.5f, AppColors.muted))
+        labels.addView(UiKit.text(context, title, 14f, AppColors.ink, true))
+        labels.addView(UiKit.text(context, subtitle, 11f, AppColors.muted))
         row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
         row.addView(UiKit.text(context, "›", 20f, AppColors.muted))
         return row
