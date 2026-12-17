@@ -275,7 +275,7 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
         var isSaved = initialSaved
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = UiKit.dp(context, 2.4).toFloat()
+            strokeWidth = (2.4f * context.resources.displayMetrics.density)
             strokeJoin = Paint.Join.ROUND
             strokeCap = Paint.Cap.ROUND
         }
