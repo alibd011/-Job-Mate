@@ -127,6 +127,12 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
         page.addView(sectionLabel(if (english) "MORE" else "অন্যান্য"))
         UiKit.addGap(page, 9)
         page.addView(actionRow(
+            if (english) "Share Ali Jobmate" else "Ali Jobmate শেয়ার করুন",
+            if (english) "Invite friends to use the app" else "বন্ধুদের অ্যাপটি ব্যবহারের আমন্ত্রণ জানান",
+            "↗"
+        ) { shareApp() })
+        UiKit.addGap(page, 7)
+        page.addView(actionRow(
             if (english) "Apps Update Now" else "অ্যাপ আপডেট",
             if (english) "Check the latest app version" else "সর্বশেষ ভার্সন যাচাই করুন",
             "↓"
@@ -223,6 +229,26 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
         row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
         row.addView(UiKit.text(context, "›", 21f, AppColors.muted))
         return row
+    }
+
+    private fun shareApp() {
+        val message = if (english) {
+            "Try Ali Jobmate — your career companion for job circulars, CV building and job preparation."
+        } else {
+            "Ali Jobmate ব্যবহার করে দেখুন — চাকরির সার্কুলার, CV তৈরি ও চাকরির প্রস্তুতির জন্য আপনার ক্যারিয়ার সহযাত্রী।"
+        }
+        try {
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, message)
+            }
+            context.startActivity(Intent.createChooser(
+                intent,
+                if (english) "Share Ali Jobmate" else "Ali Jobmate শেয়ার করুন"
+            ))
+        } catch (_: Exception) {
+            showInfo(if (english) "Unable to open the share menu." else "শেয়ার মেনু খোলা যায়নি।")
+        }
     }
 
     private fun showLogoutConfirmation() {
