@@ -71,7 +71,17 @@ class MainActivity : Activity(), AppNavigator {
             openNotificationSettings()
         }, {
             openStorageManagement()
+        }, {
+            openBackupRestore()
         }).create())
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    }
+
+    private fun openBackupRestore() {
+        val dialog = android.app.Dialog(this)
+        dialog.setContentView(BackupRestoreScreen(this) { dialog.dismiss() }.create())
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialog.show()
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
