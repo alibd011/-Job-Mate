@@ -25,6 +25,20 @@ class PrivacySecurityScreen(
         UiKit.addGap(page, 16)
 
         page.addView(infoCard(
+            "▣",
+            if (english) "App Lock" else "অ্যাপ লক",
+            if (english) "Status: Off. PIN or biometric app locking is not enabled in this build." else "অবস্থা: বন্ধ। এই Build-এ PIN বা Biometric App Lock চালু নেই।",
+            if (english) "App Lock Status" else "অ্যাপ লকের অবস্থা"
+        ) {
+            Toast.makeText(
+                context,
+                if (english) "App Lock is currently off." else "অ্যাপ লক বর্তমানে বন্ধ আছে।",
+                Toast.LENGTH_SHORT
+            ).show()
+        })
+        UiKit.addGap(page, 10)
+
+        page.addView(infoCard(
             "◈",
             if (english) "App Permissions" else "অ্যাপের অনুমতি",
             if (english) "Review or change permissions granted to Ali Jobmate in Android settings." else "Android Settings থেকে Ali Jobmate-এর অনুমতি দেখুন বা পরিবর্তন করুন।",
