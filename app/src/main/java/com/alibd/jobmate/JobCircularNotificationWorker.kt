@@ -35,7 +35,7 @@ class JobCircularNotificationWorker(
             if (!hasBaseline) {
                 seen.addAll(cachedUrls)
                 seen.addAll(jobs.map { it.url })
-                prefs.edit().putStringSet(KEY_SEEN_URLS, seen.takeLast(MAX_SEEN).toSet())
+                prefs.edit().putStringSet(KEY_SEEN_URLS, seen.toList().takeLast(MAX_SEEN).toSet())
                     .putBoolean(KEY_BASELINE, true).apply()
                 return Result.success()
             }
