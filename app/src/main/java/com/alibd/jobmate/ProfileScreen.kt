@@ -115,29 +115,6 @@ class ProfileScreen(private val context: Context, private val nav: AppNavigator)
         ) { nav.openCvResume() })
         UiKit.addGap(page, 7)
 
-        val language = UiKit.horizontal(context).apply {
-            setPadding(11, 9, 10, 9)
-            background = UiKit.rounded(AppColors.white, 12, AppColors.border)
-            isClickable = true
-            isFocusable = true
-            setOnClickListener {
-                AppPreferences.setLanguage(context, if (english) "bn" else "en")
-                Toast.makeText(context, if (english) "বাংলা ভাষা চালু হয়েছে" else "English language enabled", Toast.LENGTH_SHORT).show()
-                nav.refreshApp()
-            }
-        }
-        language.addView(UiKit.text(context, "文", 17f, AppColors.primary, true))
-        language.addView(UiKit.text(context,
-            if (english) "Language / ভাষা" else "ভাষা / Language", 12f, AppColors.ink, true).apply {
-            setPadding(UiKit.dp(context, 10), 0, 0, 0)
-        }, LinearLayout.LayoutParams(0, -2, 1f))
-        language.addView(UiKit.text(context, if (english) "বাংলা" else "English", 10.5f, AppColors.primary, true))
-        page.addView(language)
-        UiKit.addGap(page, 10)
-
-        page.addView(UiKit.text(context,
-            if (english) "Review spelling and dates before using your details in an application." else "আবেদনে ব্যবহারের আগে সব বানান ও তারিখ যাচাই করুন।",
-            10f, AppColors.muted).apply { setPadding(3, 2, 3, 4) })
         return UiKit.scroll(context, page)
     }
 
