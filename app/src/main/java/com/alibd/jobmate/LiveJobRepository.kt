@@ -80,6 +80,14 @@ object LiveJobRepository {
         }
 
         return jobs.values.sortedWith(compareBy<LiveJob> {
+            when {
+                it.source == "Alljobs by Teletalk" -> 0
+                it.group == JobGroup.GOVERNMENT -> 1
+                it.group == JobGroup.BANK -> 2
+                it.group == JobGroup.PRIVATE -> 3
+                else -> 4
+            }
+        }.thenBy {
             when (it.status()) {
                 "চলমান" -> 0
                 "আবেদন আসন্ন" -> 1
@@ -96,6 +104,7 @@ object LiveJobRepository {
         val keywords = listOf("", "ক", "স", "প্র", "assistant", "officer", "teacher", "engineer")
         var foundAny = false
         keywords.forEachIndexed { index, keyword ->
+            if (foundAny) return@forEachIndexed
             try {
                 val encoded = java.net.URLEncoder.encode(keyword, "UTF-8")
                 val connection = (URL("https://alljobs.teletalk.com.bd/api/v1/published-jobs/search?searchKeyword=$encoded")
