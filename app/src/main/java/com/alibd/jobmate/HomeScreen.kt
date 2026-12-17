@@ -62,7 +62,7 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
             val row = UiKit.horizontal(context)
             pair.forEachIndexed { index, item ->
                 row.addView(quickTile(item.title, item.subtitle, item.icon, item.action),
-                    LinearLayout.LayoutParams(0, -2, 1f).apply { minimumHeight = UiKit.dp(context, 76) })
+                    LinearLayout.LayoutParams(0, -2, 1f))
                 if (index == 0) row.addView(View(context), LinearLayout.LayoutParams(UiKit.dp(context, 8), 1))
             }
             if (pair.size == 1) row.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
@@ -205,6 +205,7 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
     private fun quickTile(title: String, subtitle: String, icon: String, click: () -> Unit): LinearLayout =
         UiKit.vertical(context, AppColors.white).apply {
             orientation = LinearLayout.VERTICAL
+            minimumHeight = UiKit.dp(context, 76)
             setPadding(UiKit.dp(context, 9), UiKit.dp(context, 8), UiKit.dp(context, 8), UiKit.dp(context, 8))
             background = UiKit.rounded(AppColors.white, UiKit.dp(context, 12), AppColors.border)
             isClickable = true
