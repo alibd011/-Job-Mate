@@ -27,7 +27,10 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
     private val executor = Executors.newSingleThreadExecutor()
 
     fun create(): View {
-        val page = UiKit.page(context).apply {\n            setPadding(UiKit.dp(context, 16), UiKit.dp(context, 12), UiKit.dp(context, 16), UiKit.dp(context, 20))\n            gravity = Gravity.CENTER_HORIZONTAL\n        }
+        val page = UiKit.page(context).apply {
+            setPadding(UiKit.dp(context, 16), UiKit.dp(context, 12), UiKit.dp(context, 16), UiKit.dp(context, 20))
+            gravity = Gravity.CENTER_HORIZONTAL
+        }
         val heading = UiKit.horizontal(context)
         heading.addView(UiKit.text(context, "চাকরি খুঁজুন", 22f, AppColors.ink, true),
             LinearLayout.LayoutParams(0, -2, 1f))
@@ -143,7 +146,15 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
                 job.organization.contains(query, true) || job.source.contains(query, true)
             groupMatch && queryMatch
         }
-        return filtered.sortedWith(compareBy<LiveJob> { job ->\n            when {\n                job.source.contains("teletalk", true) -> 0\n                job.group == JobGroup.GOVERNMENT -> 1\n                job.group == JobGroup.BANK -> 2\n                else -> 3\n            }\n        })\n    }
+        return filtered.sortedWith(compareBy<LiveJob> { job ->
+            when {
+                job.source.contains("teletalk", true) -> 0
+                job.group == JobGroup.GOVERNMENT -> 1
+                job.group == JobGroup.BANK -> 2
+                else -> 3
+            }
+        })
+    }
 
     private fun updateResults() {
         if (!::results.isInitialized) return
@@ -182,43 +193,35 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
     }
 
     private fun jobCard(job: LiveJob): View {
-        val card = UiKit.card(context, 11).apply { setPadding(11, 10, 11, 10) }
-        card.addView(UiKit.text(context, job.title, 12f, AppColors.ink, true))
+        val card = UiKit.card(context, 12).apply {
+            setPadding(UiKit.dp(context, 14), UiKit.dp(context, 12), UiKit.dp(context, 14), UiKit.dp(context, 12))
+        }
+        card.addView(UiKit.text(context, job.title, 14f, AppColors.ink, true))
         UiKit.addGap(card, 4)
-        card.addView(UiKit.text(context, job.organization, 10f, AppColors.muted))
-        UiKit.addGap(card, 6)
-        val meta = UiKit.horizontal(context)
-        val status = job.status()
-        val statusColor = when (status) {
-            "চলমান" -> AppColors.green
-            "আবেদন আসন্ন" -> AppColors.orange
-            else -> AppColors.muted
+        card.addView(UiKit.text(context, job.organization, 11f, AppColors.muted))
+        UiKit.addGap(card, 8)
+
+        val bottom = UiKit.horizontal(context).apply { gravity = Gravity.CENTER_VERTICAL }
+        val deadline = if (job.endDate != null) {
+            "শেষ তারিখ: ${LiveJobRepository.formatDate(job.endDate)}"
+        } else {
+            "শেষ তারিখ: যাচাই হয়নি"
         }
-        meta.addView(UiKit.text(context, status, 9f, statusColor, true).apply {
-            setPadding(7, 4, 7, 4)
-            background = UiKit.rounded(if (status == "চলমান") AppColors.greenLight else AppColors.orangeLight, 9,
-                if (status == "চলমান") AppColors.greenLight else AppColors.orangeLight)
-        })
-        meta.addView(UiKit.text(context, job.source, 9f, AppColors.muted).apply {
-            setPadding(7, 0, 0, 0)
-        })
-        card.addView(meta)
-        UiKit.addGap(card, 5)
-        val dates = when {
-            job.startDate != null && job.endDate != null ->
-                "আবেদন: ${LiveJobRepository.formatDate(job.startDate)} — ${LiveJobRepository.formatDate(job.endDate)}"
-            job.endDate != null -> "শেষ তারিখ: ${LiveJobRepository.formatDate(job.endDate)}"
-            else -> "আবেদনের তারিখ: তথ্য পাওয়া যায়নি"
-        }
-        card.addView(UiKit.text(context, dates, 9.5f, AppColors.ink))
-        card.addView(UiKit.text(context, "মূল বিজ্ঞপ্তি / আবেদন  ↗", 10f, AppColors.green, true).apply {
-            gravity = Gravity.END
-            setPadding(0, 7, 0, 0)
+        bottom.addView(UiKit.text(context, deadline, 10f, AppColors.muted),
+            LinearLayout.LayoutParams(0, -2, 1f))
+
+        val apply = UiKit.text(context, "মূল বিজ্ঞপ্তি / আবেদন ↗", 10f, AppColors.white, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(UiKit.dp(context, 10), UiKit.dp(context, 9), UiKit.dp(context, 10), UiKit.dp(context, 9))
+            minimumHeight = UiKit.dp(context, 42)
+            background = UiKit.rounded(AppColors.green, UiKit.dp(context, 9), AppColors.green)
             setOnClickListener {
                 try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(job.applyUrl))) }
                 catch (_: Exception) { Toast.makeText(context, "লিংক খোলা যাচ্ছে না", Toast.LENGTH_SHORT).show() }
             }
-        })
+        }
+        bottom.addView(apply)
+        card.addView(bottom)
         return card
     }
 
