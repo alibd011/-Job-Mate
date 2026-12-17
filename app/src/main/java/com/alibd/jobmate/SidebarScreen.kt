@@ -142,7 +142,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
             if (english) "Rate App" else "অ্যাপ রেটিং দিন",
             if (english) "Share your feedback" else "আপনার মতামত জানান",
             "☆"
-        ) { showInfo(if (english) "The Play Store listing is not available yet." else "Play Store-এ অ্যাপের listing এখনো প্রকাশিত হয়নি।") })
+        ) { nav.openRateApp() })
         UiKit.addGap(page, 7)
         page.addView(actionRow(
             if (english) "About Ali Jobmate" else "Ali Jobmate সম্পর্কে",
