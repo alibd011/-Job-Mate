@@ -259,8 +259,19 @@ class ToolsScreen(private val context: Context, private val close: () -> Unit) {
     private fun showPdfInfo(uri: Uri) {
         val pair = openRenderer(uri) ?: return
         val count = pair.first.pageCount
+        val preview = if (count > 0) {
+            val page = pair.first.openPage(0)
+            val scale = (900f / page.width).coerceAtMost(1.5f)
+            val bitmap = Bitmap.createBitmap((page.width * scale).toInt(), (page.height * scale).toInt(), Bitmap.Config.ARGB_8888)
+            page.render(bitmap, null, null, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+            page.close()
+            android.widget.ImageView(context).apply { setImageBitmap(bitmap); adjustViewBounds = true; scaleType = android.widget.ImageView.ScaleType.FIT_CENTER }
+        } else null
         pair.first.close(); pair.second.close()
-        AlertDialog.Builder(context).setTitle("PDF Preview").setMessage("মোট পৃষ্ঠা: " + count)
+        val content = UiKit.vertical(context).apply { setPadding(16, 8, 16, 8) }
+        content.addView(UiKit.text(context, "মোট পৃষ্ঠা: " + count + "  •  প্রথম পৃষ্ঠার Preview", 12f, AppColors.muted))
+        if (preview != null) content.addView(preview, LinearLayout.LayoutParams(-1, 440))
+        AlertDialog.Builder(context).setTitle("PDF Preview").setView(content)
             .setPositiveButton("Share") { _, _ -> shareUri(uri, "application/pdf") }
             .setNegativeButton("বন্ধ", null).show()
     }
