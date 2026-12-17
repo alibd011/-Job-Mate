@@ -29,7 +29,8 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
             QuickAccessItem("Job Preparation", "MCQ · Model Test · Previous Questions", "✓") { nav.openJobPreparation() },
             QuickAccessItem("Job Reminders", "Deadline · Fee · Admit · Exam", "◷") { nav.openReminders() },
             QuickAccessItem("Language Tools", "Dictionary · Translate · Grammar", "文") { nav.openLanguageTools() },
-            QuickAccessItem("Study & Learning", "Books · Notes · GK · Daily Learning", "▥") { nav.openStudyLearning() }
+            QuickAccessItem("Study & Learning", "Books · Notes · GK · Daily Learning", "▥") { nav.openStudyLearning() },
+            QuickAccessItem("আয়-ব্যয়ের হিসাব", "দৈনিক খরচ · আয় · আবেদন ফি", "৳") { nav.openFinance() }
         )
         items.chunked(2).forEach { pair ->
             val row = UiKit.horizontal(context)
