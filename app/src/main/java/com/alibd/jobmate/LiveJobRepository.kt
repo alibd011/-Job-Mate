@@ -74,7 +74,7 @@ object LiveJobRepository {
                 }
             }
         } catch (_: Exception) { emptyList() }
-        (jobs to emptyList()).also { memoryCache = it }
+        (jobs to emptyList<String>()).also { memoryCache = it }
     }
 
     /**
