@@ -33,7 +33,7 @@ class MainActivity : Activity(), AppNavigator {
 
     private fun showApp() {
         val root = UiKit.vertical(this, AppColors.background)
-        root.addView(AppHeader(this) { SidebarScreen(this, this).show() })
+        root.addView(AppHeader(this, { SidebarScreen(this, this).show() }, { openNotificationSettings() }))
         content = FrameLayout(this)
         root.addView(content, UiKit.weightedParams())
         bottomNavigation = BottomNavigationBar(this, currentTab) { tab ->
