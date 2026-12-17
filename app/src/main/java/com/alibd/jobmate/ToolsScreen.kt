@@ -47,7 +47,7 @@ class ToolsScreen(private val context: Context, private val close: () -> Unit) {
         UiKit.addGap(page, 7)
         page.addView(UiKit.actionRow(context, "Image Crop", "ছবির অংশ কেটে আলাদা করুন", "✂") { chooseImage("crop") })
         UiKit.addGap(page, 7)
-        page.addView(UiKit.actionRow(context, "Image to Text (OCR)", "ছবি থেকে লেখা শনাক্ত করুন", "Aa") { chooseImage("ocr") })
+        page.addView(UiKit.actionRow(context, "Image to Text (OCR)", "ছবি থেকে English/Latin লেখা শনাক্ত করুন", "Aa") { chooseImage("ocr") })
         UiKit.addGap(page, 7)
         page.addView(UiKit.actionRow(context, "Image to PDF", "এক বা একাধিক ছবি PDF-এ তৈরি করুন", "▤") { chooseImage("imagepdf") })
         UiKit.addGap(page, 14)
