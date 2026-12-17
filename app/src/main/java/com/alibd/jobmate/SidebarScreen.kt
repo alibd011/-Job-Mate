@@ -132,6 +132,12 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
             "↓"
         ) { nav.openAppUpdate() })
         UiKit.addGap(page, 7)
+        UiKit.addGap(page, 7)
+        page.addView(actionRow(
+            if (english) "App Version" else "অ্যাপ ভার্সন",
+            if (english) "App name and version details" else "অ্যাপের নাম ও ভার্সনের তথ্য",
+            "ⓘ"
+        ) { nav.openAppVersionInfo() })
         page.addView(actionRow(
             if (english) "Privacy & Security" else "গোপনীয়তা ও নিরাপত্তা",
             if (english) "App permissions and privacy" else "অ্যাপের অনুমতি ও গোপনীয়তা",
