@@ -15,9 +15,14 @@ data class LiveJob(
     val group: JobGroup,
     val startDate: Long? = null,
     val endDate: Long? = null,
-    val verifiedDates: Boolean = false
+    val verifiedDates: Boolean = false,
+    val isLive: Boolean = false,
+    val applyUrl: String = url
 ) {
     fun status(now: Long = System.currentTimeMillis()): String = when {
+        startDate != null && now < startDate -> "আবেদন আসন্ন"
+        endDate != null && now > endDate -> "আবেদন শেষ"
+        isLive -> "চলমান"
         !verifiedDates || (startDate == null && endDate == null) -> "যাচাই হয়নি"
         startDate != null && now < startDate -> "আবেদন আসন্ন"
         endDate != null && now > endDate -> "আবেদন শেষ"
@@ -51,26 +56,59 @@ object LiveJobRepository {
             try {
                 val doc = Jsoup.connect(source.url).userAgent("Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36")
                     .timeout(TIMEOUT).followRedirects(true).get()
-                val candidates = doc.select("a[href]").mapNotNull { a ->
-                    val href = a.absUrl("href")
-                    val title = a.text().replace(Regex("\\s+"), " ").trim()
-                    if (href.isBlank() || title.length < 7 || !href.startsWith("http")) null
-                    else if (isLikelyJobLink(href, title, source.group)) Triple(title, href, a) else null
-                }.distinctBy { it.second }.take(if (source.name == "Alljobs by Teletalk") 35 else 18)
-
                 if (source.name == "Alljobs by Teletalk") {
-                    candidates.forEach { (linkTitle, href, _) ->
+                    // Preserve all discovered Teletalk live job URLs even when title/details are missing.
+                    val links = linkedMapOf<String, String>()
+                    doc.select("a[href]").forEach { a ->
+                        val href = a.absUrl("href").substringBefore("#")
+                        if (href.startsWith("https://alljobs.teletalk.com.bd/jobs/government/")) {
+                            links.putIfAbsent(href, a.text().replace(Regex("\\s+"), " ").trim())
+                        }
+                    }
+                    links.forEach { (href, listingTitle) ->
                         try {
-                            val detail = Jsoup.connect(href).userAgent("Mozilla/5.0").timeout(TIMEOUT).get()
+                            val detail = Jsoup.connect(href).userAgent("Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36")
+                                .timeout(TIMEOUT).followRedirects(true).get()
                             val text = detail.text()
-                            val title = detail.select("h1,h2").firstOrNull()?.text()?.takeIf { it.length > 5 }
-                                ?: detail.title().substringBefore("|").trim().takeIf { it.length > 5 }
-                                ?: linkTitle
-                            val start = extractDate(text, listOf("Application Start Date", "আবেদন শুরুর তারিখ"))
-                            val end = extractDate(text, listOf("Application End Date", "Application Deadline", "আবেদনের শেষ তারিখ"))
-                            val org = detail.select("h3,h4").firstOrNull()?.text()?.takeIf { it.isNotBlank() } ?: "সরকারি প্রতিষ্ঠান"
-                            jobs[href] = LiveJob(title, org, href, source.name, JobGroup.GOVERNMENT, start, end, start != null && end != null)
-                        } catch (_: Exception) { }
+                            val title = detail.select("h1,h2,[class*=title],[class*=job-title]").firstOrNull()
+                                ?.text()?.trim()?.takeIf { it.length > 4 }
+                                ?: listingTitle.takeIf { it.length > 4 }
+                                ?: "Teletalk Live চাকরির বিজ্ঞপ্তি"
+                            val startDate = extractDate(text, listOf("Application Start Date", "আবেদন শুরুর তারিখ"))
+                            val endDate = extractDate(text, listOf("Application End Date", "Application Deadline", "আবেদনের শেষ তারিখ"))
+                            val live = Regex("Status\\s*:\\s*Live", RegexOption.IGNORE_CASE).containsMatchIn(text)
+                            val org = detail.select("[class*=organization],[class*=company],h3,h4").firstOrNull()
+                                ?.text()?.trim()?.takeIf { it.isNotBlank() } ?: "Teletalk নিয়োগ বিজ্ঞপ্তি"
+                            val apply = detail.select("a[href]").firstOrNull { a ->
+                                val label = a.text().lowercase(Locale.ROOT)
+                                label.contains("apply") || label.contains("আবেদন")
+                            }?.absUrl("href")?.takeIf { it.startsWith("http") } ?: href
+                            jobs[href] = LiveJob(title, org, href, source.name, JobGroup.GOVERNMENT,
+                                startDate, endDate, startDate != null && endDate != null, live, apply)
+                        } catch (_: Exception) {
+                            jobs[href] = LiveJob(
+                                listingTitle.takeIf { it.length > 4 } ?: "Teletalk Live চাকরির বিজ্ঞপ্তি",
+                                "Teletalk নিয়োগ বিজ্ঞপ্তি", href, source.name, JobGroup.GOVERNMENT,
+                                isLive = true, applyUrl = href
+                            )
+                        }
+                    }
+                } else {
+                    val candidates = doc.select("a[href]").mapNotNull { a ->
+                        val href = a.absUrl("href")
+                        val title = a.text().replace(Regex("\\s+"), " ").trim()
+                        if (href.isBlank() || title.length < 7 || !href.startsWith("http")) null
+                        else if (isLikelyJobLink(href, title, source.group)) Triple(title, href, a) else null
+                    }.distinctBy { it.second }.take(18)
+                    candidates.forEach { (title, href, _) ->
+                        val normalized = title.replace(Regex("\\s+"), " ").trim()
+                        if (normalized.length >= 8) jobs.putIfAbsent(href, LiveJob(
+                            normalized, source.name, href, source.group,
+                            source.group, verifiedDates = false
+                        ))
+                    }
+                }
+            } catch (_: Exception) { }
                     }
                 } else {
                     candidates.forEach { (title, href, _) ->
