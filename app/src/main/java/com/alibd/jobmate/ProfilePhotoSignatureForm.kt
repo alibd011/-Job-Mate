@@ -11,7 +11,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Toast
 
-class ProfilePhotoSignatureForm(private val activity: Activity) {
+class ProfilePhotoSignatureForm(private val activity: Activity, private val onClose: () -> Unit) {
     companion object {
         const val REQUEST_PHOTO = 7311
         const val REQUEST_SIGNATURE = 7312
@@ -26,9 +26,19 @@ class ProfilePhotoSignatureForm(private val activity: Activity) {
     fun create(): View {
         val english = AppPreferences.isEnglish(activity)
         root = UiKit.vertical(activity).apply { setPadding(UiKit.dp(activity, 16), UiKit.dp(activity, 14), UiKit.dp(activity, 16), UiKit.dp(activity, 18)) }
-        root.addView(UiKit.sectionTitle(activity,
+        val header = UiKit.horizontal(activity)
+        header.addView(UiKit.sectionTitle(activity,
             if (english) "Profile Photo & Signature" else "ছবি ও স্বাক্ষর",
-            if (english) "Automatic resize and compression" else "স্বয়ংক্রিয় Resize ও Compress"))
+            if (english) "Automatic resize and compression" else "স্বয়ংক্রিয় Resize ও Compress"),
+            LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(UiKit.text(activity, "×", 27f, AppColors.ink, true).apply {
+            gravity = Gravity.CENTER
+            background = UiKit.rounded(AppColors.white, UiKit.dp(activity, 12), AppColors.border)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { onClose() }
+        }, LinearLayout.LayoutParams(UiKit.dp(activity, 42), UiKit.dp(activity, 42)))
+        root.addView(header)
         UiKit.addGap(root, 14)
         root.addView(mediaCard("Profile Photo", "300 × 300 px • Under 100 KB", "photo"))
         UiKit.addGap(root, 10)
@@ -114,10 +124,20 @@ class ProfilePhotoSignatureForm(private val activity: Activity) {
         val page = UiKit.vertical(activity, AppColors.background).apply {
             setPadding(UiKit.dp(activity, 14), UiKit.dp(activity, 14), UiKit.dp(activity, 14), UiKit.dp(activity, 14))
         }
-        page.addView(UiKit.sectionTitle(activity,
+        val editorHeader = UiKit.horizontal(activity)
+        editorHeader.addView(UiKit.sectionTitle(activity,
             if (type == "photo") { if (english) "Edit Profile Photo" else "প্রোফাইল ছবি সম্পাদনা" }
             else { if (english) "Edit Signature" else "স্বাক্ষর সম্পাদনা" },
-            if (type == "photo") "300 × 300 px" else "300 × 80 px"))
+            if (type == "photo") "300 × 300 px" else "300 × 80 px"),
+            LinearLayout.LayoutParams(0, -2, 1f))
+        editorHeader.addView(UiKit.text(activity, "×", 27f, AppColors.ink, true).apply {
+            gravity = Gravity.CENTER
+            background = UiKit.rounded(AppColors.white, UiKit.dp(activity, 12), AppColors.border)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { dialog.dismiss() }
+        }, LinearLayout.LayoutParams(UiKit.dp(activity, 42), UiKit.dp(activity, 42)))
+        page.addView(editorHeader)
         UiKit.addGap(page, 10)
         val editor = ImageCropEditorView(activity, source, type == "signature")
         page.addView(editor, LinearLayout.LayoutParams(-1, 0, 1f))
