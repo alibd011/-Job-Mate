@@ -77,7 +77,8 @@ class ToolsScreen(private val context: Context, private val close: () -> Unit) {
         UiKit.addGap(page, 7)
         page.addView(UiKit.actionRow(context, "Uppercase / Lowercase", "লেখার অক্ষর বড় বা ছোট করুন", "⇧") {
             showCaseTool()
-        })
+        })        UiKit.addGap(page, 7)
+        page.addView(UiKit.actionRow(context, "Word / DOCX to PDF", "DOCX থেকে PDF তৈরি করুন", "W") { chooseWord() })
         UiKit.addGap(page, 14)
         page.addView(UiKit.text(context,
             "ছবি প্রসেস করার পর ফাইলটি শেয়ার বা অন্য অ্যাপে সংরক্ষণ করতে পারবেন।",
@@ -95,6 +96,13 @@ class ToolsScreen(private val context: Context, private val close: () -> Unit) {
         activity.startActivityForResult(intent, REQUEST_IMAGE)
     }
 
+    private fun chooseWord() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        }
+        activity.startActivityForResult(intent, REQUEST_WORD)
+    }
     private fun choosePdf(action: String) {
         pendingAction = action
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
@@ -109,6 +117,10 @@ class ToolsScreen(private val context: Context, private val close: () -> Unit) {
         if (resultCode != Activity.RESULT_OK || data == null) return
         val uri = data.data ?: data.clipData?.getItemAt(0)?.uri
         if (uri == null) return
+        if (requestCode == REQUEST_WORD) {
+            convertDocxToPdf(uri)
+            return
+        }
         if (requestCode == REQUEST_PDF) {
             val selected = mutableListOf<Uri>()
             data.clipData?.let { clip -> for (i in 0 until clip.itemCount) selected.add(clip.getItemAt(i).uri) }
@@ -391,6 +403,40 @@ class ToolsScreen(private val context: Context, private val close: () -> Unit) {
         } catch (e: Exception) { toast("ছবি পড়া যায়নি: " + e.message) }
     }
 
+    private fun convertDocxToPdf(uri: Uri) {
+        try {
+            var xml = ""
+            context.contentResolver.openInputStream(uri)?.use { stream ->
+                java.util.zip.ZipInputStream(stream).use { zip ->
+                    var entry = zip.nextEntry
+                    while (entry != null) {
+                        if (entry.name == "word/document.xml") {
+                            xml = zip.readBytes().toString(Charsets.UTF_8)
+                            break
+                        }
+                        entry = zip.nextEntry
+                    }
+                }
+            }
+            if (xml.isBlank()) throw IllegalArgumentException("DOCX content পাওয়া যায়নি")
+            val parser = android.util.Xml.newPullParser()
+            parser.setInput(java.io.StringReader(xml))
+            val text = StringBuilder()
+            var event = parser.eventType
+            while (event != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
+                if (event == org.xmlpull.v1.XmlPullParser.START_TAG && parser.name == "t") {
+                    text.append(parser.nextText())
+                } else if (event == org.xmlpull.v1.XmlPullParser.END_TAG && parser.name == "p") {
+                    text.append("\n")
+                }
+                event = parser.next()
+            }
+            if (text.isBlank()) throw IllegalArgumentException("DOCX-এ পাঠযোগ্য লেখা নেই")
+            createTextPdf(text.toString())
+        } catch (e: Exception) {
+            toast("DOCX রূপান্তর হয়নি: " + (e.localizedMessage ?: "অজানা সমস্যা"))
+        }
+    }
     private fun showTextEditor() {
         val box = UiKit.vertical(context).apply { setPadding(18, 8, 18, 0) }
         val input = EditText(context).apply {
@@ -475,5 +521,6 @@ class ToolsScreen(private val context: Context, private val close: () -> Unit) {
     companion object {
         const val REQUEST_IMAGE = 7411
         const val REQUEST_PDF = 7412
+        const val REQUEST_WORD = 7413
     }
 }
