@@ -148,7 +148,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
             if (english) "About Ali Jobmate" else "Ali Jobmate সম্পর্কে",
             if (english) "App information" else "অ্যাপের তথ্য",
             "i"
-        ) { showInfo("Ali Jobmate • Version 1.0") })
+        ) { nav.openAbout() })
         UiKit.addGap(page, 7)
         page.addView(actionRow(
             if (english) "Logout" else "লগআউট",
