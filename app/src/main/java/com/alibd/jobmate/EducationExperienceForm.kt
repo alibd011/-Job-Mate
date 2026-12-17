@@ -46,7 +46,7 @@ class EducationExperienceForm(private val ctx: Context) : LinearLayout(ctx) {
 
         val save = actionButton("Save Education")
         save.setOnClickListener { saveRecord() }
-        addView(save, UiKit.params(-1, 44, 4))
+        addView(save, UiKit.params(-1, UiKit.dp(ctx, 48), UiKit.dp(ctx, 4)))
         UiKit.addGap(this, 16)
         addView(UiKit.text(ctx, "Saved Education", 15f, AppColors.ink, true))
         UiKit.addGap(this, 8)
@@ -59,20 +59,20 @@ class EducationExperienceForm(private val ctx: Context) : LinearLayout(ctx) {
     private fun spinner(options: List<String>) = Spinner(ctx).apply {
         adapter = ArrayAdapter(ctx, android.R.layout.simple_spinner_dropdown_item, options)
         background = UiKit.rounded(AppColors.white, 12, AppColors.border)
-        setPadding(10, 0, 10, 0)
+        setPadding(UiKit.dp(ctx, 10), UiKit.dp(ctx, 0), UiKit.dp(ctx, 10), UiKit.dp(ctx, 0))
     }
 
     private fun edit(hintText: String) = EditText(ctx).apply {
         hint = hintText
         textSize = 14f
         setSingleLine(true)
-        setPadding(14, 8, 14, 8)
+        setPadding(UiKit.dp(ctx, 14), UiKit.dp(ctx, 8), UiKit.dp(ctx, 14), UiKit.dp(ctx, 8))
         background = UiKit.rounded(AppColors.white, 12, AppColors.border)
     }
 
     private fun field(label: String, input: View) {
         addView(UiKit.text(ctx, label, 12f, AppColors.ink, true))
-        addView(input, UiKit.params(-1, 48, 5))
+        addView(input, UiKit.params(-1, UiKit.dp(ctx, 54), UiKit.dp(ctx, 5)))
         UiKit.addGap(this, 9)
     }
 
@@ -138,12 +138,12 @@ class EducationExperienceForm(private val ctx: Context) : LinearLayout(ctx) {
             top.addView(UiKit.text(ctx, "${item.degree} • ${item.passingYear}", 13f, AppColors.ink, true),
                 LayoutParams(0, -2, 1f))
             top.addView(UiKit.text(ctx, "Edit", 11f, AppColors.primary, true).apply {
-                setPadding(8, 5, 8, 5)
+                setPadding(UiKit.dp(ctx, 8), UiKit.dp(ctx, 5), UiKit.dp(ctx, 8), UiKit.dp(ctx, 5))
                 isClickable = true
                 setOnClickListener { loadRecord(index) }
             })
             top.addView(UiKit.text(ctx, "Delete", 11f, AppColors.orange, true).apply {
-                setPadding(8, 5, 0, 5)
+                setPadding(UiKit.dp(ctx, 8), UiKit.dp(ctx, 5), UiKit.dp(ctx, 0), UiKit.dp(ctx, 5))
                 isClickable = true
                 setOnClickListener {
                     records.removeAt(index)
