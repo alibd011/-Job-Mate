@@ -27,13 +27,15 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
     private val executor = Executors.newSingleThreadExecutor()
 
     fun create(): View {
-        val page = UiKit.page(context).apply { setPadding(14, 10, 14, 12) }
+        val page = UiKit.page(context).apply { setPadding(UiKit.dp(context, 16), UiKit.dp(context, 12), UiKit.dp(context, 16), UiKit.dp(context, 16)) }
         val heading = UiKit.horizontal(context)
-        heading.addView(UiKit.text(context, "চাকরি খুঁজুন", 19f, AppColors.ink, true),
+        heading.addView(UiKit.text(context, "চাকরি খুঁজুন", 22f, AppColors.ink, true),
             LinearLayout.LayoutParams(0, -2, 1f))
-        refreshLabel = UiKit.text(context, "↻ রিফ্রেশ", 10.5f, AppColors.green, true).apply {
-            setPadding(9, 7, 9, 7)
-            background = UiKit.rounded(AppColors.greenLight, 12, AppColors.greenLight)
+        refreshLabel = UiKit.text(context, "↻ রিফ্রেশ", 13f, AppColors.green, true).apply {
+            setPadding(UiKit.dp(context, 14), UiKit.dp(context, 10), UiKit.dp(context, 14), UiKit.dp(context, 10))
+            minimumHeight = UiKit.dp(context, 44)
+            gravity = Gravity.CENTER
+            background = UiKit.rounded(AppColors.greenLight, UiKit.dp(context, 12), AppColors.greenLight)
             setOnClickListener { refreshJobs() }
         }
         heading.addView(refreshLabel)
@@ -42,16 +44,18 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
 
         val searchBox = UiKit.horizontal(context).apply {
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(10, 0, 10, 0)
-            background = UiKit.rounded(AppColors.white, 11, AppColors.border)
+            setPadding(UiKit.dp(context, 12), 0, UiKit.dp(context, 12), 0)
+            minimumHeight = UiKit.dp(context, 54)
+            background = UiKit.rounded(AppColors.white, UiKit.dp(context, 12), AppColors.border)
         }
-        searchBox.addView(UiKit.text(context, "⌕", 19f, AppColors.muted, true))
+        searchBox.addView(UiKit.text(context, "⌕", 23f, AppColors.muted, true))
         val search = EditText(context).apply {
             hint = "পদ বা প্রতিষ্ঠানের নাম লিখুন"
-            textSize = 12f
+            textSize = 15f
+            minHeight = UiKit.dp(context, 50)
             setSingleLine(true)
             setBackgroundColor(Color.TRANSPARENT)
-            setPadding(7, 8, 3, 8)
+            setPadding(UiKit.dp(context, 8), UiKit.dp(context, 10), UiKit.dp(context, 4), UiKit.dp(context, 10))
             setTextColor(AppColors.ink)
             setHintTextColor(AppColors.muted)
             addTextChangedListener(object : android.text.TextWatcher {
@@ -74,7 +78,7 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
 
         val priority = UiKit.text(context,
             "অগ্রাধিকার: Teletalk ও সরকারি  •  ব্যাংক  •  Bdjobs ও অন্যান্য",
-            9.5f, AppColors.muted).apply { setPadding(2, 0, 2, 0) }
+            11f, AppColors.muted).apply { setPadding(2, 0, 2, 0) }
         page.addView(priority)
         UiKit.addGap(page, 7)
         page.addView(UiKit.actionRow(
@@ -92,9 +96,9 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
         UiKit.addGap(page, 8)
 
         val countRow = UiKit.horizontal(context).apply { gravity = Gravity.CENTER_VERTICAL }
-        countRow.addView(UiKit.text(context, "চাকরির সার্কুলার", 14f, AppColors.ink, true),
+        countRow.addView(UiKit.text(context, "চাকরির সার্কুলার", 17f, AppColors.ink, true),
             LinearLayout.LayoutParams(0, -2, 1f))
-        countLabel = UiKit.text(context, "খোঁজা হচ্ছে…", 10f, AppColors.muted)
+        countLabel = UiKit.text(context, "খোঁজা হচ্ছে…", 12f, AppColors.muted)
         countRow.addView(countLabel)
         page.addView(countRow)
         UiKit.addGap(page, 7)
@@ -111,12 +115,13 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
     }
 
     private fun filterChip(value: String): TextView = UiKit.text(
-        context, value, 10f,
+        context, value, 12f,
         if (selectedFilter == value) AppColors.white else AppColors.muted,
         selectedFilter == value
     ).apply {
         gravity = Gravity.CENTER
-        setPadding(10, 6, 10, 6)
+        setPadding(UiKit.dp(context, 14), UiKit.dp(context, 9), UiKit.dp(context, 14), UiKit.dp(context, 9))
+        minimumHeight = UiKit.dp(context, 44)
         background = UiKit.rounded(
             if (selectedFilter == value) AppColors.green else AppColors.white,
             16,
