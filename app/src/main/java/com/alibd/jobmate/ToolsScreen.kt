@@ -115,7 +115,12 @@ class ToolsScreen(private val context: Context, private val close: () -> Unit) {
         }
         when (pendingAction) {
             "resize", "signature", "compress" -> showImageOptions(uri, pendingAction)
-            "imagepdf" -> createPdfFromImages(listOf(uri))
+            "imagepdf" -> {
+                val uris = mutableListOf<Uri>()
+                data.clipData?.let { clip -> for (i in 0 until clip.itemCount) uris.add(clip.getItemAt(i).uri) }
+                if (uris.isEmpty()) uris.add(uri)
+                createPdfFromImages(uris)
+            }
         }
     }
 
