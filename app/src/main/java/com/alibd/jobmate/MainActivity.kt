@@ -67,7 +67,17 @@ class MainActivity : Activity(), AppNavigator {
             refreshApp()
         }, {
             openPrivacySecurity()
+        }, {
+            openNotificationSettings()
         }).create())
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    }
+
+    private fun openNotificationSettings() {
+        val dialog = android.app.Dialog(this)
+        dialog.setContentView(NotificationSettingsScreen(this) { dialog.dismiss() }.create())
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialog.show()
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
