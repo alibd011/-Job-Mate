@@ -15,7 +15,7 @@ class AboutAliJobmateScreen(
     private val english get() = AppPreferences.isEnglish(context)
 
     fun create(): View {
-        val page = UiKit.vertical(context, AppColors.background).apply { setPadding(18, 18, 18, 18) }
+        val page = UiKit.vertical(context, AppColors.background).apply { setPadding(UiKit.dp(context, 18), UiKit.dp(context, 18), UiKit.dp(context, 18), UiKit.dp(context, 18)) }
         val scroll = ScrollView(context).apply { isFillViewport = true; addView(page) }
         val header = UiKit.horizontal(context).apply { gravity = Gravity.CENTER_VERTICAL }
         header.addView(UiKit.text(context, if (english) "About Job Mate" else "Job Mate সম্পর্কে",
@@ -29,7 +29,7 @@ class AboutAliJobmateScreen(
         UiKit.addGap(page, 18)
 
         val hero = UiKit.vertical(context, AppColors.white).apply {
-            setPadding(20, 22, 20, 22)
+            setPadding(UiKit.dp(context, 20), UiKit.dp(context, 22), UiKit.dp(context, 20), UiKit.dp(context, 22))
             gravity = Gravity.CENTER
             background = UiKit.rounded(AppColors.white, 20, AppColors.border)
         }
@@ -50,7 +50,7 @@ class AboutAliJobmateScreen(
         UiKit.addGap(page, 16)
 
         val info = UiKit.vertical(context, AppColors.white).apply {
-            setPadding(14, 5, 14, 5)
+            setPadding(UiKit.dp(context, 14), UiKit.dp(context, 5), UiKit.dp(context, 14), UiKit.dp(context, 5))
             background = UiKit.rounded(AppColors.white, 16, AppColors.border)
         }
         info.addView(infoRow(if (english) "App Version" else "অ্যাপ ভার্সন", "1.0"))
@@ -60,7 +60,7 @@ class AboutAliJobmateScreen(
         UiKit.addGap(page, 12)
 
         val links = UiKit.vertical(context, AppColors.white).apply {
-            setPadding(14, 4, 14, 4)
+            setPadding(UiKit.dp(context, 14), UiKit.dp(context, 4), UiKit.dp(context, 14), UiKit.dp(context, 4))
             background = UiKit.rounded(AppColors.white, 16, AppColors.border)
         }
         links.addView(actionRow(if (english) "Privacy Policy" else "গোপনীয়তা নীতি",
@@ -76,7 +76,7 @@ class AboutAliJobmateScreen(
         page.addView(UiKit.text(context, if (english) "Close" else "বন্ধ করুন",
             13f, AppColors.ink, true).apply {
             gravity = Gravity.CENTER
-            setPadding(12, 13, 12, 13)
+            setPadding(UiKit.dp(context, 12), UiKit.dp(context, 13), UiKit.dp(context, 12), UiKit.dp(context, 13))
             background = UiKit.rounded(AppColors.white, 14, AppColors.border)
             setOnClickListener { onClose() }
         })
@@ -90,7 +90,7 @@ class AboutAliJobmateScreen(
 
     private fun infoRow(label: String, value: String): View {
         val row = UiKit.horizontal(context).apply {
-            setPadding(2, 13, 2, 13)
+            setPadding(UiKit.dp(context, 2), UiKit.dp(context, 13), UiKit.dp(context, 2), UiKit.dp(context, 13))
             gravity = Gravity.CENTER_VERTICAL
         }
         row.addView(UiKit.text(context, label, 11f, AppColors.muted),
@@ -102,7 +102,7 @@ class AboutAliJobmateScreen(
     private fun actionRow(title: String, subtitle: String, action: () -> Unit): View {
         return UiKit.horizontal(context).apply {
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(2, 12, 2, 12)
+            setPadding(UiKit.dp(context, 2), UiKit.dp(context, 12), UiKit.dp(context, 2), UiKit.dp(context, 12))
             isClickable = true
             isFocusable = true
             setOnClickListener { action() }
