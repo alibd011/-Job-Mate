@@ -1,6 +1,10 @@
 package com.alibd.jobmate
 
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import org.jsoup.Jsoup
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -32,6 +36,112 @@ data class LiveJob(
 }
 
 object LiveJobRepository {
+
+    private const val CACHE_PREFS = "jobmate_live_job_cache"
+    private const val CACHE_DATA = "jobs_json"
+    private const val CACHE_TIME = "last_fetch_at"
+    private const val CACHE_TTL_MS = 20 * 60 * 1000L
+    private val cacheLock = Any()
+    private val mainHandler = Handler(Looper.getMainLooper())
+    @Volatile private var memoryCache: Pair<List<LiveJob>, List<String>>? = null
+    private var lastFetchAt = 0L
+    private var refreshing = false
+    private val refreshCallbacks = mutableListOf<(Pair<List<LiveJob>, List<String>>) -> Unit>()
+
+    /** Returns the last successful circular list immediately, including after app restart. */
+    fun getCached(context: Context): Pair<List<LiveJob>, List<String>> = synchronized(cacheLock) {
+        memoryCache?.let { return@synchronized it }
+        val prefs = context.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE)
+        lastFetchAt = prefs.getLong(CACHE_TIME, 0L)
+        val raw = prefs.getString(CACHE_DATA, null)
+        val jobs = try {
+            if (raw.isNullOrBlank()) emptyList() else {
+                val array = JSONArray(raw)
+                MutableList(array.length()) { index ->
+                    val item = array.getJSONObject(index)
+                    LiveJob(
+                        title = item.optString("title"),
+                        organization = item.optString("organization"),
+                        url = item.optString("url"),
+                        source = item.optString("source"),
+                        group = runCatching { JobGroup.valueOf(item.optString("group")) }.getOrDefault(JobGroup.OTHER),
+                        startDate = item.optLong("startDate").takeIf { item.has("startDate") && !item.isNull("startDate") },
+                        endDate = item.optLong("endDate").takeIf { item.has("endDate") && !item.isNull("endDate") },
+                        verifiedDates = item.optBoolean("verifiedDates"),
+                        isLive = item.optBoolean("isLive"),
+                        applyUrl = item.optString("applyUrl").ifBlank { item.optString("url") }
+                    )
+                }
+            }
+        } catch (_: Exception) { emptyList() }
+        (jobs to emptyList()).also { memoryCache = it }
+    }
+
+    /**
+     * One shared background refresh for Home and Jobs. Cached rows stay visible while
+     * a stale cache refreshes; repeated tab visits reuse the same in-flight request.
+     */
+    fun refreshCached(
+        context: Context,
+        force: Boolean = false,
+        onComplete: (Pair<List<LiveJob>, List<String>>) -> Unit
+    ) {
+        val cached = getCached(context)
+        val now = System.currentTimeMillis()
+        synchronized(cacheLock) {
+            if (!force && now - lastFetchAt < CACHE_TTL_MS) {
+                mainHandler.post { onComplete(cached) }
+                return
+            }
+            refreshCallbacks.add(onComplete)
+            if (refreshing) return
+            refreshing = true
+        }
+        Thread {
+            val fetched = try { fetchAll() } catch (_: Exception) {
+                emptyList<LiveJob>() to listOf("সব উৎস")
+            }
+            val finalResult = synchronized(cacheLock) {
+                val usable = if (fetched.first.isEmpty() && cached.first.isNotEmpty()) cached else fetched
+                if (fetched.first.isNotEmpty()) {
+                    val array = JSONArray()
+                    fetched.first.forEach { job ->
+                        array.put(org.json.JSONObject().apply {
+                            put("title", job.title)
+                            put("organization", job.organization)
+                            put("url", job.url)
+                            put("source", job.source)
+                            put("group", job.group.name)
+                            if (job.startDate != null) put("startDate", job.startDate)
+                            if (job.endDate != null) put("endDate", job.endDate)
+                            put("verifiedDates", job.verifiedDates)
+                            put("isLive", job.isLive)
+                            put("applyUrl", job.applyUrl)
+                        })
+                    }
+                    context.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE).edit()
+                        .putString(CACHE_DATA, array.toString())
+                        .putLong(CACHE_TIME, System.currentTimeMillis())
+                        .apply()
+                } else {
+                    // Brief retry cooldown after a failed/empty fetch; keep old cache untouched.
+                    context.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE).edit()
+                        .putLong(CACHE_TIME, System.currentTimeMillis() - CACHE_TTL_MS + 2 * 60 * 1000L)
+                        .apply()
+                }
+                lastFetchAt = if (fetched.first.isNotEmpty()) System.currentTimeMillis()
+                    else System.currentTimeMillis() - CACHE_TTL_MS + 2 * 60 * 1000L
+                memoryCache = usable
+                refreshing = false
+                usable
+            }
+            val callbacks = synchronized(cacheLock) {
+                refreshCallbacks.toList().also { refreshCallbacks.clear() }
+            }
+            mainHandler.post { callbacks.forEach { callback -> runCatching { callback(finalResult) } } }
+        }.start()
+    }
+
     private const val TIMEOUT = 12000
     private data class Source(val name: String, val url: String, val group: JobGroup)
 
