@@ -23,7 +23,11 @@ class AppHeader(
         minimumHeight = UiKit.dp(context, 64)
         elevation = UiKit.dp(context, 2).toFloat()
 
-        addView(JobMateLogo(context), LayoutParams(UiKit.dp(context, 42), UiKit.dp(context, 42)))
+        addView(android.widget.ImageView(context).apply {
+            setImageResource(R.drawable.job_mate_logo)
+            contentDescription = "Job Mate logo"
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+        }, LayoutParams(UiKit.dp(context, 42), UiKit.dp(context, 42)))
 
         val brand = UiKit.vertical(context, AppColors.white).apply {
             gravity = Gravity.CENTER_VERTICAL
