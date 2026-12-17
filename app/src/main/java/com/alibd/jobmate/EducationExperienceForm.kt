@@ -83,6 +83,20 @@ class EducationExperienceForm(private val ctx: Context) : LinearLayout(ctx) {
         isFocusable = true
     }
 
+    fun saveAndValidate(): Boolean {
+        if (records.isEmpty()) {
+            result.error = "কমপক্ষে একটি শিক্ষাগত যোগ্যতা যোগ করুন"
+            result.background = UiKit.rounded(AppColors.white, 12, 0xFFD93025.toInt())
+            institute.error = "প্রতিষ্ঠানের নাম লিখুন"
+            institute.background = UiKit.rounded(AppColors.white, 12, 0xFFD93025.toInt())
+            return false
+        }
+        return try {
+            EducationStore.save(ctx, records)
+            true
+        } catch (_: Exception) { false }
+    }
+
     private fun saveRecord() {
         val record = EducationRecord(
             degree.selectedItem.toString(), group.selectedItem.toString(),
@@ -92,7 +106,20 @@ class EducationExperienceForm(private val ctx: Context) : LinearLayout(ctx) {
             institute.text.toString().trim()
         )
         if (record.result.isBlank() || record.institute.isBlank()) {
-            Toast.makeText(ctx, "Enter result and institute name", Toast.LENGTH_SHORT).show()
+            if (record.result.isBlank()) {
+                result.error = "ফলাফল লিখুন"
+                result.background = UiKit.rounded(AppColors.white, 12, 0xFFD93025.toInt())
+            } else {
+                result.error = null
+                result.background = UiKit.rounded(AppColors.white, 12, AppColors.border)
+            }
+            if (record.institute.isBlank()) {
+                institute.error = "প্রতিষ্ঠানের নাম লিখুন"
+                institute.background = UiKit.rounded(AppColors.white, 12, 0xFFD93025.toInt())
+            } else {
+                institute.error = null
+                institute.background = UiKit.rounded(AppColors.white, 12, AppColors.border)
+            }
             return
         }
         val index = editingIndex
