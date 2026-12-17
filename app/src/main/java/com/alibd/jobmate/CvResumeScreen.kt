@@ -23,7 +23,7 @@ class CvResumeScreen(private val context: Context, private val close: () -> Unit
     private val templateNames = listOf("Standard CV", "Professional CV", "ATS-Friendly", "Traditional CV", "Navy Blue", "Teal Green", "Maroon", "Charcoal Gray")
 
     fun create(): View {
-        val root = UiKit.vertical(context).apply { setPadding(14, 12, 14, 12) }
+        val root = UiKit.vertical(context).apply { setPadding(UiKit.dp(context, 14), UiKit.dp(context, 12), UiKit.dp(context, 14), UiKit.dp(context, 12)) }
         val header = UiKit.horizontal(context)
         header.addView(UiKit.text(context, "‹", 26f, AppColors.green, true).apply {
             setOnClickListener { close() }
@@ -40,7 +40,7 @@ class CvResumeScreen(private val context: Context, private val close: () -> Unit
         templateNames.chunked(2).forEach { pair ->
             val templateRow = UiKit.horizontal(context)
             pair.forEachIndexed { index, name ->
-                templateRow.addView(templateButton(name), LinearLayout.LayoutParams(0, 42, 1f))
+                templateRow.addView(templateButton(name), LinearLayout.LayoutParams(0, UiKit.dp(context, 48), 1f))
                 if (index == 0) templateRow.addView(View(context), LinearLayout.LayoutParams(7, 1))
             }
             if (pair.size == 1) templateRow.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
@@ -75,7 +75,7 @@ class CvResumeScreen(private val context: Context, private val close: () -> Unit
 
         val actions = UiKit.horizontal(context)
         actions.addView(bottomButton("Save Draft", AppColors.green) { saveDraft() },
-            LinearLayout.LayoutParams(0, 48, 1f))
+            LinearLayout.LayoutParams(0, UiKit.dp(context, 48), 1f))
         actions.addView(View(context), LinearLayout.LayoutParams(7, 1))
         actions.addView(bottomButton("Preview", AppColors.primary) { preview() },
             LinearLayout.LayoutParams(0, 48, 1f))
@@ -101,7 +101,7 @@ class CvResumeScreen(private val context: Context, private val close: () -> Unit
             textSize = 13f
             minLines = lines
             if (lines == 1) setSingleLine(true) else gravity = Gravity.TOP
-            setPadding(12, 10, 12, 10)
+            setPadding(UiKit.dp(context, 12), UiKit.dp(context, 10), UiKit.dp(context, 12), UiKit.dp(context, 10))
             background = UiKit.rounded(AppColors.white, 11, AppColors.border)
         }
         fields[key] = edit
