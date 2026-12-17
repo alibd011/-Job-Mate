@@ -95,7 +95,7 @@ class LanguageToolsScreen(private val context: Context, private val close: () ->
         }
         translateCard.addView(input, LinearLayout.LayoutParams(-1, -2))
         UiKit.addGap(translateCard, 10)
-        translateCard.addView(UiKit.primaryButton(context, "Translate  →") {
+        translateCard.addView(UiKit.text(context, "Translate  →", 14f, AppColors.white, true).apply {\n            gravity = android.view.Gravity.CENTER\n            setPadding(12, 12, 12, 12)\n            background = UiKit.rounded(AppColors.green, 10, AppColors.green)\n            isClickable = true\n            isFocusable = true\n            setOnClickListener {
             val text = input.text?.toString()?.trim().orEmpty()
             if (text.isBlank()) {
                 Toast.makeText(context, "অনুবাদের জন্য লেখা লিখুন", Toast.LENGTH_SHORT).show()
