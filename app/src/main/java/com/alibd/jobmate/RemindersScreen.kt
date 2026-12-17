@@ -113,9 +113,9 @@ class RemindersScreen(private val context: Context) {
         val tomorrow = todayStart + 24L * 60L * 60L * 1000L
         val todayCount = all.count { !it.completed && it.timeMillis in todayStart until tomorrow }
         val upcomingCount = all.count { !it.completed && it.timeMillis >= tomorrow }
-        summary.addView(statCard("মোট", all.size.toString(), AppColors.primary), LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = 7 })
-        summary.addView(statCard("আজ", todayCount.toString(), AppColors.orange), LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = 7 })
-        summary.addView(statCard("আসন্ন", upcomingCount.toString(), AppColors.green), LinearLayout.LayoutParams(0, -2, 1f))
+        summary.addView(statCard("সব", all.size.toString(), AppColors.primary), LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = 7 })
+        summary.addView(statCard("আসন্ন", upcomingCount.toString(), AppColors.green), LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = 7 })
+        summary.addView(statCard("আজ", todayCount.toString(), AppColors.orange), LinearLayout.LayoutParams(0, -2, 1f))
         val shown = all.filter {
             when (filter) {
                 "আসন্ন" -> !it.completed && it.timeMillis >= System.currentTimeMillis()
