@@ -153,39 +153,51 @@ class ToolsScreen(private val context: Context, private val close: () -> Unit) {
     }
 
     private fun showCompression(uri: Uri) {
+        AlertDialog.Builder(context).setTitle("Compress / Convert")
+            .setItems(arrayOf("Compress JPG", "Convert to JPG", "Convert to PNG", "Convert to WebP")) { _, choice ->
+                val bitmap = loadBitmap(uri) ?: return@setItems
+                val format = when (choice) { 2 -> "png"; 3 -> "webp"; else -> "jpg" }
+                val mime = when (format) { "png" -> "image/png"; "webp" -> "image/webp"; else -> "image/jpeg" }
+                showQualityDialog(bitmap, format, mime)
+            }.setNegativeButton("Cancel", null).show()
+    }
+
+    private fun showQualityDialog(bitmap: Bitmap, format: String, mime: String) {
         val box = UiKit.vertical(context).apply { setPadding(20, 8, 20, 0) }
         val quality = android.widget.SeekBar(context).apply { max = 90; progress = 65 }
-        val label = UiKit.text(context, "Quality: 65%", 13f)
+        val label = UiKit.text(context, "Quality: 75%", 13f)
         quality.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: android.widget.SeekBar?, value: Int, fromUser: Boolean) {
-                label.text = "Quality: ${value + 10}%"
-            }
+            override fun onProgressChanged(seekBar: android.widget.SeekBar?, value: Int, fromUser: Boolean) { label.text = "Quality: ${value + 10}%" }
             override fun onStartTrackingTouch(seekBar: android.widget.SeekBar?) {}
             override fun onStopTrackingTouch(seekBar: android.widget.SeekBar?) {}
         })
         box.addView(label); box.addView(quality)
-        AlertDialog.Builder(context).setTitle("Compress Image").setView(box)
-            .setPositiveButton("Compress") { _, _ ->
-                val bitmap = loadBitmap(uri) ?: return@setPositiveButton
-                processBitmap(bitmap, "compressed_image.jpg", "image/jpeg", quality.progress + 10)
+        AlertDialog.Builder(context).setTitle("Image Quality").setView(box)
+            .setPositiveButton("Save") { _, _ ->
+                val ext = if (format == "jpeg") "jpg" else format
+                processBitmap(bitmap, "jobmate_converted.$ext", mime, quality.progress + 10, format)
             }.setNegativeButton("Cancel", null).show()
     }
-
     private fun processImage(uri: Uri, width: Int, height: Int, format: String, quality: Int) {
         val bitmap = loadBitmap(uri) ?: return
         val output = if (width > 0 && height > 0) Bitmap.createScaledBitmap(bitmap, width, height, true) else bitmap
-        processBitmap(output, "jobmate_image.jpg", "image/jpeg", quality)
+        processBitmap(output, "jobmate_image.jpg", "image/jpeg", quality, format)
     }
 
     private fun loadBitmap(uri: Uri): Bitmap? = try {
         context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
     } catch (e: Exception) { toast("ছবি পড়া যায়নি"); null }
 
-    private fun processBitmap(bitmap: Bitmap, name: String, mime: String, quality: Int) {
+    private fun processBitmap(bitmap: Bitmap, name: String, mime: String, quality: Int, format: String = "jpg") {
         try {
             val file = File(context.cacheDir, name)
+            val compression = when (format.lowercase()) {
+                "png" -> Bitmap.CompressFormat.PNG
+                "webp" -> if (android.os.Build.VERSION.SDK_INT >= 30) Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP
+                else -> Bitmap.CompressFormat.JPEG
+            }
             FileOutputStream(file).use { out ->
-                bitmap.compress(Bitmap.CompressFormat.JPEG, quality.coerceIn(10, 100), out)
+                bitmap.compress(compression, quality.coerceIn(10, 100), out)
             }
             shareFile(file, mime)
         } catch (e: Exception) { toast("ছবি তৈরি করা যায়নি: ${e.message}") }
