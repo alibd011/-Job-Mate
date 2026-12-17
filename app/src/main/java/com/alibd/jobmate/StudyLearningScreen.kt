@@ -1,5 +1,6 @@
 package com.alibd.jobmate
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -61,6 +62,9 @@ class StudyLearningScreen(private val context: Context, private val close: () ->
         }
         daily.addView(UiKit.text(context, "আজকের শেখা", 15f, AppColors.ink, true))
         val dailyLesson = dailyLesson()
+        val todayKey = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
+        val doneToday = prefs.getString("daily_done", "") == todayKey
+        daily.addView(UiKit.text(context, if (doneToday) "আজকের পাঠ সম্পন্ন ✓" else "আজকের পাঠ এখনো বাকি", 10f, AppColors.muted))
         daily.addView(UiKit.text(context, dailyLesson.title, 13f, AppColors.green, true))
         daily.addView(UiKit.text(context, dailyLesson.body, 10.5f, AppColors.ink))
         daily.addView(UiKit.text(context, "পাঠটি পড়ুন  →", 11f, AppColors.green, true).apply {
@@ -84,7 +88,7 @@ class StudyLearningScreen(private val context: Context, private val close: () ->
         sections.forEach { (title, subtitle, icon) ->
             page.addView(UiKit.actionRow(context, title, subtitle, icon) {
                 when (title) {
-                    "বই ও PDF" -> openPdfPicker()
+                    "বই ও PDF" -> showPdfLibrary()
                     "Study Notes" -> editNotes()
                     "Saved Learning Materials" -> showSavedMaterials()
                     else -> showSection(title)
@@ -121,6 +125,11 @@ class StudyLearningScreen(private val context: Context, private val close: () ->
             .setTitle(lesson.title)
             .setView(body)
             .setPositiveButton("নোটে সংরক্ষণ") { _, _ -> appendNote(lesson.title, lesson.body) }
+            .setNeutralButton("পড়া শেষ ✓") { _, _ ->
+                val today = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
+                prefs.edit().putString("daily_done", today).apply()
+                Toast.makeText(context, "পাঠ সম্পন্ন হিসেবে চিহ্নিত হয়েছে", Toast.LENGTH_SHORT).show()
+            }
             .setNegativeButton("বন্ধ", null)
             .show()
     }
@@ -142,7 +151,7 @@ class StudyLearningScreen(private val context: Context, private val close: () ->
                 prefs.edit().putString("notes", editor.text.toString()).apply()
                 Toast.makeText(context, "নোট সংরক্ষণ হয়েছে", Toast.LENGTH_SHORT).show()
             }
-            .setNeutralButton("দেখুন") { _, _ -> showSavedMaterials() }
+            .setNeutralButton("শেয়ার") { _, _ -> shareText(editor.text.toString()) }
             .setNegativeButton("বাতিল", null)
             .show()
     }
@@ -173,18 +182,70 @@ class StudyLearningScreen(private val context: Context, private val close: () ->
             .setView(scroll)
             .setPositiveButton("বন্ধ", null)
             .setNeutralButton("নোট সম্পাদনা") { _, _ -> editNotes() }
+            .setNegativeButton("শেয়ার") { _, _ -> shareText(notes) }
             .show()
+    }
+
+    private fun showPdfLibrary() {
+        val saved = prefs.getStringSet("saved_pdfs", emptySet()).orEmpty().toList()
+        val labels = listOf("＋  ফোন থেকে PDF নির্বাচন করুন") + saved.mapIndexed { i, uri ->
+            "PDF " + (i + 1) + "  •  " + (Uri.parse(uri).lastPathSegment?.substringAfterLast('/') ?: "ফাইল")
+        }
+        AlertDialog.Builder(context).setTitle("বই ও PDF")
+            .setItems(labels.toTypedArray()) { _, which ->
+                if (which == 0) openPdfPicker() else openPdf(Uri.parse(saved[which - 1]))
+            }.setNegativeButton("বন্ধ", null).show()
     }
 
     private fun openPdfPicker() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "application/pdf"
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
         }
         try {
-            context.startActivity(intent)
+            (context as? Activity)?.startActivityForResult(intent, REQUEST_PDF)
+                ?: Toast.makeText(context, "PDF নির্বাচন করা যাচ্ছে না", Toast.LENGTH_SHORT).show()
         } catch (_: Exception) {
-            Toast.makeText(context, "PDF খোলার অ্যাপ পাওয়া যায়নি", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "PDF ফাইল নির্বাচন করা যায়নি", Toast.LENGTH_SHORT).show()
         }
     }
+
+    fun handleActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode != REQUEST_PDF || resultCode != Activity.RESULT_OK) return
+        val uri = data?.data ?: return
+        try {
+            context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        } catch (_: Exception) { }
+        val saved = prefs.getStringSet("saved_pdfs", emptySet()).orEmpty().toMutableSet()
+        saved.add(uri.toString())
+        prefs.edit().putStringSet("saved_pdfs", saved).apply()
+        openPdf(uri)
+    }
+
+    private fun openPdf(uri: Uri) {
+        try {
+            val view = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/pdf")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(Intent.createChooser(view, "PDF পড়ার অ্যাপ নির্বাচন করুন"))
+        } catch (_: Exception) {
+            Toast.makeText(context, "PDF পড়ার অ্যাপ পাওয়া যায়নি", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun shareText(value: String) {
+        if (value.isBlank()) {
+            Toast.makeText(context, "শেয়ার করার মতো নোট নেই", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, value)
+        }
+        context.startActivity(Intent.createChooser(send, "নোট শেয়ার করুন"))
+    }
+
+    companion object { const val REQUEST_PDF = 7103 }
 }
