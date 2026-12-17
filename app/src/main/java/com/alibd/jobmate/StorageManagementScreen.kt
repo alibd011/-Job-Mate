@@ -61,7 +61,7 @@ class StorageManagementScreen(
     private fun addMetric(parent: LinearLayout, label: String, value: String, color: Int) {
         val row = UiKit.horizontal(context)
         row.addView(UiKit.text(context, "●", 12f, color, true))
-        row.addView(UiKit.text(context, label, 12f, AppColors.muted).apply { setPadding(8, 0, 0, 0) },
+        row.addView(UiKit.text(context, label, 12f, AppColors.muted).apply { setPadding(UiKit.dp(context, 8), UiKit.dp(context, 0), UiKit.dp(context, 0), UiKit.dp(context, 0)) },
             LinearLayout.LayoutParams(0, -2, 1f))
         row.addView(UiKit.text(context, value, 12f, AppColors.ink, true))
         parent.addView(row)
