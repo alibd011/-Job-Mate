@@ -141,6 +141,10 @@ class ProfilePhotoSignatureForm(private val activity: Activity, private val onCl
         UiKit.addGap(page, 10)
         val editor = ImageCropEditorView(activity, source, type == "signature")
         page.addView(editor, LinearLayout.LayoutParams(-1, 0, 1f))
+        val saveError = UiKit.text(activity, "", 11f, 0xFFD93025.toInt()).apply {
+            gravity = Gravity.CENTER
+        }
+        page.addView(saveError)
         UiKit.addGap(page, 10)
         page.addView(UiKit.text(activity,
             if (english) "Drag to move • Pinch to zoom" else "আঙুল দিয়ে ধরে সরান • দুই আঙুলে Zoom করুন",
@@ -152,6 +156,7 @@ class ProfilePhotoSignatureForm(private val activity: Activity, private val onCl
         }, LinearLayout.LayoutParams(0, -2, 1f))
         actions.addView(actionButton(if (english) "Save" else "সংরক্ষণ") {
             try {
+                saveError.text = ""
                 val cropped: Bitmap = editor.croppedBitmap()
                 val saved = ProfileMediaStore.saveBitmap(activity, cropped, type)
                 cropped.recycle()
@@ -161,7 +166,8 @@ class ProfilePhotoSignatureForm(private val activity: Activity, private val onCl
                 refresh()
                 dialog.dismiss()
             } catch (error: Exception) {
-                Toast.makeText(activity, error.message ?: "ছবি সংরক্ষণ করা যায়নি", Toast.LENGTH_LONG).show()
+                saveError.text = error.message ?: "ছবি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।"
+                editor.background = UiKit.rounded(AppColors.white, 10, 0xFFD93025.toInt())
             }
         }, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = UiKit.dp(activity, 8) })
         page.addView(actions)
