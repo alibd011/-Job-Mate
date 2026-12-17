@@ -39,10 +39,10 @@ class ContactInformationForm(private val formContext: Context) : LinearLayout(fo
             inputType = type
             textSize = 14f
             setSingleLine(true)
-            setPadding(14, 8, 14, 8)
+            setPadding(UiKit.dp(formContext, 14), UiKit.dp(formContext, 8), UiKit.dp(formContext, 14), UiKit.dp(formContext, 8))
             background = UiKit.rounded(AppColors.white, 12, AppColors.border)
         }
-        addView(input, UiKit.params(-1, 48, 5))
+        addView(input, UiKit.params(-1, UiKit.dp(formContext, 54), UiKit.dp(formContext, 5)))
         UiKit.addGap(this, 12)
         return input
     }
