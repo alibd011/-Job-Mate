@@ -94,7 +94,7 @@ class BackupRestoreScreen(
         val labels = UiKit.vertical(context)
         labels.addView(UiKit.text(context, title, 12f, AppColors.ink, true))
         labels.addView(UiKit.text(context, detail, 10f, AppColors.muted))
-        labels.setPadding(9, 0, 0, 0)
+        labels.setPadding(UiKit.dp(context, 9), UiKit.dp(context, 0), UiKit.dp(context, 0), UiKit.dp(context, 0))
         row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
         parent.addView(row)
     }
