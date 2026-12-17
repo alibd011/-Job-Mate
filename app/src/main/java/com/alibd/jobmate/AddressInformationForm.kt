@@ -13,6 +13,7 @@ import android.widget.Spinner
 class AddressInformationForm(private val formContext: Context) : LinearLayout(formContext) {
     private lateinit var present: AddressFields
     private lateinit var permanent: AddressFields
+    private lateinit var permanentContainer: LinearLayout
     private val sameAsPresent = CheckBox(formContext).apply {
         text = "Same as Present Address"
         textSize = 13f
@@ -25,12 +26,14 @@ class AddressInformationForm(private val formContext: Context) : LinearLayout(fo
         present = AddressFields(this, formContext, "Present Address")
         present.set(saved.present)
         addView(sameAsPresent, LayoutParams(-1, -2))
-        permanent = AddressFields(this, formContext, "Permanent Address")
+        permanentContainer = LinearLayout(formContext).apply { orientation = VERTICAL }
+        permanent = AddressFields(permanentContainer, formContext, "Permanent Address")
         permanent.set(saved.permanent)
+        addView(permanentContainer, LayoutParams(-1, -2))
         sameAsPresent.isChecked = saved.sameAsPresent
-        permanent.visibility = if (sameAsPresent.isChecked) View.GONE else View.VISIBLE
+        permanentContainer.visibility = if (sameAsPresent.isChecked) View.GONE else View.VISIBLE
         sameAsPresent.setOnCheckedChangeListener { _, checked ->
-            permanent.visibility = if (checked) View.GONE else View.VISIBLE
+            permanentContainer.visibility = if (checked) View.GONE else View.VISIBLE
             if (checked) permanent.set(present.value())
         }
     }
