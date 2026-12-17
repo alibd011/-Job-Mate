@@ -28,7 +28,7 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
             QuickAccessItem("CV / Resume", "Create · Edit · Download", "▤") { nav.openCvResume() },
             QuickAccessItem("Job Preparation", "MCQ · Model Test · Previous Questions", "✓") { nav.openJobPreparation() },
             QuickAccessItem("Job Reminders", "Deadline · Fee · Admit · Exam", "◷") { nav.openReminders() },
-            QuickAccessItem("Language Tools", "Dictionary · Translate · Grammar", "文") { },
+            QuickAccessItem("Language Tools", "Dictionary · Translate · Grammar", "文") { nav.openLanguageTools() },
             QuickAccessItem("Study & Learning", "Books · Notes · GK · Daily Learning", "▥") { nav.openStudyLearning() }
         )
         items.chunked(2).forEach { pair ->
