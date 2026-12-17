@@ -18,7 +18,9 @@ import java.io.FileOutputStream
 
 class CvResumeScreen(private val context: Context, private val close: () -> Unit) {
     private val fields = linkedMapOf<String, EditText>()
-    private var template = "Classic"
+    private var template = "Standard CV"
+    private val templateButtons = linkedMapOf<String, View>()
+    private val templateNames = listOf("Standard CV", "Professional CV", "ATS-Friendly", "Traditional CV", "Navy Blue", "Teal Green", "Maroon", "Charcoal Gray")
 
     fun create(): View {
         val root = UiKit.vertical(context).apply { setPadding(14, 12, 14, 12) }
@@ -35,13 +37,16 @@ class CvResumeScreen(private val context: Context, private val close: () -> Unit
         UiKit.addGap(body, 12)
         val templateCard = UiKit.card(context, 12)
         templateCard.addView(UiKit.text(context, "CV Template", 13f, AppColors.ink, true))
-        val templateRow = UiKit.horizontal(context)
-        val classic = templateButton("Classic", true)
-        val modern = templateButton("Modern", false)
-        templateRow.addView(classic, LinearLayout.LayoutParams(0, 42, 1f))
-        templateRow.addView(View(context), LinearLayout.LayoutParams(8, 1))
-        templateRow.addView(modern, LinearLayout.LayoutParams(0, 42, 1f))
-        templateCard.addView(templateRow)
+        templateNames.chunked(2).forEach { pair ->
+            val templateRow = UiKit.horizontal(context)
+            pair.forEachIndexed { index, name ->
+                templateRow.addView(templateButton(name), LinearLayout.LayoutParams(0, 42, 1f))
+                if (index == 0) templateRow.addView(View(context), LinearLayout.LayoutParams(7, 1))
+            }
+            if (pair.size == 1) templateRow.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
+            templateCard.addView(templateRow)
+            UiKit.addGap(templateCard, 6)
+        }
         body.addView(templateCard)
 
         addSection(body, "Personal Information", "ব্যক্তিগত তথ্য")
@@ -104,15 +109,38 @@ class CvResumeScreen(private val context: Context, private val close: () -> Unit
         UiKit.addGap(parent, 8)
     }
 
-    private fun templateButton(label: String, selected: Boolean): View =
-        UiKit.text(context, label, 12f, if (selected) AppColors.white else AppColors.ink, true).apply {
+    private fun templateButton(label: String): View =
+        UiKit.text(context, label, 10.5f, AppColors.ink, true).apply {
             gravity = Gravity.CENTER
-            background = UiKit.rounded(if (selected) AppColors.green else AppColors.background, 10)
+            templateButtons[label] = this
             setOnClickListener {
                 template = label
+                refreshTemplateSelection()
                 Toast.makeText(context, "$label template নির্বাচিত", Toast.LENGTH_SHORT).show()
             }
         }
+
+    private fun refreshTemplateSelection() {
+        templateButtons.forEach { (name, button) ->
+            val selected = name == template
+            (button as? android.widget.TextView)?.setTextColor(
+                if (selected) AppColors.white else AppColors.ink
+            )
+            button.background = UiKit.rounded(
+                if (selected) AppColors.green else AppColors.background, 10
+            )
+        }
+    }
+
+    private fun templateAccent(): Int = when (template) {
+        "Navy Blue" -> android.graphics.Color.rgb(38, 65, 105)
+        "Teal Green" -> android.graphics.Color.rgb(25, 115, 105)
+        "Maroon" -> android.graphics.Color.rgb(128, 42, 58)
+        "Charcoal Gray" -> android.graphics.Color.rgb(75, 80, 86)
+        "Professional CV" -> android.graphics.Color.rgb(50, 80, 110)
+        "Traditional CV", "ATS-Friendly" -> android.graphics.Color.BLACK
+        else -> android.graphics.Color.rgb(40, 85, 125)
+    }
 
     private fun bottomButton(label: String, color: Int, action: () -> Unit): View =
         UiKit.text(context, label, 10.5f, AppColors.white, true).apply {
@@ -135,7 +163,9 @@ class CvResumeScreen(private val context: Context, private val close: () -> Unit
     private fun loadDraft() {
         val prefs = context.getSharedPreferences("cv_resume_draft", Context.MODE_PRIVATE)
         fields.forEach { (key, field) -> field.setText(prefs.getString(key, "")) }
-        template = prefs.getString("template", "Classic") ?: "Classic"
+        template = prefs.getString("template", "Standard CV") ?: "Standard CV"
+        if (template !in templateNames) template = "Standard CV"
+        refreshTemplateSelection()
     }
 
     private fun preview() {
@@ -174,12 +204,12 @@ class CvResumeScreen(private val context: Context, private val close: () -> Unit
             val page = document.startPage(pageInfo)
             val canvas = page.canvas
             val heading = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = if (template == "Modern") android.graphics.Color.rgb(25, 115, 85) else android.graphics.Color.BLACK
+                color = templateAccent()
                 textSize = 23f
                 typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             }
             val sectionPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = android.graphics.Color.rgb(25, 115, 85)
+                color = templateAccent()
                 textSize = 13f
                 typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             }
