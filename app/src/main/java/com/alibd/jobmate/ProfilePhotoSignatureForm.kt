@@ -24,7 +24,7 @@ class ProfilePhotoSignatureForm(private val activity: Activity) {
 
     fun create(): View {
         val english = AppPreferences.isEnglish(activity)
-        root = UiKit.vertical(activity).apply { setPadding(16, 14, 16, 18) }
+        root = UiKit.vertical(activity).apply { setPadding(UiKit.dp(activity, 16), UiKit.dp(activity, 14), UiKit.dp(activity, 16), UiKit.dp(activity, 18)) }
         root.addView(UiKit.sectionTitle(activity,
             if (english) "Profile Photo & Signature" else "ছবি ও স্বাক্ষর",
             if (english) "Automatic resize and compression" else "স্বয়ংক্রিয় Resize ও Compress"))
@@ -48,13 +48,13 @@ class ProfilePhotoSignatureForm(private val activity: Activity) {
         val preview = ImageView(activity).apply {
             scaleType = ImageView.ScaleType.FIT_CENTER
             background = UiKit.rounded(AppColors.background, 10)
-            if (type == "photo") layoutParams = LinearLayout.LayoutParams(104, 104)
-            else layoutParams = LinearLayout.LayoutParams(180, 52)
+            if (type == "photo") layoutParams = LinearLayout.LayoutParams(UiKit.dp(activity, 104), UiKit.dp(activity, 104))
+            else layoutParams = LinearLayout.LayoutParams(UiKit.dp(activity, 180), UiKit.dp(activity, 52))
         }
         if (type == "photo") photoPreview = preview else signaturePreview = preview
         card.addView(preview)
         val status = UiKit.text(activity, "Not added", 10f, AppColors.muted).apply {
-            setPadding(0, 5, 0, 5)
+            setPadding(UiKit.dp(activity, 0), UiKit.dp(activity, 5), UiKit.dp(activity, 0), UiKit.dp(activity, 5))
         }
         if (type == "photo") photoStatus = status else signatureStatus = status
         card.addView(status)
@@ -77,7 +77,7 @@ class ProfilePhotoSignatureForm(private val activity: Activity) {
     private fun actionButton(label: String, click: () -> Unit): android.widget.TextView =
         UiKit.text(activity, label, 11f, AppColors.primary, true).apply {
             gravity = Gravity.CENTER
-            setPadding(8, 9, 8, 9)
+            setPadding(UiKit.dp(activity, 8), UiKit.dp(activity, 9), UiKit.dp(activity, 8), UiKit.dp(activity, 9))
             background = UiKit.rounded(AppColors.primaryLight, 9)
             isClickable = true
             isFocusable = true
