@@ -11,23 +11,27 @@ import android.widget.TextView
 class JobsScreen(private val context: Context, private val nav: AppNavigator) {
     private var selectedFilter = "সব"
     private var query = ""
+    private lateinit var results: LinearLayout
+    private lateinit var countLabel: TextView
 
     fun create(): View {
-        val page = UiKit.page(context)
-        page.addView(UiKit.sectionTitle(context, "চাকরি খুঁজুন", "আপনার পছন্দের সুযোগটি বেছে নিন"))
-        UiKit.addGap(page, 14)
+        val page = UiKit.page(context).apply { setPadding(14, 10, 14, 12) }
+
+        page.addView(UiKit.text(context, "চাকরি খুঁজুন", 19f, AppColors.ink, true))
+        UiKit.addGap(page, 8)
 
         val searchBox = UiKit.horizontal(context).apply {
-            setPadding(14, 4, 14, 4)
-            background = UiKit.rounded(AppColors.white, 15, AppColors.border)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(10, 0, 10, 0)
+            background = UiKit.rounded(AppColors.white, 11, AppColors.border)
         }
-        searchBox.addView(UiKit.text(context, "⌕", 23f, AppColors.muted, true))
+        searchBox.addView(UiKit.text(context, "⌕", 19f, AppColors.muted, true))
         val search = EditText(context).apply {
-            hint = "পদ বা প্রতিষ্ঠানের নাম লিখুন"
-            textSize = 13f
+            hint = "চাকরির নাম বা প্রতিষ্ঠান লিখুন"
+            textSize = 12f
             setSingleLine(true)
             setBackgroundColor(Color.TRANSPARENT)
-            setPadding(10, 12, 4, 12)
+            setPadding(7, 8, 3, 8)
             setTextColor(AppColors.ink)
             setHintTextColor(AppColors.muted)
             addTextChangedListener(object : android.text.TextWatcher {
@@ -41,42 +45,43 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
         }
         searchBox.addView(search, LinearLayout.LayoutParams(0, -2, 1f))
         page.addView(searchBox)
-        UiKit.addGap(page, 15)
-
-        page.addView(UiKit.sectionTitle(context, "ক্যাটাগরি", "যে ধরনের চাকরি খুঁজছেন"))
         UiKit.addGap(page, 9)
-        val filters = UiKit.horizontal(context).apply { gravity = Gravity.CENTER_VERTICAL }
-        listOf("সব", "সরকারি", "ব্যাংক", "বেসরকারি").forEach { value ->
-            filters.addView(filterChip(value))
-        }
-        page.addView(filters)
-        UiKit.addGap(page, 18)
 
-        val countRow = UiKit.horizontal(context)
-        countRow.addView(UiKit.text(context, "সাম্প্রতিক সার্কুলার", 16f, AppColors.ink, true), LinearLayout.LayoutParams(0, -2, 1f))
-        countRow.addView(UiKit.text(context, "০ টি", 11f, AppColors.muted))
+        val filters = UiKit.horizontal(context).apply { gravity = Gravity.CENTER_VERTICAL }
+        listOf("সব", "সরকারি", "ব্যাংক", "বেসরকারি").forEach { filters.addView(filterChip(it)) }
+        page.addView(filters)
+        UiKit.addGap(page, 12)
+
+        val countRow = UiKit.horizontal(context).apply { gravity = Gravity.CENTER_VERTICAL }
+        countRow.addView(UiKit.text(context, "সকল সার্কুলার", 14f, AppColors.ink, true),
+            LinearLayout.LayoutParams(0, -2, 1f))
+        countLabel = UiKit.text(context, "০ টি", 10f, AppColors.muted)
+        countRow.addView(countLabel)
         page.addView(countRow)
-        UiKit.addGap(page, 10)
+        UiKit.addGap(page, 7)
 
         results = UiKit.vertical(context)
         page.addView(results)
         updateResults()
-        UiKit.addGap(page, 12)
-        page.addView(UiKit.actionRow(context, "সংরক্ষিত চাকরি", "পছন্দের সার্কুলারগুলো একসঙ্গে দেখুন", "♡") { nav.openTab(AppTab.SAVED) })
+        UiKit.addGap(page, 8)
+        page.addView(UiKit.actionRow(context, "সংরক্ষিত চাকরি", "পছন্দের সার্কুলারগুলো দেখুন", "♡") {
+            nav.openTab(AppTab.SAVED)
+        })
         return UiKit.scroll(context, page)
     }
 
-    private lateinit var results: LinearLayout
-
     private fun filterChip(value: String): TextView = UiKit.text(
-        context, value, 11f,
+        context, value, 10f,
         if (selectedFilter == value) AppColors.white else AppColors.muted,
         selectedFilter == value
     ).apply {
         gravity = Gravity.CENTER
-        setPadding(13, 9, 13, 9)
-        background = UiKit.rounded(if (selectedFilter == value) AppColors.primary else AppColors.white, 20,
-            if (selectedFilter == value) AppColors.primary else AppColors.border)
+        setPadding(10, 6, 10, 6)
+        background = UiKit.rounded(
+            if (selectedFilter == value) AppColors.green else AppColors.white,
+            16,
+            if (selectedFilter == value) AppColors.green else AppColors.border
+        )
         setOnClickListener {
             selectedFilter = value
             (parent as? LinearLayout)?.let { row ->
@@ -84,8 +89,11 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
                     val child = row.getChildAt(i) as? TextView ?: continue
                     val active = child.text.toString() == selectedFilter
                     child.setTextColor(if (active) AppColors.white else AppColors.muted)
-                    child.background = UiKit.rounded(if (active) AppColors.primary else AppColors.white, 20,
-                        if (active) AppColors.primary else AppColors.border)
+                    child.background = UiKit.rounded(
+                        if (active) AppColors.green else AppColors.white,
+                        16,
+                        if (active) AppColors.green else AppColors.border
+                    )
                 }
             }
             updateResults()
@@ -95,19 +103,33 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
     private fun updateResults() {
         if (!::results.isInitialized) return
         results.removeAllViews()
-        val empty = UiKit.card(context, 20)
-        val icon = UiKit.text(context, "▤", 30f, AppColors.primary, true).apply {
+        countLabel.text = "০ টি"
+
+        val empty = UiKit.card(context, 12).apply { setPadding(12, 12, 12, 12) }
+        val icon = UiKit.text(context, "▤", 22f, AppColors.green, true).apply {
             gravity = Gravity.CENTER
-            background = UiKit.rounded(AppColors.primaryLight, 18)
+            background = UiKit.rounded(AppColors.greenLight, 12)
         }
-        empty.addView(icon, LinearLayout.LayoutParams(58, 58).apply { gravity = Gravity.CENTER_HORIZONTAL })
-        UiKit.addGap(empty, 12)
-        empty.addView(UiKit.text(context, "এখনো কোনো সার্কুলার পাওয়া যায়নি", 15f, AppColors.ink, true).apply { gravity = Gravity.CENTER })
-        empty.addView(UiKit.text(context,
-            if (query.isNotBlank()) "“$query” নামে কোনো ফলাফল নেই।" else "চাকরির তথ্য যুক্ত হলে এখানে প্রতিষ্ঠানের নাম, পদ, যোগ্যতা ও আবেদনের শেষ তারিখসহ দেখাবে।",
-            11f, AppColors.muted).apply { gravity = Gravity.CENTER; setPadding(4, 6, 4, 0) })
-        UiKit.addGap(empty, 12)
-        empty.addView(UiKit.text(context, "চাকরির তথ্য এখনো সংযুক্ত করা হয়নি", 10f, AppColors.orange, true).apply { gravity = Gravity.CENTER })
+        empty.addView(icon, LinearLayout.LayoutParams(42, 42).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+        })
+        UiKit.addGap(empty, 7)
+        empty.addView(UiKit.text(
+            context, "এখনো কোনো সার্কুলার পাওয়া যায়নি", 13f, AppColors.ink, true
+        ).apply { gravity = Gravity.CENTER })
+        val message = if (query.isNotBlank()) {
+            "“$query” নামে কোনো ফলাফল নেই।"
+        } else {
+            "চাকরির তথ্য যুক্ত হলে এখানে পদ, প্রতিষ্ঠান, স্ট্যাটাস ও আবেদনের শেষ তারিখ দেখা যাবে।"
+        }
+        empty.addView(UiKit.text(context, message, 10f, AppColors.muted).apply {
+            gravity = Gravity.CENTER
+            setPadding(4, 4, 4, 0)
+        })
+        UiKit.addGap(empty, 5)
+        empty.addView(UiKit.text(
+            context, "বাস্তব সার্কুলার যুক্ত হলে এখানে দেখাবে", 9f, AppColors.orange, true
+        ).apply { gravity = Gravity.CENTER })
         results.addView(empty)
     }
 }
