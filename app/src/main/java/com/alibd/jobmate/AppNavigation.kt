@@ -13,4 +13,5 @@ enum class ProfileSection(val title: String, val subtitle: String) {
 interface AppNavigator {
     fun openTab(tab: AppTab)
     fun openProfileSection(section: ProfileSection)
+    fun openReminders()
 }
