@@ -145,7 +145,7 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
                 else -> true
             }
             val queryMatch = query.isBlank() || job.title.contains(query, true) ||
-                job.organization.contains(query, true) || job.source.contains(query, true)
+                job.organization.contains(query, true)
             groupMatch && queryMatch
         }
         return filtered.sortedWith(compareBy<LiveJob> { job ->
@@ -226,12 +226,10 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
             setPadding(UiKit.dp(context, 10), UiKit.dp(context, 10), UiKit.dp(context, 10), UiKit.dp(context, 10))
             background = UiKit.rounded(AppColors.white, UiKit.dp(context, 18), AppColors.border)
             elevation = UiKit.dp(context, 2).toFloat()
-            minimumHeight = UiKit.dp(context, 112)
+            minimumHeight = UiKit.dp(context, 96)
         }
-        card.addView(sourceBadge(job), LinearLayout.LayoutParams(UiKit.dp(context, 68), UiKit.dp(context, 76)))
-
         val details = UiKit.vertical(context).apply {
-            setPadding(UiKit.dp(context, 10), 0, UiKit.dp(context, 6), 0)
+            setPadding(UiKit.dp(context, 4), 0, UiKit.dp(context, 6), 0)
         }
         details.addView(UiKit.text(context, job.title, 14f, AppColors.ink, true).apply {
             maxLines = 2
@@ -260,7 +258,7 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
                 Toast.makeText(context, if (nowSaved) "চাকরি সংরক্ষিত হয়েছে" else "সংরক্ষণ থেকে সরানো হয়েছে", Toast.LENGTH_SHORT).show()
             }
         }
-        card.addView(saved, LinearLayout.LayoutParams(UiKit.dp(context, 46), UiKit.dp(context, 58)))
+        card.addView(saved, LinearLayout.LayoutParams(UiKit.dp(context, 56), UiKit.dp(context, 64)))
         val apply = UiKit.text(context, "Details &\nApply ➜", 12f, AppColors.white, true).apply {
             gravity = Gravity.CENTER
             setPadding(UiKit.dp(context, 5), UiKit.dp(context, 8), UiKit.dp(context, 5), UiKit.dp(context, 8))
@@ -286,8 +284,8 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
 
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
-            val w = UiKit.dp(context, 23).toFloat()
-            val h = UiKit.dp(context, 29).toFloat()
+            val w = UiKit.dp(context, 29).toFloat()
+            val h = UiKit.dp(context, 36).toFloat()
             val left = (width - w) / 2f
             val top = (height - h) / 2f
             val path = Path().apply {
