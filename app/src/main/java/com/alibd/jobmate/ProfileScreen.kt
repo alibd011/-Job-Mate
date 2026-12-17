@@ -3,6 +3,8 @@ package com.alibd.jobmate
 import android.content.Context
 import android.view.Gravity
 import android.view.View
+import android.graphics.BitmapFactory
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Toast
 
@@ -19,11 +21,34 @@ class ProfileScreen(private val context: Context, private val nav: AppNavigator)
 
         val summary = UiKit.card(context, 13)
         val top = UiKit.horizontal(context)
-        val avatar = UiKit.text(context, "J", 22f, AppColors.primary, true).apply {
-            gravity = Gravity.CENTER
-            background = UiKit.rounded(AppColors.primaryLight, 28)
+        val avatarPath = ProfileMediaStore.path(context, "photo")
+        val avatar = ImageView(context).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            background = UiKit.rounded(AppColors.primaryLight, 25)
+            clipToOutline = true
+            if (avatarPath != null) {
+                setImageBitmap(BitmapFactory.decodeFile(avatarPath))
+            } else {
+                setImageDrawable(null)
+                background = UiKit.rounded(AppColors.primaryLight, 25)
+            }
+            contentDescription = if (english) "Profile picture" else "প্রোফাইল ছবি"
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { nav.openProfileMedia() }
         }
-        top.addView(avatar, LinearLayout.LayoutParams(UiKit.dp(context, 50), UiKit.dp(context, 50)))
+        if (avatarPath == null) {
+            // Keep the initial placeholder when no profile photo has been uploaded.
+            val placeholder = UiKit.text(context, "J", 22f, AppColors.primary, true).apply {
+                gravity = Gravity.CENTER
+                background = UiKit.rounded(AppColors.primaryLight, 25)
+                isClickable = true
+                setOnClickListener { nav.openProfileMedia() }
+            }
+            top.addView(placeholder, LinearLayout.LayoutParams(UiKit.dp(context, 50), UiKit.dp(context, 50)))
+        } else {
+            top.addView(avatar, LinearLayout.LayoutParams(UiKit.dp(context, 50), UiKit.dp(context, 50)))
+        }
         val identity = UiKit.vertical(context).apply { setPadding(UiKit.dp(context, 10), 0, 0, 0) }
         identity.addView(UiKit.text(context,
             PersonalInformationStore.get(context).fullNameBangla.ifBlank { PersonalInformationStore.get(context).fullNameEnglish }.ifBlank { if (english) "Your name" else "আপনার নাম" }, 14f, AppColors.ink, true))
