@@ -44,6 +44,7 @@ object ProfileMediaStore {
             .putLong("${type}_bytes", bytes.size.toLong())
             .apply()
         scaled.recycle()
+        BackupScheduler.enqueueNow(context)
         return SavedMedia(file.absolutePath, bytes.size.toLong(), targetWidth, targetHeight)
     }
 
@@ -73,6 +74,7 @@ object ProfileMediaStore {
             .putLong("${type}_bytes", bytes.size.toLong())
             .apply()
         if (scaled !== bitmap) scaled.recycle()
+        BackupScheduler.enqueueNow(context)
         return SavedMedia(file.absolutePath, bytes.size.toLong(), targetWidth, targetHeight)
     }
 
@@ -88,5 +90,6 @@ object ProfileMediaStore {
         path(context, type)?.let { File(it).delete() }
         context.getSharedPreferences("profile_media", Context.MODE_PRIVATE).edit()
             .remove("${type}_path").remove("${type}_bytes").apply()
+        BackupScheduler.enqueueNow(context)
     }
 }
