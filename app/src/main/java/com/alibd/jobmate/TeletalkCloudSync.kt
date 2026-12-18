@@ -109,6 +109,9 @@ object TeletalkCloudSync {
         } catch (_: Exception) { }
     }
 
+    private fun savedJobDocumentId(id: String): String =
+        Base64.encodeToString(id.toByteArray(StandardCharsets.UTF_8), Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+
     fun syncSavedJob(job: SavedJobRecord) {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
         try {
@@ -119,7 +122,7 @@ object TeletalkCloudSync {
             )
             job.deadline?.let { data["deadline"] = it }
             FirebaseFirestore.getInstance().collection("users").document(uid)
-                .collection("savedJobs").document(job.id).set(data)
+                .collection("savedJobs").document(savedJobDocumentId(job.id)).set(data)
         } catch (_: Exception) { }
     }
 
@@ -127,7 +130,7 @@ object TeletalkCloudSync {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
         try {
             FirebaseFirestore.getInstance().collection("users").document(uid)
-                .collection("savedJobs").document(id).delete()
+                .collection("savedJobs").document(savedJobDocumentId(id)).delete()
         } catch (_: Exception) { }
     }
 }
