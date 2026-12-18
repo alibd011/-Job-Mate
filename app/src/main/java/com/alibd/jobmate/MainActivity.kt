@@ -52,6 +52,7 @@ class MainActivity : Activity(), AppNavigator {
 
     private fun enterApp() {
         authScreenShowing = false
+        TeletalkCloudSync.restoreApplications(this)
         showApp()
         ReminderScheduler.rescheduleAll(this)
         JobCircularNotificationScheduler.schedule(this)
