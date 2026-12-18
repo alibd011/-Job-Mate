@@ -102,7 +102,10 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
 
         swipe = SwipeRefreshLayout(context).apply {
             setColorSchemeColors(AppColors.green)
-            setOnRefreshListener { refreshNotices() }
+            setOnRefreshListener {
+                refreshNotices()
+                refreshHomeJobs(force = true)
+            }
             addView(UiKit.scroll(context, page))
             setOnChildScrollUpCallback { _, _ -> page.canScrollVertically(-1) }
             addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
@@ -204,7 +207,7 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
         }
     }
 
-    private fun refreshHomeJobs() {
+    private fun refreshHomeJobs(force: Boolean = false) {
         val cached = LiveJobRepository.getCached(context)
         liveJobs = cached.first
         jobErrors = cached.second
@@ -212,7 +215,7 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
         renderHomeJobs()
 
         // Home and Jobs share one persistent cache and one in-flight refresh.
-        LiveJobRepository.refreshCached(context) { result ->
+        LiveJobRepository.refreshCached(context, force = force) { result ->
             if (!::pageContent.isInitialized || !pageContent.isAttachedToWindow) return@refreshCached
             liveJobs = result.first
             jobErrors = result.second
@@ -236,6 +239,7 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
         if (!::pageContent.isInitialized) return
         val english = AppPreferences.isEnglish(context)
         val old = pageContent.findViewWithTag<LinearLayout>("home_notice_content")
+        val oldIndex = old?.let { pageContent.indexOfChild(it) } ?: pageContent.childCount
         if (old != null) pageContent.removeView(old)
         val block = UiKit.vertical(context).apply { tag = "home_notice_content" }
         val saved = SavedPostStore.all(context)
@@ -274,7 +278,7 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
                 UiKit.addGap(block, 6)
             }
         }
-        pageContent.addView(block)
+        pageContent.addView(block, oldIndex.coerceIn(0, pageContent.childCount))
     }
 
     private fun refreshNotices() {
