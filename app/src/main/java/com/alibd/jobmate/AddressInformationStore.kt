@@ -7,7 +7,7 @@ object AddressInformationStore {
     private const val PREFS = "jobmate_address_information"
     private const val KEY = "address_information"
 
-    fun save(context: Context, info: AddressInformation) {
+    fun save(context: Context, info: AddressInformation, syncCloud: Boolean = true) {
         val json = JSONObject().apply {
             put("present", info.present.toJson())
             put("permanent", info.permanent.toJson())
@@ -15,7 +15,7 @@ object AddressInformationStore {
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putString(KEY, json.toString()).apply()
-        ProfileCloudSync.saveAddress(info)
+        if (syncCloud) ProfileCloudSync.saveAddress(info)
     }
 
     fun get(context: Context): AddressInformation {
