@@ -10,6 +10,17 @@ if (file('google-services.json').exists()) {
 android {
     namespace 'com.alibd.jobmate'
     compileSdk 35
+    signingConfigs {
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'AndroidDebugKey'
+            keyPassword 'android'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.debug }
+    }
     defaultConfig {
         applicationId 'com.alibd.jobmate'
         minSdk 23
