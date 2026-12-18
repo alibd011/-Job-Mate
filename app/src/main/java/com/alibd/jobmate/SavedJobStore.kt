@@ -103,9 +103,22 @@ object SavedJobStore {
         items.forEach { TeletalkCloudSync.syncApplication(c, it) }
         BackupScheduler.enqueueNow(c)
     }
+    fun mergeCloudApplications(c:Context, cloud:List<ApplicationRecord>) {
+        if (cloud.isEmpty()) return
+        val local = applications(c).associateBy { it.id }.toMutableMap()
+        cloud.forEach { remote ->
+            val old = local[remote.id]
+            local[remote.id] = if (old == null) remote else old.copy(
+                encryptedCloudCredentials = remote.encryptedCloudCredentials
+            )
+        }
+        writeApplications(c, local.values.sortedByDescending { it.appliedDate })
+    }
+
     fun removeApplication(c:Context,id:String){
         val a=JSONArray();applications(c).filterNot{it.id==id}.forEach{a.put(JSONObject().put("id",it.id).put("title",it.title).put("organization",it.organization).put("appliedDate",it.appliedDate).put("status",it.status).put("position",it.position).put("userId",it.userId).put("encryptedPassword",it.encryptedPassword).put("encryptedCloudCredentials",it.encryptedCloudCredentials).put("applicationId",it.applicationId).put("mobile",it.mobile))}
         write(c,APPLICATIONS,a)
+        TeletalkCloudSync.deleteApplication(c,id)
         BackupScheduler.enqueueNow(c)
     }
 }
