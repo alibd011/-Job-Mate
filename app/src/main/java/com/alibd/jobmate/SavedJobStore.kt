@@ -15,7 +15,8 @@ data class ApplicationRecord(
     val userId:String = "",
     val encryptedPassword:String = "",
     val applicationId:String = "",
-    val mobile:String = ""
+    val mobile:String = "",
+    val encryptedCloudCredentials:String = ""
 )
 
 object SavedJobStore {
@@ -48,7 +49,7 @@ object SavedJobStore {
             ApplicationRecord(
                 o.optString("id"),o.optString("title"),o.optString("organization"),o.optLong("appliedDate"),
                 o.optString("status","আবেদন করা হয়েছে"),o.optString("position"),o.optString("userId"),
-                o.optString("encryptedPassword"),o.optString("applicationId"),o.optString("mobile")
+                o.optString("encryptedPassword"),o.optString("applicationId"),o.optString("mobile"),o.optString("encryptedCloudCredentials")
             )
         }.sortedByDescending{it.appliedDate}
     }
@@ -62,22 +63,28 @@ object SavedJobStore {
         password:String="",
         applicationId:String="",
         mobile:String="",
-        appliedDate:Long=System.currentTimeMillis()
+        appliedDate:Long=System.currentTimeMillis(),
+        recoveryPassphrase:String=""
     ){
         if(title.isBlank())return
         val items=applications(c).toMutableList()
         items.add(0,ApplicationRecord(
             java.util.UUID.randomUUID().toString(),title.trim(),organization.trim(),appliedDate,status,
-            position.trim(),userId.trim(),ApplicationCredentialCrypto.encrypt(c,password),applicationId.trim(),mobile.trim()
+            position.trim(),userId.trim(),ApplicationCredentialCrypto.encrypt(c,password),applicationId.trim(),mobile.trim(),
+            if (userId.isNotBlank() || password.isNotBlank()) TeletalkCloudSync.encryptCredentials(userId.trim(), password, recoveryPassphrase) else ""
         ))
         writeApplications(c,items)
     }
-    fun updateApplication(c:Context,id:String,title:String,organization:String,status:String,position:String,userId:String,password:String,applicationId:String,mobile:String,appliedDate:Long){
+    fun updateApplication(c:Context,id:String,title:String,organization:String,status:String,position:String,userId:String,password:String,applicationId:String,mobile:String,appliedDate:Long,recoveryPassphrase:String=""){
         val items=applications(c).map { old ->
             if(old.id!=id) old else old.copy(
                 title=title.trim(),organization=organization.trim(),status=status,position=position.trim(),
                 userId=userId.trim(),
                 encryptedPassword=if(password.isBlank()) old.encryptedPassword else ApplicationCredentialCrypto.encrypt(c,password),
+                encryptedCloudCredentials=if (userId.isNotBlank() || password.isNotBlank()) {
+                    val clearPassword = if (password.isBlank()) ApplicationCredentialCrypto.decrypt(c, old.encryptedPassword) else password
+                    TeletalkCloudSync.encryptCredentials(userId.trim(), clearPassword, recoveryPassphrase)
+                } else old.encryptedCloudCredentials,
                 applicationId=applicationId.trim(),mobile=mobile.trim(),appliedDate=appliedDate
             )
         }
@@ -89,13 +96,15 @@ object SavedJobStore {
             a.put(JSONObject().put("id",it.id).put("title",it.title).put("organization",it.organization)
                 .put("appliedDate",it.appliedDate).put("status",it.status).put("position",it.position)
                 .put("userId",it.userId).put("encryptedPassword",it.encryptedPassword)
+                .put("encryptedCloudCredentials",it.encryptedCloudCredentials)
                 .put("applicationId",it.applicationId).put("mobile",it.mobile))
         }
         write(c,APPLICATIONS,a)
+        items.forEach { TeletalkCloudSync.syncApplication(c, it) }
         BackupScheduler.enqueueNow(c)
     }
     fun removeApplication(c:Context,id:String){
-        val a=JSONArray();applications(c).filterNot{it.id==id}.forEach{a.put(JSONObject().put("id",it.id).put("title",it.title).put("organization",it.organization).put("appliedDate",it.appliedDate).put("status",it.status).put("position",it.position).put("userId",it.userId).put("encryptedPassword",it.encryptedPassword).put("applicationId",it.applicationId).put("mobile",it.mobile))}
+        val a=JSONArray();applications(c).filterNot{it.id==id}.forEach{a.put(JSONObject().put("id",it.id).put("title",it.title).put("organization",it.organization).put("appliedDate",it.appliedDate).put("status",it.status).put("position",it.position).put("userId",it.userId).put("encryptedPassword",it.encryptedPassword).put("encryptedCloudCredentials",it.encryptedCloudCredentials).put("applicationId",it.applicationId).put("mobile",it.mobile))}
         write(c,APPLICATIONS,a)
         BackupScheduler.enqueueNow(c)
     }
