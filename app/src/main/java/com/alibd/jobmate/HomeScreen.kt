@@ -25,6 +25,7 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
     private var noticeErrors: List<String> = emptyList()
     private lateinit var pageContent: LinearLayout
     private lateinit var swipe: SwipeRefreshLayout
+    private var greetingTitle: TextView? = null
     private val autoRefresh = object : Runnable {
         override fun run() {
             if (!loadingNotices) refreshNotices()
@@ -40,7 +41,11 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
         val welcome = UiKit.card(context, 14).apply {
             background = UiKit.rounded(AppColors.greenLight, 16, AppColors.greenLight)
         }
-        welcome.addView(UiKit.text(context, greeting(english), 18f, AppColors.ink, true))
+        greetingTitle = UiKit.text(context, greeting(english), 18f, AppColors.ink, true).apply {
+            includeFontPadding = false
+            setPadding(0, UiKit.dp(context, 3), 0, UiKit.dp(context, 3))
+        }
+        welcome.addView(greetingTitle)
         welcome.addView(UiKit.text(
             context,
             if (english) "Start your job search and learning journey" else "আপনার চাকরি ও শেখার যাত্রা শুরু করুন",
@@ -103,10 +108,16 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
         swipe = SwipeRefreshLayout(context).apply {
             setColorSchemeColors(AppColors.green)
             setOnRefreshListener {
+                greetingTitle?.text = greeting(AppPreferences.isEnglish(context))
                 refreshNotices()
                 refreshHomeJobs(force = true)
             }
-            addView(UiKit.scroll(context, page))
+            val homeScroll = UiKit.scroll(context, page).apply {
+                isFocusable = false
+                isFocusableInTouchMode = false
+            }
+            addView(homeScroll)
+            post { homeScroll.scrollTo(0, 0) }
             setOnChildScrollUpCallback { _, _ -> page.canScrollVertically(-1) }
             addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
                 override fun onViewAttachedToWindow(v: View) {
