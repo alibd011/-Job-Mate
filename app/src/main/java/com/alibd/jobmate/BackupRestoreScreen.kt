@@ -27,8 +27,8 @@ class BackupRestoreScreen(
             14f, AppColors.ink, true))
         UiKit.addGap(status, 6)
         status.addView(UiKit.text(context,
-            if (english) "Manual ZIP backup and daily scheduled backup are available after selecting a Drive folder. Firebase sync is pending."
-            else "Drive Folder নির্বাচন করলে ZIP Backup ও দৈনিক Scheduled Backup চালু হবে। Firebase Sync পরে যোগ হবে।",
+            if (english) "ZIP backup and daily scheduled backup are available after selecting a Drive folder. Supported profile, education, saved jobs and applications also sync with Firebase."
+            else "Drive Folder নির্বাচন করলে ZIP Backup ও দৈনিক Scheduled Backup চালু হবে। Profile, Education, Saved Jobs ও Applications-এর সমর্থিত তথ্য Firebase-এও Sync হয়।",
             11f, AppColors.muted))
         page.addView(status)
         UiKit.addGap(page, 12)
