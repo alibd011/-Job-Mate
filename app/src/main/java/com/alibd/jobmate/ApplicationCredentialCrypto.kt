@@ -36,15 +36,11 @@ object ApplicationCredentialCrypto {
 
     fun encrypt(context: Context, value: String): String {
         if (value.isBlank()) return ""
-        return try {
-            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-            cipher.init(Cipher.ENCRYPT_MODE, key())
-            val encrypted = cipher.doFinal(value.toByteArray(Charsets.UTF_8))
-            Base64.encodeToString(cipher.iv, Base64.NO_WRAP) + ":" +
-                Base64.encodeToString(encrypted, Base64.NO_WRAP)
-        } catch (_: Exception) {
-            ""
-        }
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, key())
+        val encrypted = cipher.doFinal(value.toByteArray(Charsets.UTF_8))
+        return Base64.encodeToString(cipher.iv, Base64.NO_WRAP) + ":" +
+            Base64.encodeToString(encrypted, Base64.NO_WRAP)
     }
 
     fun decrypt(context: Context, value: String): String {
