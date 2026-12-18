@@ -294,27 +294,27 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
     private fun quickTile(title: String, subtitle: String, icon: String, click: () -> Unit): LinearLayout =
         UiKit.vertical(context, AppColors.white).apply {
             orientation = LinearLayout.VERTICAL
-            minimumHeight = UiKit.dp(context, 76)
-            setPadding(UiKit.dp(context, 9), UiKit.dp(context, 8), UiKit.dp(context, 8), UiKit.dp(context, 8))
-            background = UiKit.rounded(AppColors.white, UiKit.dp(context, 12), AppColors.border)
+            minimumHeight = UiKit.dp(context, 96)
+            setPadding(UiKit.dp(context, 12), UiKit.dp(context, 11), UiKit.dp(context, 11), UiKit.dp(context, 11))
+            background = UiKit.rounded(AppColors.white, UiKit.dp(context, 15), AppColors.border)
             isClickable = true
             isFocusable = true
             setOnClickListener { click() }
             val top = UiKit.horizontal(context)
-            top.addView(UiKit.text(context, icon, 15f, AppColors.green, true).apply {
+            top.addView(UiKit.text(context, icon, 18f, AppColors.green, true).apply {
                 gravity = Gravity.CENTER
                 background = UiKit.rounded(AppColors.greenLight, UiKit.dp(context, 8), AppColors.greenLight)
-            }, LinearLayout.LayoutParams(UiKit.dp(context, 28), UiKit.dp(context, 28)))
-            top.addView(UiKit.text(context, title, 11.5f, AppColors.ink, true).apply {
+            }, LinearLayout.LayoutParams(UiKit.dp(context, 34), UiKit.dp(context, 34)))
+            top.addView(UiKit.text(context, title, 13.5f, AppColors.ink, true).apply {
                 maxLines = 2
                 ellipsize = android.text.TextUtils.TruncateAt.END
                 setPadding(6, 0, 0, 0)
             }, LinearLayout.LayoutParams(0, -2, 1f))
             addView(top)
-            addView(UiKit.text(context, subtitle, 8.5f, AppColors.muted).apply {
-                maxLines = 1
+            addView(UiKit.text(context, subtitle, 9.5f, AppColors.muted).apply {
+                maxLines = 2
                 ellipsize = android.text.TextUtils.TruncateAt.END
-                setPadding(0, 4, 0, 0)
+                setPadding(0, 6, 0, 0)
             })
         }
 }
