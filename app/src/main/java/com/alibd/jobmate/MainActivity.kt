@@ -26,6 +26,7 @@ class MainActivity : Activity(), AppNavigator {
     private var toolsScreen: ToolsScreen? = null
     private var studyLearningScreen: StudyLearningScreen? = null
     private var profileMediaForm: ProfilePhotoSignatureForm? = null
+    private var authScreenShowing = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,21 +34,97 @@ class MainActivity : Activity(), AppNavigator {
         window.navigationBarColor = AppColors.white
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         if (intent.getBooleanExtra(EXTRA_OPEN_JOBS, false)) currentTab = AppTab.JOBS
-        showApp()
-        ReminderScheduler.rescheduleAll(this)
-        JobCircularNotificationScheduler.schedule(this)
-        requestNotificationPermissionIfNeeded()
+        val auth = JobMateAuth.auth(this)
+        if (auth?.currentUser == null) showLogin() else enterApp()
     }
 
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent?.getBooleanExtra(EXTRA_OPEN_JOBS, false) == true) {
+        if (!authScreenShowing && intent?.getBooleanExtra(EXTRA_OPEN_JOBS, false) == true) {
             currentTab = AppTab.JOBS
             if (::bottomNavigation.isInitialized) bottomNavigation.setSelected(AppTab.JOBS)
             renderTab()
         }
+    }
+
+
+    private fun enterApp() {
+        authScreenShowing = false
+        showApp()
+        ReminderScheduler.rescheduleAll(this)
+        JobCircularNotificationScheduler.schedule(this)
+        requestNotificationPermissionIfNeeded()
+    }
+
+    private fun showLogin() {
+        authScreenShowing = true
+        val screens = AuthScreens(this)
+        setContentView(screens.login(
+            onLogin = { email, password, remember ->
+                if (email.isBlank() || password.isBlank()) {
+                    Toast.makeText(this, "ইমেইল ও পাসওয়ার্ড লিখুন।", Toast.LENGTH_SHORT).show()
+                } else if (!email.contains("@")) {
+                    Toast.makeText(this, "মোবাইল নম্বর দিয়ে লগইন এখনো চালু হয়নি। ইমেইল ব্যবহার করুন।", Toast.LENGTH_LONG).show()
+                } else {
+                    val auth = JobMateAuth.auth(this)
+                    if (auth == null) JobMateAuth.unavailable(this)
+                    else auth.signInWithEmailAndPassword(email, password).addOnCompleteListener(this) { task ->
+                        if (task.isSuccessful) {
+                            getSharedPreferences("jobmate_auth", MODE_PRIVATE).edit()
+                                .putString("remembered_email", if (remember) email else "").apply()
+                            enterApp()
+                        } else Toast.makeText(this, "লগইন হয়নি। ইমেইল ও পাসওয়ার্ড যাচাই করুন।", Toast.LENGTH_LONG).show()
+                    }
+                }
+            },
+            onCreate = { showCreateAccount() },
+            onForgot = { email ->
+                if (!email.contains("@")) Toast.makeText(this, "পাসওয়ার্ড রিসেটের জন্য ইমেইল লিখুন।", Toast.LENGTH_SHORT).show()
+                else {
+                    val auth = JobMateAuth.auth(this)
+                    if (auth == null) JobMateAuth.unavailable(this)
+                    else auth.sendPasswordResetEmail(email).addOnCompleteListener(this) { task ->
+                        Toast.makeText(this, if (task.isSuccessful) "রিসেট লিংক ইমেইলে পাঠানো হয়েছে।" else "রিসেট করা যায়নি।", Toast.LENGTH_LONG).show()
+                    }
+                }
+            },
+            onGoogle = { JobMateAuth.unavailable(this) }
+        ))
+    }
+
+    private fun showCreateAccount() {
+        authScreenShowing = true
+        val screens = AuthScreens(this)
+        setContentView(screens.createAccount(
+            onCreate = { name, email, password, confirm ->
+                when {
+                    name.isBlank() || email.isBlank() || password.isBlank() || confirm.isBlank() ->
+                        Toast.makeText(this, "সব তথ্য পূরণ করুন।", Toast.LENGTH_SHORT).show()
+                    !email.contains("@") ->
+                        Toast.makeText(this, "অ্যাকাউন্ট তৈরির জন্য ইমেইল ব্যবহার করুন।", Toast.LENGTH_SHORT).show()
+                    password.length < 6 ->
+                        Toast.makeText(this, "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।", Toast.LENGTH_SHORT).show()
+                    password != confirm ->
+                        Toast.makeText(this, "দুইটি পাসওয়ার্ড মিলছে না।", Toast.LENGTH_SHORT).show()
+                    else -> {
+                        val auth = JobMateAuth.auth(this)
+                        if (auth == null) JobMateAuth.unavailable(this)
+                        else auth.createUserWithEmailAndPassword(email, password).addOnCompleteListener(this) { task ->
+                            if (task.isSuccessful) {
+                                getSharedPreferences("jobmate_auth", MODE_PRIVATE).edit().putString("display_name", name).apply()
+                                task.result?.user?.sendEmailVerification()
+                                Toast.makeText(this, "অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল যাচাই করুন।", Toast.LENGTH_LONG).show()
+                                enterApp()
+                            } else Toast.makeText(this, "অ্যাকাউন্ট তৈরি হয়নি। তথ্য যাচাই করুন।", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+            },
+            onLogin = { showLogin() },
+            onGoogle = { JobMateAuth.unavailable(this) }
+        ))
     }
 
     private fun requestNotificationPermissionIfNeeded() {
