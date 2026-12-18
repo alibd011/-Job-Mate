@@ -16,7 +16,7 @@ object PersonalInformationStore {
     private const val KEY_DATA = "personal_information"
     private const val KEY_ALIAS = "jobmate_personal_information_key"
 
-    fun save(context: Context, info: PersonalInformation) {
+    fun save(context: Context, info: PersonalInformation, syncCloud: Boolean = true) {
         val json = JSONObject().apply {
             put("fullNameEnglish", info.fullNameEnglish)
             put("fullNameBangla", info.fullNameBangla)
@@ -40,7 +40,7 @@ object PersonalInformationStore {
         val encoded = Base64.encodeToString(packed, Base64.NO_WRAP)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putString(KEY_DATA, encoded).apply()
-        ProfileCloudSync.savePersonal(context, info)
+        if (syncCloud) ProfileCloudSync.savePersonal(context, info)
     }
 
     fun get(context: Context): PersonalInformation {
