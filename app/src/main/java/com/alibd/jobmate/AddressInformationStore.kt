@@ -15,6 +15,7 @@ object AddressInformationStore {
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putString(KEY, json.toString()).apply()
+        ProfileCloudSync.saveAddress(info)
     }
 
     fun get(context: Context): AddressInformation {
