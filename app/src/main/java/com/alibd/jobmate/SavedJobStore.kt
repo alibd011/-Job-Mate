@@ -71,6 +71,7 @@ object SavedJobStore {
             position.trim(),userId.trim(),ApplicationCredentialCrypto.encrypt(c,password),applicationId.trim(),mobile.trim()
         ))
         writeApplications(c,items)
+        BackupScheduler.enqueueNow(c)
     }
     fun updateApplication(c:Context,id:String,title:String,organization:String,status:String,position:String,userId:String,password:String,applicationId:String,mobile:String,appliedDate:Long){
         val items=applications(c).map { old ->
@@ -82,6 +83,7 @@ object SavedJobStore {
             )
         }
         writeApplications(c,items)
+        BackupScheduler.enqueueNow(c)
     }
     private fun writeApplications(c:Context,items:List<ApplicationRecord>){
         val a=JSONArray()
@@ -92,9 +94,11 @@ object SavedJobStore {
                 .put("applicationId",it.applicationId).put("mobile",it.mobile))
         }
         write(c,APPLICATIONS,a)
+        BackupScheduler.enqueueNow(c)
     }
     fun removeApplication(c:Context,id:String){
         val a=JSONArray();applications(c).filterNot{it.id==id}.forEach{a.put(JSONObject().put("id",it.id).put("title",it.title).put("organization",it.organization).put("appliedDate",it.appliedDate).put("status",it.status).put("position",it.position).put("userId",it.userId).put("encryptedPassword",it.encryptedPassword).put("applicationId",it.applicationId).put("mobile",it.mobile))}
         write(c,APPLICATIONS,a)
+        BackupScheduler.enqueueNow(c)
     }
 }
