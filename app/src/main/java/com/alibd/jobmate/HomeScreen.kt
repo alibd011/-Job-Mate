@@ -235,7 +235,7 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
         if (old != null) pageContent.removeView(old)
         val block = UiKit.vertical(context).apply { tag = "home_notice_content" }
         val saved = SavedPostStore.all(context)
-        val matched = NoticeRepository.matching(notices, saved).take(3)
+        val matched = NoticeRepository.matching(notices, saved)
         if (matched.isEmpty()) {
             val empty = UiKit.card(context, 11)
             val title = when {
