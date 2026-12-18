@@ -23,3 +23,5 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew :app:signingReport --no-daemon
+
+# Trigger SHA-1 workflow on update.
