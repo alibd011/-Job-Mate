@@ -256,26 +256,63 @@ class SavedScreen(private val context: Context, private val nav: AppNavigator) {
                 if(position.text.isNullOrBlank()){position.error="পদের নাম লিখুন";valid=false}
                 if(!valid)return@setOnClickListener
                 val applied=calendar.timeInMillis
-                try {
-                    if(existing==null){
-                        SavedJobStore.addApplication(
-                            context,title.text.toString(),organization.text.toString(),spinner.selectedItem.toString(),
-                            position.text.toString(),userId.text.toString(),password.text.toString(),
-                            applicationId.text.toString(),mobile.text.toString(),applied
-                        )
-                    }else{
-                        SavedJobStore.updateApplication(
-                            context,existing.id,title.text.toString(),organization.text.toString(),spinner.selectedItem.toString(),
-                            position.text.toString(),userId.text.toString(),password.text.toString(),
-                            applicationId.text.toString(),mobile.text.toString(),applied
-                        )
+                fun persistApplication(recoveryPassphrase:String) {
+                    try {
+                        if(existing==null){
+                            SavedJobStore.addApplication(
+                                context,title.text.toString(),organization.text.toString(),spinner.selectedItem.toString(),
+                                position.text.toString(),userId.text.toString(),password.text.toString(),
+                                applicationId.text.toString(),mobile.text.toString(),applied,recoveryPassphrase
+                            )
+                        }else{
+                            SavedJobStore.updateApplication(
+                                context,existing.id,title.text.toString(),organization.text.toString(),spinner.selectedItem.toString(),
+                                position.text.toString(),userId.text.toString(),password.text.toString(),
+                                applicationId.text.toString(),mobile.text.toString(),applied,recoveryPassphrase
+                            )
+                        }
+                        renderContent()
+                        dialog.dismiss()
+                    } catch (_: Exception) {
+                        password.error = "তথ্য নিরাপদে এনক্রিপ্ট করা যায়নি। আবার চেষ্টা করুন।"
+                        Toast.makeText(context,"Teletalk তথ্য এনক্রিপশন ব্যর্থ হয়েছে; সংরক্ষণ হয়নি।",Toast.LENGTH_LONG).show()
                     }
-                    renderContent()
-                    dialog.dismiss()
-                } catch (_: Exception) {
-                    password.error = "Password নিরাপদে সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।"
-                    Toast.makeText(context,"Password এনক্রিপশন ব্যর্থ হয়েছে; তথ্য সংরক্ষণ হয়নি।",Toast.LENGTH_LONG).show()
                 }
+                if (userId.text.isNotBlank() || password.text.isNotBlank()) {
+                    val phrase = EditText(context).apply {
+                        hint = "Recovery Passphrase (কমপক্ষে ১২ অক্ষর)"
+                        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+                    }
+                    val confirm = EditText(context).apply {
+                        hint = "আবার Recovery Passphrase লিখুন"
+                        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+                    }
+                    val phraseBox = UiKit.vertical(context).apply {
+                        setPadding(UiKit.dp(context,18),UiKit.dp(context,8),UiKit.dp(context,18),UiKit.dp(context,8))
+                        addView(phrase,LinearLayout.LayoutParams(-1,UiKit.dp(context,52)))
+                        addView(confirm,LinearLayout.LayoutParams(-1,UiKit.dp(context,52)))
+                    }
+                    AlertDialog.Builder(context)
+                        .setTitle("Teletalk Recovery Passphrase")
+                        .setMessage("এই Passphrase মনে রাখুন। অন্য ফোনে Teletalk ID ও Password খুলতে এটি লাগবে। এটি Job Mate বা Firebase-এ সংরক্ষণ করা হবে না।")
+                        .setView(phraseBox)
+                        .setNegativeButton("বাতিল",null)
+                        .setPositiveButton("নিরাপদে সংরক্ষণ",null)
+                        .create().also { phraseDialog ->
+                            phraseDialog.setOnShowListener {
+                                phraseDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                                    val first = phrase.text.toString()
+                                    if (first.length < 12) phrase.error = "কমপক্ষে ১২ অক্ষর দিন"
+                                    else if (first != confirm.text.toString()) confirm.error = "Passphrase মিলছে না"
+                                    else {
+                                        persistApplication(first)
+                                        phraseDialog.dismiss()
+                                    }
+                                }
+                            }
+                            phraseDialog.show()
+                        }
+                } else persistApplication("")
             }
         }
         dialog.show()
