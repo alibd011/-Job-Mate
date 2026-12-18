@@ -5,7 +5,18 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 data class SavedJobRecord(val id:String,val title:String,val organization:String,val url:String,val applyUrl:String,val deadline:Long?)
-data class ApplicationRecord(val id:String,val title:String,val organization:String,val appliedDate:Long,val status:String)
+data class ApplicationRecord(
+    val id:String,
+    val title:String,
+    val organization:String,
+    val appliedDate:Long,
+    val status:String,
+    val position:String = "",
+    val userId:String = "",
+    val encryptedPassword:String = "",
+    val applicationId:String = "",
+    val mobile:String = ""
+)
 
 object SavedJobStore {
     private const val PREFS="job_mate_saved_data"
@@ -34,18 +45,56 @@ object SavedJobStore {
     fun applications(c:Context):List<ApplicationRecord>{
         val a=read(c,APPLICATIONS)
         return (0 until a.length()).mapNotNull{i->val o=a.optJSONObject(i)?:return@mapNotNull null
-            ApplicationRecord(o.optString("id"),o.optString("title"),o.optString("organization"),o.optLong("appliedDate"),o.optString("status","আবেদন করা হয়েছে"))
+            ApplicationRecord(
+                o.optString("id"),o.optString("title"),o.optString("organization"),o.optLong("appliedDate"),
+                o.optString("status","আবেদন করা হয়েছে"),o.optString("position"),o.optString("userId"),
+                o.optString("encryptedPassword"),o.optString("applicationId"),o.optString("mobile")
+            )
         }.sortedByDescending{it.appliedDate}
     }
-    fun addApplication(c:Context,title:String,organization:String,status:String="আবেদন করা হয়েছে"){
+    fun addApplication(
+        c:Context,
+        title:String,
+        organization:String,
+        status:String="আবেদন করা হয়েছে",
+        position:String="",
+        userId:String="",
+        password:String="",
+        applicationId:String="",
+        mobile:String="",
+        appliedDate:Long=System.currentTimeMillis()
+    ){
         if(title.isBlank())return
         val items=applications(c).toMutableList()
-        items.add(0,ApplicationRecord(java.util.UUID.randomUUID().toString(),title.trim(),organization.trim(),System.currentTimeMillis(),status))
-        val a=JSONArray();items.forEach{a.put(JSONObject().put("id",it.id).put("title",it.title).put("organization",it.organization).put("appliedDate",it.appliedDate).put("status",it.status))}
+        items.add(0,ApplicationRecord(
+            java.util.UUID.randomUUID().toString(),title.trim(),organization.trim(),appliedDate,status,
+            position.trim(),userId.trim(),ApplicationCredentialCrypto.encrypt(c,password),applicationId.trim(),mobile.trim()
+        ))
+        writeApplications(c,items)
+    }
+    fun updateApplication(c:Context,id:String,title:String,organization:String,status:String,position:String,userId:String,password:String,applicationId:String,mobile:String,appliedDate:Long){
+        val items=applications(c).map { old ->
+            if(old.id!=id) old else old.copy(
+                title=title.trim(),organization=organization.trim(),status=status,position=position.trim(),
+                userId=userId.trim(),
+                encryptedPassword=if(password.isBlank()) old.encryptedPassword else ApplicationCredentialCrypto.encrypt(c,password),
+                applicationId=applicationId.trim(),mobile=mobile.trim(),appliedDate=appliedDate
+            )
+        }
+        writeApplications(c,items)
+    }
+    private fun writeApplications(c:Context,items:List<ApplicationRecord>){
+        val a=JSONArray()
+        items.forEach{
+            a.put(JSONObject().put("id",it.id).put("title",it.title).put("organization",it.organization)
+                .put("appliedDate",it.appliedDate).put("status",it.status).put("position",it.position)
+                .put("userId",it.userId).put("encryptedPassword",it.encryptedPassword)
+                .put("applicationId",it.applicationId).put("mobile",it.mobile))
+        }
         write(c,APPLICATIONS,a)
     }
     fun removeApplication(c:Context,id:String){
-        val a=JSONArray();applications(c).filterNot{it.id==id}.forEach{a.put(JSONObject().put("id",it.id).put("title",it.title).put("organization",it.organization).put("appliedDate",it.appliedDate).put("status",it.status))}
+        val a=JSONArray();applications(c).filterNot{it.id==id}.forEach{a.put(JSONObject().put("id",it.id).put("title",it.title).put("organization",it.organization).put("appliedDate",it.appliedDate).put("status",it.status).put("position",it.position).put("userId",it.userId).put("encryptedPassword",it.encryptedPassword).put("applicationId",it.applicationId).put("mobile",it.mobile))}
         write(c,APPLICATIONS,a)
     }
 }
