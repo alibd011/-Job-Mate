@@ -40,10 +40,26 @@ object SavedJobStore {
         if(items.any{it.id==j.url}){persistSaved(c,items.filterNot{it.id==j.url});return false}
         items.add(0,SavedJobRecord(j.url,j.title,j.organization,j.url,j.applyUrl,j.endDate));persistSaved(c,items);return true
     }
-    fun removeSaved(c:Context,id:String){persistSaved(c,saved(c).filterNot{it.id==id})}
-    private fun persistSaved(c:Context,items:List<SavedJobRecord>){
-        val a=JSONArray();items.forEach{a.put(JSONObject().put("id",it.id).put("title",it.title).put("organization",it.organization).put("url",it.url).put("applyUrl",it.applyUrl).put("deadline",it.deadline?:JSONObject.NULL))}
+    fun removeSaved(c:Context,id:String){
+        persistSaved(c,saved(c).filterNot{it.id==id})
+        TeletalkCloudSync.deleteSavedJob(id)
+    }
+    private fun persistSaved(c:Context,items:List<SavedJobRecord>,syncCloud:Boolean=true){
+        val a=JSONArray()
+        items.forEach { job ->
+            a.put(JSONObject().put("id",job.id).put("title",job.title).put("organization",job.organization)
+                .put("url",job.url).put("applyUrl",job.applyUrl).put("deadline",job.deadline?:JSONObject.NULL))
+            if(syncCloud) TeletalkCloudSync.syncSavedJob(job)
+        }
         write(c,SAVED,a)
+        if(syncCloud) BackupScheduler.enqueueNow(c)
+    }
+
+    fun mergeCloudSavedJobs(c:Context,cloud:List<SavedJobRecord>){
+        if(cloud.isEmpty()) return
+        val merged=saved(c).associateBy{it.id}.toMutableMap()
+        cloud.forEach { remote -> if(!merged.containsKey(remote.id)) merged[remote.id]=remote }
+        persistSaved(c,merged.values.toList(),syncCloud=false)
     }
     fun applications(c:Context):List<ApplicationRecord>{
         val a=read(c,APPLICATIONS)
