@@ -1,6 +1,13 @@
 package com.alibd.jobmate
 
 import android.app.AlertDialog
+import android.text.InputType
+import java.util.Calendar
+import android.widget.ScrollView
+import android.view.ViewGroup
+import android.widget.Spinner
+import android.widget.ArrayAdapter
+import android.app.DatePickerDialog
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -107,6 +114,13 @@ class SavedScreen(private val context: Context, private val nav: AppNavigator) {
             heading.addView(UiKit.text(context,"আমার আবেদনের তালিকা",15f,AppColors.ink,true),LinearLayout.LayoutParams(0,-2,1f))
             heading.addView(UiKit.text(context,"${apps.size} আবেদন",11f,AppColors.green,true))
             content.addView(heading);UiKit.addGap(content,11)
+            val add=UiKit.text(context,"＋  আবেদন যোগ করুন",13f,AppColors.white,true).apply{
+                gravity=Gravity.CENTER
+                setPadding(UiKit.dp(context,12),UiKit.dp(context,12),UiKit.dp(context,12),UiKit.dp(context,12))
+                background=UiKit.rounded(AppColors.green,13,AppColors.green)
+                setOnClickListener{showAddApplicationDialog()}
+            }
+            content.addView(add);UiKit.addGap(content,10)
             if(apps.isEmpty()){
                 val card=UiKit.vertical(context,AppColors.white).apply{
                     gravity=Gravity.CENTER
@@ -116,41 +130,40 @@ class SavedScreen(private val context: Context, private val nav: AppNavigator) {
                 card.addView(UiKit.text(context,"▣",30f,AppColors.muted,true).apply{gravity=Gravity.CENTER})
                 UiKit.addGap(card,8)
                 card.addView(UiKit.text(context,"এখনো কোনো আবেদন যোগ করা হয়নি",15f,AppColors.ink,true).apply{gravity=Gravity.CENTER})
-                card.addView(UiKit.text(context,"চাকরিতে আবেদন করার পর এখানে আবেদনের তথ্য সংরক্ষণ করতে পারবে।",11f,AppColors.muted).apply{
+                card.addView(UiKit.text(context,"চাকরিতে আবেদন করার পর এখানে আবেদনের তথ্য সংরক্ষণ করতে পারবেন।",11f,AppColors.muted).apply{
                     gravity=Gravity.CENTER
-                    setPadding(0,UiKit.dp(context,7),0,UiKit.dp(context,14))
+                    setPadding(0,UiKit.dp(context,7),0,0)
                 })
-                val add=UiKit.text(context,"＋  আবেদন যোগ করুন",14f,AppColors.white,true).apply{
-                    gravity=Gravity.CENTER
-                    setPadding(UiKit.dp(context,12),UiKit.dp(context,13),UiKit.dp(context,12),UiKit.dp(context,13))
-                    background=UiKit.rounded(AppColors.green,13,AppColors.green)
-                    setOnClickListener{showAddApplicationDialog()}
-                }
-                card.addView(add,LinearLayout.LayoutParams(-1,-2))
                 content.addView(card)
             }else{
-                val add=UiKit.text(context,"＋  আবেদন যোগ করুন",13f,AppColors.white,true).apply{
-                    gravity=Gravity.CENTER
-                    setPadding(UiKit.dp(context,12),UiKit.dp(context,11),UiKit.dp(context,12),UiKit.dp(context,11))
-                    background=UiKit.rounded(AppColors.green,12,AppColors.green)
-                    setOnClickListener{showAddApplicationDialog()}
-                }
-                content.addView(add);UiKit.addGap(content,10)
                 apps.forEach{app->
                     val card=UiKit.vertical(context,AppColors.white).apply{
                         setPadding(UiKit.dp(context,13),UiKit.dp(context,12),UiKit.dp(context,13),UiKit.dp(context,12))
                         background=UiKit.rounded(AppColors.white,16,AppColors.border)
+                        elevation=UiKit.dp(context,1).toFloat()
                     }
                     card.addView(UiKit.text(context,app.title,14f,AppColors.ink,true))
                     if(app.organization.isNotBlank())card.addView(UiKit.text(context,app.organization,11f,AppColors.muted))
+                    if(app.position.isNotBlank())card.addView(UiKit.text(context,"পদ: "+app.position,11f,AppColors.ink))
                     UiKit.addGap(card,5)
                     card.addView(UiKit.text(context,"আবেদনের তারিখ: "+SimpleDateFormat("dd-MM-yyyy",Locale.getDefault()).format(Date(app.appliedDate)),10f,AppColors.muted))
                     card.addView(UiKit.text(context,"অবস্থা: "+app.status,11f,AppColors.green,true))
-                    card.addView(UiKit.text(context,"মুছে ফেলুন",10f,AppColors.orange,true).apply{
-                        gravity=Gravity.END
-                        setPadding(0,UiKit.dp(context,8),0,0)
-                        setOnClickListener{SavedJobStore.removeApplication(context,app.id);renderContent()}
+                    if(app.applicationId.isNotBlank())card.addView(UiKit.text(context,"Application ID: "+app.applicationId,10f,AppColors.muted))
+                    val actions=UiKit.horizontal(context).apply{gravity=Gravity.CENTER_VERTICAL}
+                    actions.addView(UiKit.text(context,"সম্পাদনা",11f,AppColors.green,true).apply{
+                        setPadding(0,UiKit.dp(context,9),UiKit.dp(context,18),0)
+                        setOnClickListener{showAddApplicationDialog(app)}
+                    },LinearLayout.LayoutParams(0,-2,1f))
+                    actions.addView(UiKit.text(context,"মুছে ফেলুন",10f,AppColors.orange,true).apply{
+                        setPadding(0,UiKit.dp(context,9),0,0)
+                        setOnClickListener{
+                            AlertDialog.Builder(context).setMessage("এই আবেদনের তথ্য মুছে ফেলবেন?")
+                                .setNegativeButton("না",null)
+                                .setPositiveButton("হ্যাঁ"){_,_->SavedJobStore.removeApplication(context,app.id);renderContent()}
+                                .show()
+                        }
                     })
+                    card.addView(actions)
                     content.addView(card);UiKit.addGap(content,9)
                 }
             }
@@ -176,17 +189,91 @@ class SavedScreen(private val context: Context, private val nav: AppNavigator) {
         content.addView(card)
     }
 
-    private fun showAddApplicationDialog(){
-        val box=UiKit.vertical(context)
-        val title=EditText(context).apply{hint="পদের নাম *";setSingleLine(true)}
-        val organization=EditText(context).apply{hint="প্রতিষ্ঠানের নাম";setSingleLine(true)}
-        box.addView(title);box.addView(organization)
-        AlertDialog.Builder(context).setTitle("আবেদনের তথ্য যোগ করুন").setView(box)
+    private fun showAddApplicationDialog(existing:ApplicationRecord?=null){
+        val scroll=android.widget.ScrollView(context).apply{isFillViewport=false}
+        val box=UiKit.vertical(context).apply{
+            setPadding(UiKit.dp(context,16),UiKit.dp(context,6),UiKit.dp(context,16),UiKit.dp(context,14))
+        }
+        scroll.addView(box)
+        fun label(value:String){
+            box.addView(UiKit.text(context,value,12f,AppColors.ink,true).apply{
+                setPadding(0,UiKit.dp(context,8),0,UiKit.dp(context,4))
+            })
+        }
+        fun field(hint:String,value:String="",type:Int=InputType.TYPE_CLASS_TEXT):EditText{
+            return EditText(context).apply{
+                this.hint=hint
+                setText(value)
+                textSize=14f
+                inputType=type
+                setSingleLine(true)
+                setPadding(UiKit.dp(context,12),UiKit.dp(context,10),UiKit.dp(context,12),UiKit.dp(context,10))
+                background=UiKit.rounded(AppColors.white,10,AppColors.border)
+            }.also{box.addView(it,LinearLayout.LayoutParams(-1,UiKit.dp(context,48)))}
+        }
+        label("চাকরির তথ্য")
+        val organization=field("প্রতিষ্ঠানের নাম *",existing?.organization.orEmpty())
+        val title=field("নিয়োগ বিজ্ঞপ্তি / চাকরির নাম *",existing?.title.orEmpty())
+        val position=field("পদের নাম *",existing?.position.orEmpty())
+        label("আবেদনের অ্যাকাউন্ট তথ্য")
+        val userId=field("Teletalk User ID",existing?.userId.orEmpty())
+        val password=field("Password (ফাঁকা রাখলে আগেরটি থাকবে)","",InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        val applicationId=field("Application ID",existing?.applicationId.orEmpty())
+        label("আবেদনের অবস্থা")
+        val statuses=listOf("আবেদন সম্পন্ন","প্রক্রিয়াধীন","ফি জমা বাকি","অনুমোদিত","বাতিল")
+        val spinner=Spinner(context).apply{
+            adapter=ArrayAdapter(context,android.R.layout.simple_spinner_dropdown_item,statuses)
+            setSelection(statuses.indexOf(existing?.status).takeIf{it>=0}?:0)
+        }
+        box.addView(spinner,LinearLayout.LayoutParams(-1,UiKit.dp(context,48)))
+        val calendar=Calendar.getInstance().apply{timeInMillis=existing?.appliedDate?:System.currentTimeMillis()}
+        val dateButton=UiKit.text(context,"তারিখ: "+SimpleDateFormat("dd-MM-yyyy",Locale.getDefault()).format(calendar.time),13f,AppColors.green,true).apply{
+            setPadding(UiKit.dp(context,12),UiKit.dp(context,12),UiKit.dp(context,12),UiKit.dp(context,12))
+            background=UiKit.rounded(AppColors.primaryLight,10,AppColors.border)
+            setOnClickListener{
+                DatePickerDialog(context,{_,year,month,day->
+                    calendar.set(year,month,day,12,0,0);calendar.set(Calendar.MILLISECOND,0)
+                    text="তারিখ: "+SimpleDateFormat("dd-MM-yyyy",Locale.getDefault()).format(calendar.time)
+                },calendar.get(Calendar.YEAR),calendar.get(Calendar.MONTH),calendar.get(Calendar.DAY_OF_MONTH)).show()
+            }
+        }
+        UiKit.addGap(box,8);box.addView(dateButton,LinearLayout.LayoutParams(-1,-2))
+        label("মোবাইল নম্বর")
+        val mobile=field("মোবাইল নম্বর",existing?.mobile.orEmpty(),InputType.TYPE_CLASS_PHONE)
+        UiKit.addGap(box,8)
+        box.addView(UiKit.text(context,"🔒 Teletalk Password ফোনে Android Keystore দিয়ে এনক্রিপ্ট করে সংরক্ষণ করা হবে; Cloud-এ পাঠানো হবে না।",10.5f,AppColors.muted))
+        val dialog=AlertDialog.Builder(context)
+            .setTitle(if(existing==null)"আবেদনের তথ্য যোগ করুন" else "আবেদনের তথ্য সম্পাদনা")
+            .setView(scroll)
             .setNegativeButton("বাতিল",null)
-            .setPositiveButton("সংরক্ষণ"){_,_->
-                if(title.text.toString().isBlank())Toast.makeText(context,"পদের নাম লিখুন",Toast.LENGTH_SHORT).show()
-                else{SavedJobStore.addApplication(context,title.text.toString(),organization.text.toString());renderContent()}
-            }.show()
+            .setPositiveButton("সংরক্ষণ",null)
+            .create()
+        dialog.setOnShowListener{
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{
+                var valid=true
+                if(organization.text.isNullOrBlank()){organization.error="প্রতিষ্ঠানের নাম লিখুন";valid=false}
+                if(title.text.isNullOrBlank()){title.error="নিয়োগ বিজ্ঞপ্তির নাম লিখুন";valid=false}
+                if(position.text.isNullOrBlank()){position.error="পদের নাম লিখুন";valid=false}
+                if(!valid)return@setOnClickListener
+                val applied=calendar.timeInMillis
+                if(existing==null){
+                    SavedJobStore.addApplication(
+                        context,title.text.toString(),organization.text.toString(),spinner.selectedItem.toString(),
+                        position.text.toString(),userId.text.toString(),password.text.toString(),
+                        applicationId.text.toString(),mobile.text.toString(),applied
+                    )
+                }else{
+                    SavedJobStore.updateApplication(
+                        context,existing.id,title.text.toString(),organization.text.toString(),spinner.selectedItem.toString(),
+                        position.text.toString(),userId.text.toString(),password.text.toString(),
+                        applicationId.text.toString(),mobile.text.toString(),applied
+                    )
+                }
+                renderContent()
+                dialog.dismiss()
+            }
+        }
+        dialog.show()
     }
 
     private fun openUrl(url:String){
