@@ -49,6 +49,24 @@ object ProfileCloudSync {
         document()?.set(mapOf("address" to json.toString()), SetOptions.merge())
     }
 
+    fun saveEducation(records: List<EducationRecord>) {
+        val array = org.json.JSONArray()
+        records.forEach { record ->
+            array.put(JSONObject().apply {
+                put("degree", record.degree)
+                put("group", record.group)
+                put("board", record.board)
+                put("year", record.passingYear)
+                put("resultType", record.resultType)
+                put("result", record.result)
+                put("roll", record.roll)
+                put("registration", record.registration)
+                put("institute", record.institute)
+            })
+        }
+        document()?.set(mapOf("education" to array.toString()), SetOptions.merge())
+    }
+
     fun restore(context: Context) {
         val ref = document() ?: return
         ref.get().addOnSuccessListener { snapshot ->
@@ -74,6 +92,20 @@ object ProfileCloudSync {
                     ContactInformationStore.save(context, ContactInformation(
                         j.optString("mobileNumber"), j.optString("emailAddress")
                     ))
+                }
+                snapshot.getString("education")?.let { raw ->
+                    val array = org.json.JSONArray(raw)
+                    val records = MutableList(array.length()) { index ->
+                        val item = array.getJSONObject(index)
+                        EducationRecord(
+                            item.optString("degree"), item.optString("group"),
+                            item.optString("board"), item.optString("year"),
+                            item.optString("resultType"), item.optString("result"),
+                            item.optString("roll"), item.optString("registration"),
+                            item.optString("institute")
+                        )
+                    }
+                    EducationStore.save(context, records, syncCloud = false)
                 }
                 snapshot.getString("address")?.let { raw ->
                     val j = JSONObject(raw)
