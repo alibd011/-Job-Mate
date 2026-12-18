@@ -25,6 +25,8 @@ object SavedJobStore {
     private const val APPLICATIONS="my_applications"
     private fun read(c:Context,key:String)=try { JSONArray(c.getSharedPreferences(PREFS,0).getString(key,"[]")) } catch(_:Exception){JSONArray()}
     private fun write(c:Context,key:String,a:JSONArray){c.getSharedPreferences(PREFS,0).edit().putString(key,a.toString()).apply()}
+    private fun decodeLocalUserId(c:Context, stored:String):String =
+        if (stored.contains(":")) ApplicationCredentialCrypto.decrypt(c, stored) else stored
 
     fun saved(c:Context):List<SavedJobRecord>{
         val a=read(c,SAVED)
@@ -48,7 +50,7 @@ object SavedJobStore {
         return (0 until a.length()).mapNotNull{i->val o=a.optJSONObject(i)?:return@mapNotNull null
             ApplicationRecord(
                 o.optString("id"),o.optString("title"),o.optString("organization"),o.optLong("appliedDate"),
-                o.optString("status","আবেদন করা হয়েছে"),o.optString("position"),o.optString("userId"),
+                o.optString("status","আবেদন করা হয়েছে"),o.optString("position"),decodeLocalUserId(c,o.optString("userId")),
                 o.optString("encryptedPassword"),o.optString("applicationId"),o.optString("mobile"),o.optString("encryptedCloudCredentials")
             )
         }.sortedByDescending{it.appliedDate}
@@ -95,7 +97,7 @@ object SavedJobStore {
         items.forEach{
             a.put(JSONObject().put("id",it.id).put("title",it.title).put("organization",it.organization)
                 .put("appliedDate",it.appliedDate).put("status",it.status).put("position",it.position)
-                .put("userId",it.userId).put("encryptedPassword",it.encryptedPassword)
+                .put("userId",ApplicationCredentialCrypto.encrypt(c,it.userId)).put("encryptedPassword",it.encryptedPassword)
                 .put("encryptedCloudCredentials",it.encryptedCloudCredentials)
                 .put("applicationId",it.applicationId).put("mobile",it.mobile))
         }
