@@ -149,6 +149,42 @@ class SavedScreen(private val context: Context, private val nav: AppNavigator) {
                     card.addView(UiKit.text(context,"আবেদনের তারিখ: "+SimpleDateFormat("dd-MM-yyyy",Locale.getDefault()).format(Date(app.appliedDate)),10f,AppColors.muted))
                     card.addView(UiKit.text(context,"অবস্থা: "+app.status,11f,AppColors.green,true))
                     if(app.applicationId.isNotBlank())card.addView(UiKit.text(context,"Application ID: "+app.applicationId,10f,AppColors.muted))
+                    if(app.encryptedCloudCredentials.isNotBlank()) {
+                        card.addView(UiKit.text(context,"🔐  Teletalk ID ও Password দেখুন",11f,AppColors.green,true).apply {
+                            setPadding(0,UiKit.dp(context,9),0,UiKit.dp(context,5))
+                            setOnClickListener {
+                                val passphrase = EditText(context).apply {
+                                    hint = "Recovery Passphrase লিখুন"
+                                    inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+                                }
+                                val unlock = AlertDialog.Builder(context)
+                                    .setTitle("Teletalk তথ্য আনলক")
+                                    .setMessage("যে Recovery Passphrase দিয়ে তথ্য এনক্রিপ্ট করেছিলেন সেটি লিখুন।")
+                                    .setView(passphrase)
+                                    .setNegativeButton("বাতিল",null)
+                                    .setPositiveButton("দেখুন",null)
+                                    .create()
+                                unlock.setOnShowListener {
+                                    unlock.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                                        try {
+                                            val credentials = TeletalkCloudSync.decryptCredentials(
+                                                app.encryptedCloudCredentials, passphrase.text.toString()
+                                            )
+                                            AlertDialog.Builder(context)
+                                                .setTitle("Teletalk Login তথ্য")
+                                                .setMessage("User ID: ${credentials.first}\nPassword: ${credentials.second}")
+                                                .setPositiveButton("বন্ধ",null)
+                                                .show()
+                                            unlock.dismiss()
+                                        } catch (_: Exception) {
+                                            passphrase.error = "Recovery Passphrase সঠিক নয়"
+                                        }
+                                    }
+                                }
+                                unlock.show()
+                            }
+                        })
+                    }
                     val actions=UiKit.horizontal(context).apply{gravity=Gravity.CENTER_VERTICAL}
                     actions.addView(UiKit.text(context,"সম্পাদনা",11f,AppColors.green,true).apply{
                         setPadding(0,UiKit.dp(context,9),UiKit.dp(context,18),0)
