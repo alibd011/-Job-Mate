@@ -24,7 +24,7 @@ object EducationStore {
         }
     }
 
-    fun save(context: Context, records: List<EducationRecord>) {
+    fun save(context: Context, records: List<EducationRecord>, syncCloud: Boolean = true) {
         val array = JSONArray()
         records.forEach { record ->
             array.put(JSONObject().apply {
@@ -40,6 +40,7 @@ object EducationStore {
             })
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putString(KEY_RECORDS, array.toString()).apply()
+             .edit().putString(KEY_RECORDS, array.toString()).apply()
+        if (syncCloud) ProfileCloudSync.saveEducation(records)
     }
 }
