@@ -81,6 +81,7 @@ class MainActivity : Activity(), AppNavigator {
                         if (task.isSuccessful) {
                             getSharedPreferences("jobmate_auth", MODE_PRIVATE).edit()
                                 .putString("remembered_email", if (remember) email else "").apply()
+                            JobMateAuth.saveBasicProfile(this)
                             enterApp()
                         } else Toast.makeText(this, "লগইন হয়নি। ইমেইল ও পাসওয়ার্ড যাচাই করুন।", Toast.LENGTH_LONG).show()
                     }
@@ -121,7 +122,13 @@ class MainActivity : Activity(), AppNavigator {
                         else auth.createUserWithEmailAndPassword(email, password).addOnCompleteListener(this) { task ->
                             if (task.isSuccessful) {
                                 getSharedPreferences("jobmate_auth", MODE_PRIVATE).edit().putString("display_name", name).apply()
-                                task.result?.user?.sendEmailVerification()
+                                val createdUser = task.result?.user
+                                createdUser?.sendEmailVerification()
+                                val profileRequest = com.google.firebase.auth.UserProfileChangeRequest.Builder()
+                                    .setDisplayName(name).build()
+                                createdUser?.updateProfile(profileRequest)?.addOnCompleteListener {
+                                    JobMateAuth.saveBasicProfile(this, name)
+                                }
                                 Toast.makeText(this, "অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল যাচাই করুন।", Toast.LENGTH_LONG).show()
                                 enterApp()
                             } else Toast.makeText(this, "অ্যাকাউন্ট তৈরি হয়নি। তথ্য যাচাই করুন।", Toast.LENGTH_LONG).show()
@@ -433,6 +440,7 @@ class MainActivity : Activity(), AppNavigator {
                                 getSharedPreferences("jobmate_auth", MODE_PRIVATE).edit()
                                     .putString("display_name", name).apply()
                             }
+                            JobMateAuth.saveBasicProfile(this, account.displayName)
                             enterApp()
                         } else {
                             Toast.makeText(this, "Google দিয়ে লগইন হয়নি। Firebase Google provider ও SHA-1 যাচাই করুন।", Toast.LENGTH_LONG).show()
