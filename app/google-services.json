@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "442053943483",
+    "project_id": "job-mate-63419",
+    "storage_bucket": "job-mate-63419.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:442053943483:android:a0de68ffa522c8bb16099e",
+        "android_client_info": {
+          "package_name": "com.alibd.jobmate"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "442053943483-am9u0pjlomq6ncknritc4bqsuhbi4m4p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDbRsa8CkBrJHP_eOXVTxXzj4czvrurs0s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "442053943483-am9u0pjlomq6ncknritc4bqsuhbi4m4p.apps.googleusercontent.com",
+            "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
