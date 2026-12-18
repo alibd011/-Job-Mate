@@ -25,7 +25,8 @@ data class LiveJob(
     val endDate: Long? = null,
     val verifiedDates: Boolean = false,
     val isLive: Boolean = false,
-    val applyUrl: String = url
+    val applyUrl: String = url,
+    val vacancy: String? = null
 ) {
     fun status(now: Long = System.currentTimeMillis()): String = when {
         startDate != null && now < startDate -> "আবেদন আসন্ন"
@@ -69,7 +70,8 @@ object LiveJobRepository {
                         endDate = item.optLong("endDate").takeIf { item.has("endDate") && !item.isNull("endDate") },
                         verifiedDates = item.optBoolean("verifiedDates"),
                         isLive = item.optBoolean("isLive"),
-                        applyUrl = item.optString("applyUrl").ifBlank { item.optString("url") }
+                        applyUrl = item.optString("applyUrl").ifBlank { item.optString("url") },
+                        vacancy = item.optString("vacancy").takeIf { it.isNotBlank() && it != "null" }
                     )
                 }
             }
@@ -117,6 +119,7 @@ object LiveJobRepository {
                             put("verifiedDates", job.verifiedDates)
                             put("isLive", job.isLive)
                             put("applyUrl", job.applyUrl)
+                            job.vacancy?.let { put("vacancy", it) }
                         })
                     }
                     context.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE).edit()
@@ -258,7 +261,9 @@ object LiveJobRepository {
                         title, organization, detailUrl, "Alljobs by Teletalk", JobGroup.GOVERNMENT,
                         start, end, start != null && end != null,
                         isLive = start == null || start <= now,
-                        applyUrl = applyUrl
+                        applyUrl = applyUrl,
+                        vacancy = item.opt("vacancy")?.toString()?.takeIf { it.isNotBlank() && it != "null" }
+                            ?: item.opt("total_vacancy")?.toString()?.takeIf { it.isNotBlank() && it != "null" }
                     )
                 }
             } catch (_: Exception) {
