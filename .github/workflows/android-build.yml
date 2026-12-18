@@ -36,9 +36,8 @@ jobs:
 
       - name: Configure stable Firebase debug signing key
         run: |
-          mkdir -p "$HOME/.android"
-          base64 --decode app/debug.keystore.base64 > "$HOME/.android/debug.keystore"
-          chmod 600 "$HOME/.android/debug.keystore"
+          base64 --decode app/debug.keystore.base64 > app/debug.keystore
+          chmod 600 app/debug.keystore
 
       - name: Assemble debug APK
         run: gradle --no-daemon :app:assembleDebug
