@@ -161,6 +161,10 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
             info.addView(UiKit.text(context, job.title, 11.5f, AppColors.ink, true))
             UiKit.addGap(info, 3)
             info.addView(UiKit.text(context, job.organization, 9.5f, AppColors.muted))
+            job.vacancy?.let { count ->
+                UiKit.addGap(info, 3)
+                info.addView(UiKit.text(context, "মোট পদ: $count টি", 9f, AppColors.green, true))
+            }
             UiKit.addGap(info, 4)
             info.addView(UiKit.text(
                 context,
