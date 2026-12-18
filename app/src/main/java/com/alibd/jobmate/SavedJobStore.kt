@@ -37,7 +37,7 @@ object SavedJobStore {
     fun isSaved(c:Context,id:String)=saved(c).any{it.id==id}
     fun toggle(c:Context,j:LiveJob):Boolean{
         val items=saved(c).toMutableList()
-        if(items.any{it.id==j.url}){persistSaved(c,items.filterNot{it.id==j.url});return false}
+        if(items.any{it.id==j.url}){persistSaved(c,items.filterNot{it.id==j.url});TeletalkCloudSync.deleteSavedJob(j.url);return false}
         items.add(0,SavedJobRecord(j.url,j.title,j.organization,j.url,j.applyUrl,j.endDate));persistSaved(c,items);return true
     }
     fun removeSaved(c:Context,id:String){
