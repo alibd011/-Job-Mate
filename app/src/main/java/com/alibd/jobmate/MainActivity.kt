@@ -11,6 +11,10 @@ import android.widget.Toast
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.common.api.ApiException
+import com.google.firebase.auth.GoogleAuthProvider
 
 class MainActivity : Activity(), AppNavigator {
     companion object {
@@ -19,6 +23,7 @@ class MainActivity : Activity(), AppNavigator {
         private const val REQUEST_BACKUP_FOLDER = 7303
         const val EXTRA_OPEN_JOBS = "open_jobs_from_notification"
         private const val REQUEST_POST_NOTIFICATIONS = 7401
+        private const val REQUEST_GOOGLE_SIGN_IN = 7501
     }
     private lateinit var content: FrameLayout
     private lateinit var bottomNavigation: BottomNavigationBar
@@ -27,6 +32,7 @@ class MainActivity : Activity(), AppNavigator {
     private var studyLearningScreen: StudyLearningScreen? = null
     private var profileMediaForm: ProfilePhotoSignatureForm? = null
     private var authScreenShowing = false
+    private var googleSignInClient: com.google.android.gms.auth.api.signin.GoogleSignInClient? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -91,7 +97,7 @@ class MainActivity : Activity(), AppNavigator {
                     }
                 }
             },
-            onGoogle = { JobMateAuth.unavailable(this) }
+            onGoogle = { startGoogleSignIn() }
         ))
     }
 
@@ -124,8 +130,58 @@ class MainActivity : Activity(), AppNavigator {
                 }
             },
             onLogin = { showLogin() },
-            onGoogle = { JobMateAuth.unavailable(this) }
+            onGoogle = { startGoogleSignIn() }
         ))
+    }
+
+    private fun startGoogleSignIn() {
+        val auth = JobMateAuth.auth(this)
+        if (auth == null) {
+            JobMateAuth.unavailable(this)
+            return
+        }
+        try {
+            val webClientId = getString(R.string.default_web_client_id)
+            val options = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                .requestIdToken(webClientId)
+                .requestEmail()
+                .build()
+            googleSignInClient = GoogleSignIn.getClient(this, options)
+            startActivityForResult(googleSignInClient!!.signInIntent, REQUEST_GOOGLE_SIGN_IN)
+        } catch (_: Exception) {
+            Toast.makeText(this, "Google Sign-In সেটআপ অসম্পূর্ণ। Firebase-এর Google provider ও SHA-1 যাচাই করুন।", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    @Deprecated("Deprecated by Android; retained for Google Sign-In activity result compatibility")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_GOOGLE_SIGN_IN) return
+        try {
+            val account = GoogleSignIn.getSignedInAccountFromIntent(data)
+                .getResult(ApiException::class.java)
+            val credential = GoogleAuthProvider.getCredential(account.idToken, null)
+            val auth = JobMateAuth.auth(this)
+            if (auth == null) {
+                JobMateAuth.unavailable(this)
+                return
+            }
+            auth.signInWithCredential(credential).addOnCompleteListener(this) { task ->
+                if (task.isSuccessful) {
+                    account.displayName?.let { name ->
+                        getSharedPreferences("jobmate_auth", MODE_PRIVATE).edit()
+                            .putString("display_name", name).apply()
+                    }
+                    enterApp()
+                } else {
+                    Toast.makeText(this, "Google দিয়ে লগইন হয়নি। Firebase Google provider ও SHA-1 যাচাই করুন।", Toast.LENGTH_LONG).show()
+                }
+            }
+        } catch (_: ApiException) {
+            Toast.makeText(this, "Google Sign-In বাতিল হয়েছে বা সম্পন্ন হয়নি। আবার চেষ্টা করুন।", Toast.LENGTH_LONG).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, "Google Sign-In সম্পন্ন করা যায়নি।", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun requestNotificationPermissionIfNeeded() {
