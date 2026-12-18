@@ -82,7 +82,9 @@ object BackupArchive {
                     name.startsWith("shared_prefs/") || name.startsWith("databases/") ||
                     name.startsWith("external_files/")) { "Unsupported backup entry" }
                 if (name == VERSION_FILE) {
-                    val version = zip.readBytes().toString(Charsets.UTF_8).trim()
+                    val versionBytes = zip.readBytes()
+                    require(versionBytes.size <= 16) { "Invalid backup version file" }
+                    val version = versionBytes.toString(Charsets.UTF_8).trim()
                     require(version == "1") { "Unsupported backup version" }
                     versionFound = true
                 } else {
