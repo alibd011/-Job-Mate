@@ -40,6 +40,7 @@ object PersonalInformationStore {
         val encoded = Base64.encodeToString(packed, Base64.NO_WRAP)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putString(KEY_DATA, encoded).apply()
+        ProfileCloudSync.savePersonal(context, info)
     }
 
     fun get(context: Context): PersonalInformation {
