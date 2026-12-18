@@ -5,12 +5,12 @@ import android.content.Context
 object ContactInformationStore {
     private const val PREFS = "jobmate_contact_information"
 
-    fun save(context: Context, info: ContactInformation) {
+    fun save(context: Context, info: ContactInformation, syncCloud: Boolean = true) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString("mobile_number", info.mobileNumber)
             .putString("email_address", info.emailAddress)
             .apply()
-        ProfileCloudSync.saveContact(info)
+        if (syncCloud) ProfileCloudSync.saveContact(info)
     }
 
     fun get(context: Context): ContactInformation {
