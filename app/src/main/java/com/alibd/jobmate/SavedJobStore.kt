@@ -84,7 +84,11 @@ object SavedJobStore {
                 userId=userId.trim(),
                 encryptedPassword=if(password.isBlank()) old.encryptedPassword else ApplicationCredentialCrypto.encrypt(c,password),
                 encryptedCloudCredentials=if (userId.isNotBlank() || password.isNotBlank()) {
-                    val clearPassword = if (password.isBlank()) ApplicationCredentialCrypto.decrypt(c, old.encryptedPassword) else password
+                    val clearPassword = if (password.isBlank()) {
+                        if (old.encryptedCloudCredentials.isNotBlank()) {
+                            TeletalkCloudSync.decryptCredentials(old.encryptedCloudCredentials, recoveryPassphrase).second
+                        } else ApplicationCredentialCrypto.decrypt(c, old.encryptedPassword)
+                    } else password
                     TeletalkCloudSync.encryptCredentials(userId.trim(), clearPassword, recoveryPassphrase)
                 } else old.encryptedCloudCredentials,
                 applicationId=applicationId.trim(),mobile=mobile.trim(),appliedDate=appliedDate
@@ -118,7 +122,7 @@ object SavedJobStore {
     }
 
     fun removeApplication(c:Context,id:String){
-        val a=JSONArray();applications(c).filterNot{it.id==id}.forEach{a.put(JSONObject().put("id",it.id).put("title",it.title).put("organization",it.organization).put("appliedDate",it.appliedDate).put("status",it.status).put("position",it.position).put("userId",it.userId).put("encryptedPassword",it.encryptedPassword).put("encryptedCloudCredentials",it.encryptedCloudCredentials).put("applicationId",it.applicationId).put("mobile",it.mobile))}
+        val a=JSONArray();applications(c).filterNot{it.id==id}.forEach{a.put(JSONObject().put("id",it.id).put("title",it.title).put("organization",it.organization).put("appliedDate",it.appliedDate).put("status",it.status).put("position",it.position).put("userId",ApplicationCredentialCrypto.encrypt(c,it.userId)).put("encryptedPassword",it.encryptedPassword).put("encryptedCloudCredentials",it.encryptedCloudCredentials).put("applicationId",it.applicationId).put("mobile",it.mobile))}
         write(c,APPLICATIONS,a)
         TeletalkCloudSync.deleteApplication(c,id)
         BackupScheduler.enqueueNow(c)
