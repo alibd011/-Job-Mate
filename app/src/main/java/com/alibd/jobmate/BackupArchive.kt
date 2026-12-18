@@ -45,7 +45,7 @@ object BackupArchive {
     // Firebase Authentication persistence, Google sign-in state and the app's
     // remembered-login preference must never be copied to a portable archive.
     private fun isSensitiveStatePath(root: String, relative: String): Boolean {
-        val normalized = relative.replace('\\\\', '/').lowercase()
+        val normalized = relative.replace('\\', '/').lowercase()
         val name = normalized.substringAfterLast('/')
         val authMarkers = listOf(
             "jobmate_auth", "firebaseauth", "firebase.auth", "firebase_auth",
@@ -72,7 +72,7 @@ object BackupArchive {
                 val entry = zip.nextEntry ?: break
                 entries++
                 require(entries <= MAX_ENTRIES) { "Backup contains too many files" }
-                val name = entry.name.replace('\\\\', '/')
+                val name = entry.name.replace('\\', '/')
                 require(name.isNotBlank() && !name.startsWith("/") &&
                     !name.split('/').any { it.isBlank() || it == "." || it == ".." }) {
                     "Invalid backup path"
@@ -111,7 +111,7 @@ object BackupArchive {
         ZipInputStream(BufferedInputStream(input)).use { zip ->
             while (true) {
                 val entry = zip.nextEntry ?: break
-                val name = entry.name.replace('\\\\', '/')
+                val name = entry.name.replace('\\', '/')
                 if (name != VERSION_FILE && !entry.isDirectory) {
                     val parts = name.split('/', limit = 2)
                     val rootName = parts[0]
