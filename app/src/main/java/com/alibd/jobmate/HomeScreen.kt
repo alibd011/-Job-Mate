@@ -34,7 +34,7 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
 
     fun create(): View {
         val english = AppPreferences.isEnglish(context)
-        val page = UiKit.page(context).apply { setPadding(UiKit.dp(context, 14), UiKit.dp(context, 12), UiKit.dp(context, 14), UiKit.dp(context, 16)) }
+        val page = UiKit.page(context).apply { setPadding(UiKit.dp(context, 12), UiKit.dp(context, 7), UiKit.dp(context, 12), UiKit.dp(context, 7)) }
         pageContent = page
 
         val welcome = UiKit.card(context, 14).apply {
@@ -48,16 +48,6 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
         ))
         page.addView(welcome)
         UiKit.addGap(page, 12)
-
-        val noticeRow = UiKit.horizontal(context)
-        noticeRow.addView(UiKit.text(context, if (english) "Latest Matching Notices" else "সর্বশেষ মিলে যাওয়া নোটিশ", 14f, AppColors.ink, true),
-            LinearLayout.LayoutParams(0, -2, 1f))
-        noticeRow.addView(UiKit.text(context, if (english) "See all  →" else "সব দেখুন  →", 10.5f, AppColors.green, true).apply {
-            setOnClickListener { nav.openTab(AppTab.NOTICE) }
-        })
-        page.addView(noticeRow)
-        UiKit.addGap(page, 6)
-        renderNotices()
 
         page.addView(UiKit.text(context, if (english) "Quick Access" else "দ্রুত সেবা", 16f, AppColors.ink, true))
         UiKit.addGap(page, 7)
@@ -80,10 +70,10 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
             }
             if (pair.size == 1) row.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
             tiles.addView(row)
-            UiKit.addGap(tiles, 7)
+            UiKit.addGap(tiles, 4)
         }
         page.addView(tiles)
-        UiKit.addGap(page, 8)
+        UiKit.addGap(page, 5)
 
         val jobsHeading = UiKit.horizontal(context)
         jobsHeading.addView(UiKit.text(context,
@@ -98,7 +88,17 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
         val jobsBlock = UiKit.vertical(context).apply { tag = "home_live_jobs" }
         page.addView(jobsBlock)
         renderHomeJobs()
-        UiKit.addGap(page, 10)
+        UiKit.addGap(page, 5)
+
+        val noticeRow = UiKit.horizontal(context)
+        noticeRow.addView(UiKit.text(context, if (english) "Latest Matching Notices" else "সর্বশেষ মিলে যাওয়া নোটিশ", 14f, AppColors.ink, true),
+            LinearLayout.LayoutParams(0, -2, 1f))
+        noticeRow.addView(UiKit.text(context, if (english) "See all  →" else "সব দেখুন  →", 10.5f, AppColors.green, true).apply {
+            setOnClickListener { nav.openTab(AppTab.NOTICE) }
+        })
+        page.addView(noticeRow)
+        UiKit.addGap(page, 4)
+        renderNotices()
 
         swipe = SwipeRefreshLayout(context).apply {
             setColorSchemeColors(AppColors.green)
@@ -131,7 +131,7 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
             val applicationStarted = job.startDate == null || job.startDate <= now
             val deadlineNotPassed = job.endDate == null || job.endDate >= now
             applicationStarted && deadlineNotPassed && (job.isLive || !job.verifiedDates)
-        }.distinctBy { it.url }.take(3)
+        }.distinctBy { it.url }.take(2)
         if (active.isEmpty()) {
             val empty = UiKit.card(context, 12)
             empty.addView(UiKit.text(
@@ -270,7 +270,7 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
                 UiKit.addGap(block, 6)
             }
         }
-        pageContent.addView(block, minOf(4, pageContent.childCount))
+        pageContent.addView(block)
     }
 
     private fun refreshNotices() {
@@ -294,8 +294,8 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
     private fun quickTile(title: String, subtitle: String, icon: String, click: () -> Unit): LinearLayout =
         UiKit.vertical(context, AppColors.white).apply {
             orientation = LinearLayout.VERTICAL
-            minimumHeight = UiKit.dp(context, 96)
-            setPadding(UiKit.dp(context, 12), UiKit.dp(context, 11), UiKit.dp(context, 11), UiKit.dp(context, 11))
+            minimumHeight = UiKit.dp(context, 74)
+            setPadding(UiKit.dp(context, 9), UiKit.dp(context, 8), UiKit.dp(context, 8), UiKit.dp(context, 8))
             background = UiKit.rounded(AppColors.white, UiKit.dp(context, 15), AppColors.border)
             isClickable = true
             isFocusable = true
@@ -304,17 +304,17 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
             top.addView(UiKit.text(context, icon, 18f, AppColors.green, true).apply {
                 gravity = Gravity.CENTER
                 background = UiKit.rounded(AppColors.greenLight, UiKit.dp(context, 8), AppColors.greenLight)
-            }, LinearLayout.LayoutParams(UiKit.dp(context, 34), UiKit.dp(context, 34)))
-            top.addView(UiKit.text(context, title, 13.5f, AppColors.ink, true).apply {
+            }, LinearLayout.LayoutParams(UiKit.dp(context, 30), UiKit.dp(context, 30)))
+            top.addView(UiKit.text(context, title, 12f, AppColors.ink, true).apply {
                 maxLines = 2
                 ellipsize = android.text.TextUtils.TruncateAt.END
                 setPadding(6, 0, 0, 0)
             }, LinearLayout.LayoutParams(0, -2, 1f))
             addView(top)
-            addView(UiKit.text(context, subtitle, 9.5f, AppColors.muted).apply {
+            addView(UiKit.text(context, subtitle, 8.5f, AppColors.muted).apply {
                 maxLines = 2
                 ellipsize = android.text.TextUtils.TruncateAt.END
-                setPadding(0, 6, 0, 0)
+                setPadding(0, 3, 0, 0)
             })
         }
 }
