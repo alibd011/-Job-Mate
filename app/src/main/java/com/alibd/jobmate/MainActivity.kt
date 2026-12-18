@@ -153,37 +153,6 @@ class MainActivity : Activity(), AppNavigator {
         }
     }
 
-    @Deprecated("Deprecated by Android; retained for Google Sign-In activity result compatibility")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != REQUEST_GOOGLE_SIGN_IN) return
-        try {
-            val account = GoogleSignIn.getSignedInAccountFromIntent(data)
-                .getResult(ApiException::class.java)
-            val credential = GoogleAuthProvider.getCredential(account.idToken, null)
-            val auth = JobMateAuth.auth(this)
-            if (auth == null) {
-                JobMateAuth.unavailable(this)
-                return
-            }
-            auth.signInWithCredential(credential).addOnCompleteListener(this) { task ->
-                if (task.isSuccessful) {
-                    account.displayName?.let { name ->
-                        getSharedPreferences("jobmate_auth", MODE_PRIVATE).edit()
-                            .putString("display_name", name).apply()
-                    }
-                    enterApp()
-                } else {
-                    Toast.makeText(this, "Google দিয়ে লগইন হয়নি। Firebase Google provider ও SHA-1 যাচাই করুন।", Toast.LENGTH_LONG).show()
-                }
-            }
-        } catch (_: ApiException) {
-            Toast.makeText(this, "Google Sign-In বাতিল হয়েছে বা সম্পন্ন হয়নি। আবার চেষ্টা করুন।", Toast.LENGTH_LONG).show()
-        } catch (_: Exception) {
-            Toast.makeText(this, "Google Sign-In সম্পন্ন করা যায়নি।", Toast.LENGTH_LONG).show()
-        }
-    }
-
     private fun requestNotificationPermissionIfNeeded() {
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -449,6 +418,34 @@ class MainActivity : Activity(), AppNavigator {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_GOOGLE_SIGN_IN) {
+            try {
+                val account = GoogleSignIn.getSignedInAccountFromIntent(data)
+                    .getResult(ApiException::class.java)
+                val credential = GoogleAuthProvider.getCredential(account.idToken, null)
+                val auth = JobMateAuth.auth(this)
+                if (auth == null) {
+                    JobMateAuth.unavailable(this)
+                } else {
+                    auth.signInWithCredential(credential).addOnCompleteListener(this) { task ->
+                        if (task.isSuccessful) {
+                            account.displayName?.let { name ->
+                                getSharedPreferences("jobmate_auth", MODE_PRIVATE).edit()
+                                    .putString("display_name", name).apply()
+                            }
+                            enterApp()
+                        } else {
+                            Toast.makeText(this, "Google দিয়ে লগইন হয়নি। Firebase Google provider ও SHA-1 যাচাই করুন।", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+            } catch (_: ApiException) {
+                Toast.makeText(this, "Google Sign-In বাতিল হয়েছে বা সম্পন্ন হয়নি। আবার চেষ্টা করুন।", Toast.LENGTH_LONG).show()
+            } catch (_: Exception) {
+                Toast.makeText(this, "Google Sign-In সম্পন্ন করা যায়নি।", Toast.LENGTH_LONG).show()
+            }
+            return
+        }
         if (resultCode == RESULT_OK && data?.data != null) {
             when (requestCode) {
                 REQUEST_BACKUP_EXPORT -> runBackupTask(data.data!!, false)
