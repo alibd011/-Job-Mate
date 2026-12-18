@@ -49,6 +49,16 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
         page.addView(welcome)
         UiKit.addGap(page, 12)
 
+        val noticeRow = UiKit.horizontal(context)
+        noticeRow.addView(UiKit.text(context, if (english) "Latest Matching Notices" else "সর্বশেষ মিলে যাওয়া নোটিশ", 14f, AppColors.ink, true),
+            LinearLayout.LayoutParams(0, -2, 1f))
+        noticeRow.addView(UiKit.text(context, if (english) "See all  →" else "সব দেখুন  →", 10.5f, AppColors.green, true).apply {
+            setOnClickListener { nav.openTab(AppTab.NOTICE) }
+        })
+        page.addView(noticeRow)
+        UiKit.addGap(page, 6)
+        renderNotices()
+
         page.addView(UiKit.text(context, if (english) "Quick Access" else "দ্রুত সেবা", 16f, AppColors.ink, true))
         UiKit.addGap(page, 7)
 
@@ -90,16 +100,6 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
         renderHomeJobs()
         UiKit.addGap(page, 10)
 
-        val noticeRow = UiKit.horizontal(context)
-        noticeRow.addView(UiKit.text(context, if (english) "Latest Matching Notices" else "সর্বশেষ মিলে যাওয়া নোটিশ", 14f, AppColors.ink, true),
-            LinearLayout.LayoutParams(0, -2, 1f))
-        noticeRow.addView(UiKit.text(context, if (english) "See all  →" else "সব দেখুন  →", 10.5f, AppColors.green, true).apply {
-            setOnClickListener { nav.openTab(AppTab.NOTICE) }
-        })
-        page.addView(noticeRow)
-        UiKit.addGap(page, 6)
-        renderNotices()
-        
         swipe = SwipeRefreshLayout(context).apply {
             setColorSchemeColors(AppColors.green)
             setOnRefreshListener { refreshNotices() }
@@ -235,7 +235,7 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
         if (old != null) pageContent.removeView(old)
         val block = UiKit.vertical(context).apply { tag = "home_notice_content" }
         val saved = SavedPostStore.all(context)
-        val matched = NoticeRepository.matching(notices, saved)
+        val matched = NoticeRepository.matching(notices, saved).take(1)
         if (matched.isEmpty()) {
             val empty = UiKit.card(context, 11)
             val title = when {
@@ -270,7 +270,7 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
                 UiKit.addGap(block, 6)
             }
         }
-        pageContent.addView(block)
+        pageContent.addView(block, minOf(4, pageContent.childCount))
     }
 
     private fun refreshNotices() {
