@@ -241,7 +241,7 @@ class SavedScreen(private val context: Context, private val nav: AppNavigator) {
         label("মোবাইল নম্বর")
         val mobile=field("মোবাইল নম্বর",existing?.mobile.orEmpty(),InputType.TYPE_CLASS_PHONE)
         UiKit.addGap(box,8)
-        box.addView(UiKit.text(context,"🔒 Teletalk Password ফোনে Android Keystore দিয়ে এনক্রিপ্ট করে সংরক্ষণ করা হবে; Cloud-এ পাঠানো হবে না।",10.5f,AppColors.muted))
+        box.addView(UiKit.text(context,"🔒 Teletalk User ID ও Password Cloud Backup/Sync-এ যাবে; Password সুরক্ষিতভাবে এনক্রিপ্ট করা হবে। Job Mate Login Password Drive Backup-এ যাবে না।",10.5f,AppColors.muted))
         val dialog=AlertDialog.Builder(context)
             .setTitle(if(existing==null)"আবেদনের তথ্য যোগ করুন" else "আবেদনের তথ্য সম্পাদনা")
             .setView(scroll)
@@ -256,21 +256,26 @@ class SavedScreen(private val context: Context, private val nav: AppNavigator) {
                 if(position.text.isNullOrBlank()){position.error="পদের নাম লিখুন";valid=false}
                 if(!valid)return@setOnClickListener
                 val applied=calendar.timeInMillis
-                if(existing==null){
-                    SavedJobStore.addApplication(
-                        context,title.text.toString(),organization.text.toString(),spinner.selectedItem.toString(),
-                        position.text.toString(),userId.text.toString(),password.text.toString(),
-                        applicationId.text.toString(),mobile.text.toString(),applied
-                    )
-                }else{
-                    SavedJobStore.updateApplication(
-                        context,existing.id,title.text.toString(),organization.text.toString(),spinner.selectedItem.toString(),
-                        position.text.toString(),userId.text.toString(),password.text.toString(),
-                        applicationId.text.toString(),mobile.text.toString(),applied
-                    )
+                try {
+                    if(existing==null){
+                        SavedJobStore.addApplication(
+                            context,title.text.toString(),organization.text.toString(),spinner.selectedItem.toString(),
+                            position.text.toString(),userId.text.toString(),password.text.toString(),
+                            applicationId.text.toString(),mobile.text.toString(),applied
+                        )
+                    }else{
+                        SavedJobStore.updateApplication(
+                            context,existing.id,title.text.toString(),organization.text.toString(),spinner.selectedItem.toString(),
+                            position.text.toString(),userId.text.toString(),password.text.toString(),
+                            applicationId.text.toString(),mobile.text.toString(),applied
+                        )
+                    }
+                    renderContent()
+                    dialog.dismiss()
+                } catch (_: Exception) {
+                    password.error = "Password নিরাপদে সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।"
+                    Toast.makeText(context,"Password এনক্রিপশন ব্যর্থ হয়েছে; তথ্য সংরক্ষণ হয়নি।",Toast.LENGTH_LONG).show()
                 }
-                renderContent()
-                dialog.dismiss()
             }
         }
         dialog.show()
