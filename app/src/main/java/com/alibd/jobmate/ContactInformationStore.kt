@@ -10,6 +10,7 @@ object ContactInformationStore {
             .putString("mobile_number", info.mobileNumber)
             .putString("email_address", info.emailAddress)
             .apply()
+        ProfileCloudSync.saveContact(info)
     }
 
     fun get(context: Context): ContactInformation {
