@@ -43,7 +43,7 @@ class BackupRestoreScreen(
             else -> if (english) "No automatic backup completed yet" else "এখনো কোনো স্বয়ংক্রিয় ব্যাকআপ সম্পন্ন হয়নি"
         }
         status.addView(UiKit.text(context, statusText, 11f,
-            if (backupState == "failed") AppColors.danger else AppColors.primary, true))
+            if (backupState == "failed") AppColors.orange else if (backupState == "success") AppColors.green else AppColors.primary, true))
         if (lastBackupAt > 0L) {
             val date = java.text.SimpleDateFormat("dd MMM yyyy, hh:mm a", java.util.Locale.getDefault())
                 .format(java.util.Date(lastBackupAt))
