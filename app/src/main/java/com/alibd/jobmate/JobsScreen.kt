@@ -238,6 +238,11 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
         details.addView(UiKit.text(context, job.organization, 10.5f, AppColors.muted).apply {
             maxLines = 2
         })
+        val vacancy = job.vacancy?.let { "মোট পদ: $it টি" }
+        if (vacancy != null) {
+            UiKit.addGap(details, 4)
+            details.addView(UiKit.text(context, vacancy, 10f, AppColors.green, true))
+        }
         UiKit.addGap(details, 4)
         val deadline = if (job.endDate != null) {
             "▦  শেষ তারিখ: ${LiveJobRepository.formatDate(job.endDate)}"
