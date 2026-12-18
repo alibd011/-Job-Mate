@@ -30,6 +30,30 @@ class BackupRestoreScreen(
             if (english) "ZIP backup and daily scheduled backup are available after selecting a Drive folder. Supported profile, education, saved jobs and applications also sync with Firebase."
             else "Drive Folder নির্বাচন করলে ZIP Backup ও দৈনিক Scheduled Backup চালু হবে। Profile, Education, Saved Jobs ও Applications-এর সমর্থিত তথ্য Firebase-এও Sync হয়।",
             11f, AppColors.muted))
+        UiKit.addGap(status, 8)
+        val backupPrefs = context.getSharedPreferences(BackupScheduler.PREFS, Context.MODE_PRIVATE)
+        val backupState = backupPrefs.getString("backup_status", "not_started") ?: "not_started"
+        val lastBackupAt = backupPrefs.getLong("last_auto_backup_at", 0L)
+        val statusText = when (backupState) {
+            "running" -> if (english) "Backup status: In progress…" else "ব্যাকআপ অবস্থা: চলছে…"
+            "success" -> if (english) "Backup status: Successful" else "ব্যাকআপ অবস্থা: সফল"
+            "failed" -> if (english) "Backup status: Failed — " + (backupPrefs.getString("backup_last_error", "Please try again") ?: "Please try again")
+                else "ব্যাকআপ ব্যর্থ — " + (backupPrefs.getString("backup_last_error", "আবার চেষ্টা করুন") ?: "আবার চেষ্টা করুন")
+            "waiting_for_folder" -> if (english) "Select a Drive folder to start automatic backup" else "স্বয়ংক্রিয় ব্যাকআপ চালু করতে Drive Folder নির্বাচন করুন"
+            else -> if (english) "No automatic backup completed yet" else "এখনো কোনো স্বয়ংক্রিয় ব্যাকআপ সম্পন্ন হয়নি"
+        }
+        status.addView(UiKit.text(context, statusText, 11f,
+            if (backupState == "failed") AppColors.danger else AppColors.primary, true))
+        if (lastBackupAt > 0L) {
+            val date = java.text.SimpleDateFormat("dd MMM yyyy, hh:mm a", java.util.Locale.getDefault())
+                .format(java.util.Date(lastBackupAt))
+            status.addView(UiKit.text(context,
+                if (english) "Last successful backup: $date" else "সর্বশেষ সফল ব্যাকআপ: $date",
+                10f, AppColors.muted))
+        }
+        status.addView(UiKit.text(context,
+            if (english) "Keeps the latest 7 automatic ZIP backups in the selected folder." else "নির্বাচিত Folder-এ সর্বশেষ ৭টি Automatic ZIP Backup রাখা হবে।",
+            10f, AppColors.muted))
         page.addView(status)
         UiKit.addGap(page, 12)
 
