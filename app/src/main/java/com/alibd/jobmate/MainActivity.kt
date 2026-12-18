@@ -430,7 +430,12 @@ class MainActivity : Activity(), AppNavigator {
             try {
                 val account = GoogleSignIn.getSignedInAccountFromIntent(data)
                     .getResult(ApiException::class.java)
-                val credential = GoogleAuthProvider.getCredential(account.idToken, null)
+                val idToken = account.idToken
+                if (idToken.isNullOrBlank()) {
+                    Toast.makeText(this, "Google ID Token পাওয়া যায়নি। Firebase-এর Web Client ID যাচাই করুন।", Toast.LENGTH_LONG).show()
+                    return
+                }
+                val credential = GoogleAuthProvider.getCredential(idToken, null)
                 val auth = JobMateAuth.auth(this)
                 if (auth == null) {
                     JobMateAuth.unavailable(this)
@@ -444,14 +449,21 @@ class MainActivity : Activity(), AppNavigator {
                             JobMateAuth.saveBasicProfile(this, account.displayName)
                             enterApp()
                         } else {
-                            Toast.makeText(this, "Google দিয়ে লগইন হয়নি। Firebase Google provider ও SHA-1 যাচাই করুন।", Toast.LENGTH_LONG).show()
+                            val detail = task.exception?.localizedMessage?.take(120).orEmpty()
+                            Toast.makeText(this, "Firebase Google লগইন ব্যর্থ। $detail", Toast.LENGTH_LONG).show()
                         }
                     }
                 }
-            } catch (_: ApiException) {
-                Toast.makeText(this, "Google Sign-In বাতিল হয়েছে বা সম্পন্ন হয়নি। আবার চেষ্টা করুন।", Toast.LENGTH_LONG).show()
-            } catch (_: Exception) {
-                Toast.makeText(this, "Google Sign-In সম্পন্ন করা যায়নি।", Toast.LENGTH_LONG).show()
+            } catch (error: ApiException) {
+                val message = when (error.statusCode) {
+                    10 -> "Developer error (10): Firebase-এ এই APK-এর SHA-1/SHA-256 ও Android OAuth client যাচাই করুন।"
+                    12501 -> "আপনি Google লগইন বাতিল করেছেন।"
+                    12500 -> "Google লগইন সম্পন্ন হয়নি (12500)। Web Client ID ও Google provider যাচাই করুন।"
+                    else -> "Google Sign-In error code: ${error.statusCode}"
+                }
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+            } catch (error: Exception) {
+                Toast.makeText(this, "Google Sign-In error: ${error.localizedMessage?.take(120) ?: "Unknown"}", Toast.LENGTH_LONG).show()
             }
             return
         }
