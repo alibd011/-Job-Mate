@@ -97,7 +97,7 @@ class ProfileScreen(private val context: Context, private val nav: AppNavigator)
             if (english) "Profile Information" else "প্রোফাইলের তথ্য"))
         UiKit.addGap(page, 8)
         val sections = ProfileSection.values()
-        val icons = listOf("◎", "☎", "⌖", "▤")
+        val icons = listOf(android.R.drawable.ic_menu_myplaces, android.R.drawable.ic_menu_call, android.R.drawable.ic_menu_mylocation, android.R.drawable.ic_menu_agenda)
         sections.forEachIndexed { index, section ->
             val title = if (english) listOf("Personal Information", "Contact Information", "Address Information", "Education & Experience")[index] else section.title
             page.addView(compactRow(title, "", icons[index]) { nav.openProfileSection(section) })
@@ -107,14 +107,14 @@ class ProfileScreen(private val context: Context, private val nav: AppNavigator)
         page.addView(compactRow(
             if (english) "Photo & Signature" else "ছবি ও স্বাক্ষর",
             "",
-            "▧"
+            android.R.drawable.ic_menu_gallery
         ) { nav.openProfileMedia() })
         UiKit.addGap(page, 7)
 
          return UiKit.scroll(context, page)
     }
 
-    private fun compactRow(title: String, subtitle: String, icon: String, click: () -> Unit): LinearLayout {
+    private fun compactRow(title: String, subtitle: String, icon: Int, click: () -> Unit): LinearLayout {
         val row = UiKit.horizontal(context).apply {
             setPadding(UiKit.dp(context, 14), UiKit.dp(context, 13), UiKit.dp(context, 12), UiKit.dp(context, 13))
             minimumHeight = UiKit.dp(context, 76)
@@ -123,9 +123,13 @@ class ProfileScreen(private val context: Context, private val nav: AppNavigator)
             isFocusable = true
             setOnClickListener { click() }
         }
-        row.addView(UiKit.text(context, icon, 17f, AppColors.primary, true).apply {
-            gravity = Gravity.CENTER
+        row.addView(ImageView(context).apply {
+            setImageResource(icon)
+            imageTintList = ColorStateList.valueOf(AppColors.primary)
+            scaleType = ImageView.ScaleType.CENTER
+            setPadding(UiKit.dp(context, 9), UiKit.dp(context, 9), UiKit.dp(context, 9), UiKit.dp(context, 9))
             background = UiKit.rounded(AppColors.primaryLight, 10)
+            contentDescription = title
         }, LinearLayout.LayoutParams(UiKit.dp(context, 38), UiKit.dp(context, 38)))
         val labels = UiKit.vertical(context).apply { setPadding(9, 0, 3, 0) }
         labels.addView(UiKit.text(context, title, 14f, AppColors.ink, true))
