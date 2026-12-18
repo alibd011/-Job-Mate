@@ -27,6 +27,12 @@ object BackupScheduler {
     }
 
     fun enqueueNow(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (prefs.getString(DRIVE_TREE_URI, null).isNullOrBlank()) {
+            prefs.edit().putBoolean("backup_pending_until_drive_selected", true).apply()
+            return
+        }
+        prefs.edit().putBoolean("backup_pending_until_drive_selected", false).apply()
         val request = OneTimeWorkRequestBuilder<DriveBackupWorker>().build()
         WorkManager.getInstance(context).enqueueUniqueWork(
             "jobmate_drive_backup_now",
@@ -39,7 +45,10 @@ object BackupScheduler {
 class DriveBackupWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
     override fun doWork(): Result {
         val prefs = applicationContext.getSharedPreferences(BackupScheduler.PREFS, Context.MODE_PRIVATE)
-        val rawTreeUri = prefs.getString(BackupScheduler.DRIVE_TREE_URI, null) ?: return Result.failure()
+        val rawTreeUri = prefs.getString(BackupScheduler.DRIVE_TREE_URI, null) ?: run {
+            prefs.edit().putBoolean("backup_pending_until_drive_selected", true).apply()
+            return Result.success()
+        }
         return try {
             val treeUri = Uri.parse(rawTreeUri)
             val documentId = DocumentsContract.getTreeDocumentId(treeUri)
