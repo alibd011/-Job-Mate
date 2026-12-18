@@ -49,7 +49,6 @@ object TeletalkCloudSync {
 
     fun syncApplication(context: Context, app: ApplicationRecord) {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
-        if (app.encryptedCloudCredentials.isBlank()) return
         try {
             val data = hashMapOf(
                 "id" to app.id, "title" to app.title, "organization" to app.organization,
@@ -77,7 +76,6 @@ object TeletalkCloudSync {
             FirebaseFirestore.getInstance().collection("users").document(uid)
                 .collection("applications").get().addOnSuccessListener { snapshot ->
                     val records = snapshot.documents.mapNotNull { doc ->
-                        val encrypted = doc.getString("encryptedCredentials") ?: return@mapNotNull null
                         ApplicationRecord(
                             id = doc.getString("id") ?: doc.id,
                             title = doc.getString("title") ?: "",
@@ -87,11 +85,49 @@ object TeletalkCloudSync {
                             position = doc.getString("position") ?: "",
                             applicationId = doc.getString("applicationId") ?: "",
                             mobile = doc.getString("mobile") ?: "",
-                            encryptedCloudCredentials = encrypted
+                            encryptedCloudCredentials = doc.getString("encryptedCredentials") ?: ""
                         )
                     }
                     SavedJobStore.mergeCloudApplications(context, records)
                 }
+            FirebaseFirestore.getInstance().collection("users").document(uid)
+                .collection("savedJobs").get().addOnSuccessListener { snapshot ->
+                    val jobs = snapshot.documents.mapNotNull { doc ->
+                        val id = doc.getString("id") ?: doc.id
+                        val deadlineValue = doc.getLong("deadline")
+                        SavedJobRecord(
+                            id = id,
+                            title = doc.getString("title") ?: "",
+                            organization = doc.getString("organization") ?: "",
+                            url = doc.getString("url") ?: "",
+                            applyUrl = doc.getString("applyUrl") ?: "",
+                            deadline = deadlineValue
+                        )
+                    }
+                    SavedJobStore.mergeCloudSavedJobs(context, jobs)
+                }
+        } catch (_: Exception) { }
+    }
+
+    fun syncSavedJob(job: SavedJobRecord) {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        try {
+            val data = hashMapOf<String, Any>(
+                "id" to job.id, "title" to job.title, "organization" to job.organization,
+                "url" to job.url, "applyUrl" to job.applyUrl,
+                "updatedAt" to System.currentTimeMillis()
+            )
+            job.deadline?.let { data["deadline"] = it }
+            FirebaseFirestore.getInstance().collection("users").document(uid)
+                .collection("savedJobs").document(job.id).set(data)
+        } catch (_: Exception) { }
+    }
+
+    fun deleteSavedJob(id: String) {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        try {
+            FirebaseFirestore.getInstance().collection("users").document(uid)
+                .collection("savedJobs").document(id).delete()
         } catch (_: Exception) { }
     }
 }
