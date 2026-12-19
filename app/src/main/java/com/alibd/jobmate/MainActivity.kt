@@ -201,9 +201,7 @@ class MainActivity : Activity(), AppNavigator {
     private fun showExistingAccountDialog(email: String) {
         android.app.AlertDialog.Builder(this)
             .setTitle("এই Gmail-এ অ্যাকাউন্ট আগে থেকেই আছে")
-            .setMessage("নতুন অ্যাকাউন্ট তৈরি করা যাবে না। আগে Email/Password দিয়ে খুলে থাকলে লগইন করুন বা পাসওয়ার্ড রিসেট করুন। Google দিয়ে খুলে থাকলে Google লগইন ব্যবহার করুন।
-
-$email")
+            .setMessage("নতুন অ্যাকাউন্ট তৈরি করা যাবে না। আগে Email/Password দিয়ে খুলে থাকলে লগইন করুন বা পাসওয়ার্ড রিসেট করুন। Google দিয়ে খুলে থাকলে Google লগইন ব্যবহার করুন।\n\n$email")
             .setPositiveButton("লগইন করুন") { _, _ -> showLogin() }
             .setNegativeButton("Google দিয়ে লগইন") { _, _ -> startGoogleSignIn() }
             .setNeutralButton("বাতিল", null)
