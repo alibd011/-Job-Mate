@@ -4,6 +4,8 @@ import android.content.Context
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.text.InputType
+import android.text.method.HideReturnsTransformationMethod
+import android.text.method.PasswordTransformationMethod
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
@@ -32,12 +34,13 @@ class AuthScreens(private val context: Context) {
         card.addView(label("আপনার অ্যাকাউন্টে লগইন করুন", 13f, muted))
         gap(card, 18)
         val identity = field("ইমেইল বা মোবাইল নম্বর লিখুন", false)
-        val password = field("পাসওয়ার্ড লিখুন", true)
+        val passwordInput = passwordField("পাসওয়ার্ড লিখুন")
+        val password = passwordInput.first
         card.addView(label("ইমেইল / মোবাইল নম্বর", 13f, ink, true))
         card.addView(identity, margin(0, 7))
         gap(card, 13)
         card.addView(label("পাসওয়ার্ড", 13f, ink, true))
-        card.addView(password, margin(0, 7))
+        card.addView(passwordInput.second, margin(0, 7))
         val remember = CheckBox(context).apply { text = "মনে রাখুন"; textSize = 13f; setTextColor(muted) }
         val forgot = label("পাসওয়ার্ড ভুলে গেছেন?", 13f, green, true).apply {
             gravity = Gravity.END
@@ -69,11 +72,19 @@ class AuthScreens(private val context: Context) {
         gap(card, 15)
         val name = field("সম্পূর্ণ নাম লিখুন", false)
         val identity = field("ইমেইল বা মোবাইল নম্বর লিখুন", false)
-        val password = field("পাসওয়ার্ড তৈরি করুন", true)
-        val confirm = field("আবার পাসওয়ার্ড লিখুন", true)
-        listOf("আপনার নাম" to name, "ইমেইল / মোবাইল নম্বর" to identity, "পাসওয়ার্ড" to password, "পাসওয়ার্ড নিশ্চিত করুন" to confirm).forEachIndexed { index, pair ->
-            card.addView(label(pair.first, 13f, ink, true))
-            card.addView(pair.second, margin(0, 6))
+        val passwordInput = passwordField("পাসওয়ার্ড তৈরি করুন")
+        val confirmInput = passwordField("আবার পাসওয়ার্ড লিখুন")
+        val password = passwordInput.first
+        val confirm = confirmInput.first
+        val fields = listOf(
+            Triple("আপনার নাম", name, null),
+            Triple("ইমেইল / মোবাইল নম্বর", identity, null),
+            Triple("পাসওয়ার্ড", password, passwordInput.second),
+            Triple("পাসওয়ার্ড নিশ্চিত করুন", confirm, confirmInput.second)
+        )
+        fields.forEachIndexed { index, item ->
+            card.addView(label(item.first, 13f, ink, true))
+            card.addView(item.third ?: item.second, margin(0, 6))
             if (index != 3) gap(card, 11)
         }
         val submit = action("অ্যাকাউন্ট তৈরি করুন", green)
@@ -122,6 +133,46 @@ class AuthScreens(private val context: Context) {
         background = shape(android.graphics.Color.WHITE, 11, border)
         minHeight = dp(50)
     }
+    private fun passwordField(hintText: String): Pair<EditText, View> {
+        val input = EditText(context).apply {
+            hint = hintText
+            textSize = 14f
+            setSingleLine(true)
+            setTextColor(ink)
+            setHintTextColor(android.graphics.Color.rgb(138, 149, 142))
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            transformationMethod = PasswordTransformationMethod.getInstance()
+            setPadding(dp(14), 0, dp(8), 0)
+            background = null
+        }
+        val eye = TextView(context).apply {
+            text = "◉"
+            textSize = 21f
+            gravity = Gravity.CENTER
+            setTextColor(muted)
+            contentDescription = "পাসওয়ার্ড দেখান"
+            setOnClickListener {
+                val visible = input.transformationMethod is PasswordTransformationMethod
+                val cursor = input.selectionStart.coerceAtLeast(0)
+                input.transformationMethod = if (visible) HideReturnsTransformationMethod.getInstance()
+                    else PasswordTransformationMethod.getInstance()
+                input.setSelection(cursor.coerceAtMost(input.text.length))
+                text = if (visible) "◎" else "◉"
+                contentDescription = if (visible) "পাসওয়ার্ড লুকান" else "পাসওয়ার্ড দেখান"
+            }
+        }
+        val shell = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = shape(android.graphics.Color.WHITE, 11, border)
+            minimumHeight = dp(50)
+            setPadding(dp(8), 0, dp(8), 0)
+            addView(input, LinearLayout.LayoutParams(0, -1, 1f))
+            addView(eye, LinearLayout.LayoutParams(dp(42), -1))
+        }
+        return input to shell
+    }
+
     private fun label(value: String, size: Float, color: Int, bold: Boolean = false) = TextView(context).apply {
         text = value; textSize = size; setTextColor(color); if (bold) setTypeface(typeface, Typeface.BOLD)
         includeFontPadding = true
