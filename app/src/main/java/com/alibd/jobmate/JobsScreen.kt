@@ -189,11 +189,29 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
         })
     }
 
+    private fun visibleCirculars(): List<List<LiveJob>> {
+        val grouped = visibleJobs().groupBy { job ->
+            if (job.source.contains("teletalk", true)) {
+                "teletalk|${job.organization.trim().lowercase()}|${job.startDate ?: 0L}|${job.endDate ?: 0L}"
+            } else "url|${job.url.trim().lowercase()}"
+        }
+        return grouped.values.map { group ->
+            group.distinctBy { it.title.trim().lowercase() }.sortedBy { it.title.lowercase() }
+        }.sortedWith(compareBy<List<LiveJob>> { group ->
+            when {
+                group.any { it.source.contains("teletalk", true) } -> 0
+                group.first().group == JobGroup.GOVERNMENT -> 1
+                group.first().group == JobGroup.BANK -> 2
+                else -> 3
+            }
+        }.thenBy { it.first().endDate ?: Long.MAX_VALUE })
+    }
+
     private fun updateResults() {
         if (!::results.isInitialized) return
         results.removeAllViews()
-        val visible = visibleJobs()
-        countLabel.text = if (loading && jobs.isEmpty()) "খোঁজা হচ্ছে…" else "${visible.size} টি"
+        val visible = visibleCirculars()
+        countLabel.text = if (loading && jobs.isEmpty()) "খোঁজা হচ্ছে…" else "${visible.size} টি সার্কুলার"
         if (visible.isEmpty()) {
             val empty = UiKit.card(context, 14).apply { setPadding(UiKit.dp(context, 14), UiKit.dp(context, 16), UiKit.dp(context, 14), UiKit.dp(context, 16)) }
             empty.addView(UiKit.text(context,
@@ -211,8 +229,8 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
             })
             results.addView(empty)
         } else {
-            visible.forEach { job ->
-                results.addView(jobCard(job))
+            visible.forEach { circular ->
+                results.addView(circularCard(circular))
                 UiKit.addGap(results, 9)
             }
         }
@@ -248,6 +266,53 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
             else -> "সরকারি"
         }, 8f, AppColors.muted).apply { gravity = Gravity.CENTER })
         return tile
+    }
+
+    private fun circularCard(posts: List<LiveJob>): View {
+        val first = posts.first()
+        val card = UiKit.horizontal(context).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(UiKit.dp(context, 10), UiKit.dp(context, 10), UiKit.dp(context, 10), UiKit.dp(context, 10))
+            background = UiKit.rounded(AppColors.white, UiKit.dp(context, 18), AppColors.border)
+            elevation = UiKit.dp(context, 2).toFloat()
+            minimumHeight = UiKit.dp(context, 96)
+        }
+        val details = UiKit.vertical(context).apply { setPadding(UiKit.dp(context, 4), 0, UiKit.dp(context, 6), 0) }
+        val heading = if (posts.size > 1) "${first.organization} — নিয়োগ বিজ্ঞপ্তি" else first.title
+        details.addView(UiKit.text(context, heading, 14f, AppColors.ink, true).apply { maxLines = 2 })
+        UiKit.addGap(details, 3)
+        details.addView(UiKit.text(context, first.organization, 10.5f, AppColors.muted).apply { maxLines = 1 })
+        UiKit.addGap(details, 4)
+        details.addView(UiKit.text(context, "মোট ${posts.size}টি পদ/পোস্ট", 10.5f, AppColors.green, true))
+        val vacancies = posts.mapNotNull { it.vacancy?.toLongOrNull() }.sum().takeIf { it > 0L }
+        if (vacancies != null) details.addView(UiKit.text(context, "সর্বমোট শূন্যপদ: $vacancies টি", 10f, AppColors.green))
+        if (posts.size > 1) details.addView(UiKit.text(context, posts.take(3).joinToString(" • ") { it.title } + if (posts.size > 3) " • আরও ${posts.size - 3}টি" else "", 9.5f, AppColors.muted).apply { maxLines = 2 })
+        val deadline = if (first.endDate != null) "▦  শেষ তারিখ: ${LiveJobRepository.formatDate(first.endDate)}" else "▦  শেষ তারিখ: যাচাই হয়নি"
+        details.addView(UiKit.text(context, deadline, 10f, AppColors.muted))
+        card.addView(details, LinearLayout.LayoutParams(0, -2, 1f))
+        val saved = BookmarkIconView(context, posts.any { SavedJobStore.isSaved(context, it.url) }).apply {
+            contentDescription = "সার্কুলার সংরক্ষণ"
+            isClickable = true
+            isFocusable = true
+            setOnClickListener {
+                val nowSaved = SavedJobStore.toggle(context, first)
+                isSaved = nowSaved
+                invalidate()
+                Toast.makeText(context, if (nowSaved) "সার্কুলার সংরক্ষিত হয়েছে" else "সংরক্ষণ থেকে সরানো হয়েছে", Toast.LENGTH_SHORT).show()
+            }
+        }
+        card.addView(saved, LinearLayout.LayoutParams(UiKit.dp(context, 48), UiKit.dp(context, 60)))
+        val apply = UiKit.text(context, "Details &\\nApply ➜", 12f, AppColors.white, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(UiKit.dp(context, 5), UiKit.dp(context, 8), UiKit.dp(context, 5), UiKit.dp(context, 8))
+            background = UiKit.rounded(AppColors.green, UiKit.dp(context, 12), AppColors.green)
+            minWidth = UiKit.dp(context, 84)
+            minHeight = UiKit.dp(context, 58)
+            setOnClickListener { openJob(first) }
+        }
+        card.addView(apply, LinearLayout.LayoutParams(UiKit.dp(context, 84), UiKit.dp(context, 58)))
+        card.setOnClickListener { openJob(first) }
+        return card
     }
 
     private fun jobCard(job: LiveJob): View {
