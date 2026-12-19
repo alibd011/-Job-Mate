@@ -254,7 +254,7 @@ class MainActivity : Activity(), AppNavigator {
             view.requestLayout()
             insets
         }
-        root.addView(AppHeader(this, { SidebarScreen(this, this).show() }, { openNotificationSettings() }))
+        root.addView(AppHeader(this, { SidebarScreen(this, this).show() }, { openNotificationCenter() }))
         content = FrameLayout(this)
         root.addView(content, UiKit.weightedParams())
         bottomNavigation = BottomNavigationBar(this, currentTab) { tab ->
