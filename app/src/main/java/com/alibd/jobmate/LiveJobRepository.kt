@@ -177,15 +177,29 @@ object LiveJobRepository {
                     val candidates = doc.select("a[href]").mapNotNull { anchor ->
                         val href = anchor.absUrl("href")
                         val title = anchor.text().replace(Regex("\\s+"), " ").trim()
+                        val contextText = listOf(
+                            anchor.parent()?.text().orEmpty(),
+                            anchor.parent()?.parent()?.text().orEmpty(),
+                            anchor.parent()?.parent()?.parent()?.text().orEmpty()
+                        ).maxByOrNull { it.length }.orEmpty()
                         if (href.isBlank() || title.length < 7 || !href.startsWith("http")) null
-                        else if (isLikelyJobLink(href, title, source.group)) title to href else null
+                        else if (isLikelyJobLink(href, title, source.group)) Triple(title, href, contextText) else null
                     }.distinctBy { it.second }.take(18)
 
-                    candidates.forEach { (title, href) ->
-                        jobs.putIfAbsent(href, LiveJob(
-                            title, source.name, href, source.name, source.group,
-                            verifiedDates = false
-                        ))
+                    candidates.forEach { (title, href, contextText) ->
+                        val startDate = extractDate(contextText, listOf("আবেদন শুরু", "আবেদনের শুরু", "শুরুর তারিখ", "start date", "application start"))
+                        val endDate = extractDate(contextText, listOf("আবেদনের শেষ তারিখ", "আবেদন শেষ", "শেষ তারিখ", "deadline", "last date", "closing date"))
+                        val now = System.currentTimeMillis()
+                        if (endDate == null || endDate >= now) {
+                            jobs.putIfAbsent(href, LiveJob(
+                                title, source.name, href, source.name, source.group,
+                                startDate = startDate,
+                                endDate = endDate,
+                                verifiedDates = endDate != null,
+                                isLive = startDate == null || startDate <= now,
+                                applyUrl = href
+                            ))
+                        }
                     }
                 }
             } catch (_: Exception) {
@@ -310,11 +324,26 @@ object LiveJobRepository {
         }
     }
 
+    private fun normalizeDigits(value: String): String {
+        val bangla = "০১২৩৪৫৬৭৮৯"
+        val arabic = "٠١٢٣٤٥٦٧٨٩"
+        return value.map { ch ->
+            val banglaIndex = bangla.indexOf(ch)
+            val arabicIndex = arabic.indexOf(ch)
+            when {
+                banglaIndex >= 0 -> ('0'.code + banglaIndex).toChar()
+                arabicIndex >= 0 -> ('0'.code + arabicIndex).toChar()
+                else -> ch
+            }
+        }.joinToString("")
+    }
+
     private fun extractDate(text: String, labels: List<String>): Long? {
+        val normalized = normalizeDigits(text)
         labels.forEach { label ->
-            val index = text.indexOf(label, ignoreCase = true)
+            val index = normalized.indexOf(label, ignoreCase = true)
             if (index >= 0) {
-                val fragment = text.substring(index, (index + 140).coerceAtMost(text.length))
+                val fragment = normalized.substring(index, (index + 180).coerceAtMost(normalized.length))
                 val match = Regex("(20\\d{2}[-/]\\d{1,2}[-/]\\d{1,2}(?:\\s+\\d{1,2}:\\d{2})?|\\d{1,2}[-/]\\d{1,2}[-/]20\\d{2})")
                     .find(fragment)?.value
                 if (match != null) return parseDate(match)
@@ -324,11 +353,12 @@ object LiveJobRepository {
     }
 
     private fun parseDate(value: String): Long? {
+        val normalizedValue = normalizeDigits(value)
         val patterns = listOf("yyyy-MM-dd HH:mm", "yyyy-MM-dd", "yyyy/MM/dd", "dd-MM-yyyy", "dd/MM/yyyy")
         patterns.forEach { pattern ->
             try {
                 val formatter = SimpleDateFormat(pattern, Locale.US).apply { isLenient = false }
-                val parsed = formatter.parse(value) ?: return@forEach
+                val parsed = formatter.parse(normalizedValue) ?: return@forEach
                 return parsed.time
             } catch (_: Exception) { }
         }
