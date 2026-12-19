@@ -38,21 +38,21 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
         val page = UiKit.page(context).apply { setPadding(UiKit.dp(context, 12), UiKit.dp(context, 7), UiKit.dp(context, 12), UiKit.dp(context, 7)) }
         pageContent = page
 
-        val welcome = UiKit.card(context, 14).apply {
-            background = UiKit.rounded(AppColors.greenLight, 16, AppColors.greenLight)
+        val welcome = UiKit.vertical(context).apply {
+            setPadding(UiKit.dp(context, 2), UiKit.dp(context, 5), UiKit.dp(context, 2), UiKit.dp(context, 7))
         }
-        greetingTitle = UiKit.text(context, greeting(english), 18f, AppColors.ink, true).apply {
+        greetingTitle = UiKit.text(context, greeting(english), 20f, AppColors.green, true).apply {
             includeFontPadding = false
-            setPadding(0, UiKit.dp(context, 3), 0, UiKit.dp(context, 3))
+            setPadding(0, UiKit.dp(context, 2), 0, UiKit.dp(context, 2))
         }
         welcome.addView(greetingTitle)
         welcome.addView(UiKit.text(
             context,
-            if (english) "Start your job search and learning journey" else "আপনার চাকরি ও শেখার যাত্রা শুরু করুন",
+            if (english) "Welcome to your job preparation companion" else "আপনার চাকরির প্রস্তুতির সঙ্গী Job Mate-এ স্বাগতম",
             10.5f, AppColors.muted
         ))
         page.addView(welcome)
-        UiKit.addGap(page, 12)
+        UiKit.addGap(page, 9)
 
         page.addView(UiKit.text(context, if (english) "Quick Access" else "দ্রুত সেবা", 16f, AppColors.ink, true))
         UiKit.addGap(page, 7)
