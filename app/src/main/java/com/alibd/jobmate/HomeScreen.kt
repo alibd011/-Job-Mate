@@ -125,7 +125,10 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
             }
             addView(homeScroll)
             post { homeScroll.scrollTo(0, 0) }
-            setOnChildScrollUpCallback { _, _ -> page.canScrollVertically(-1) }
+            // Check the actual ScrollView position. The LinearLayout page itself
+            // cannot report vertical scroll offset, which caused refresh gestures
+            // to trigger while the greeting/header was already scrolled away.
+            setOnChildScrollUpCallback { _, _ -> homeScroll.canScrollVertically(-1) }
             addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
                 override fun onViewAttachedToWindow(v: View) {
                     main.removeCallbacks(autoRefresh)
