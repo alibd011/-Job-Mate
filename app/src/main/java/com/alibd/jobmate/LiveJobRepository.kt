@@ -29,8 +29,9 @@ data class LiveJob(
     val vacancy: String? = null
 ) {
     fun status(now: Long = System.currentTimeMillis()): String = when {
+        !verifiedDates || endDate == null -> "যাচাই হয়নি"
         startDate != null && now < startDate -> "আবেদন আসন্ন"
-        endDate != null && now > endDate -> "আবেদন শেষ"
+        now > endDate -> "আবেদন শেষ"
         isLive -> "চলমান"
         else -> "যাচাই হয়নি"
     }
@@ -279,8 +280,8 @@ object LiveJobRepository {
                     } ?: detailUrl
                     jobs[detailUrl] = LiveJob(
                         title, organization, detailUrl, "Alljobs by Teletalk", JobGroup.GOVERNMENT,
-                        start, end, start != null && end != null,
-                        isLive = start == null || start <= now,
+                        start, end, end != null,
+                        isLive = end != null && end >= now && (start == null || start <= now),
                         applyUrl = applyUrl,
                         vacancy = item.opt("vacancy")?.toString()?.takeIf { it.isNotBlank() && it != "null" }
                             ?: item.opt("total_vacancy")?.toString()?.takeIf { it.isNotBlank() && it != "null" }
