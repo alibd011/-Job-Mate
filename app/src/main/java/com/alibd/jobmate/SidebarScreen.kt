@@ -10,6 +10,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -75,13 +76,13 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
         rowOne.addView(overviewCard(
             if (english) "Data Sync" else "ডেটা Sync",
             if (english) "Backup & restore" else "ব্যাকআপ ও রিস্টোর",
-            "⇄"
+            android.R.drawable.stat_notify_sync
         ) { showInfo(if (english) "Cloud sync is not connected yet." else "ক্লাউড Sync এখনো সংযুক্ত করা হয়নি।") },
             LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = 6 })
         rowOne.addView(overviewCard(
             if (english) "Storage" else "স্টোরেজ",
             if (english) "Manage app storage" else "অ্যাপের স্টোরেজ",
-            "▣"
+            android.R.drawable.ic_menu_manage
         ) { openStorageSettings() }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = 6 })
         grid.addView(rowOne)
         UiKit.addGap(grid, 9)
@@ -89,13 +90,13 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
         rowTwo.addView(overviewCard(
             if (english) "Notifications" else "নোটিফিকেশন",
             if (english) "Sound & vibration" else "শব্দ ও ভাইব্রেশন",
-            "♧"
+            android.R.drawable.ic_lock_idle_alarm
         ) { openNotificationSettings() },
             LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = 6 })
         rowTwo.addView(overviewCard(
             if (english) "Appearance" else "অ্যাপের রূপ",
             if (english) "Theme & language" else "থিম ও ভাষা",
-            "◐"
+            android.R.drawable.ic_menu_preferences
         ) { dialog.dismiss(); nav.openSettings() },
             LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = 6 })
         grid.addView(rowTwo)
@@ -108,10 +109,8 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
             setPadding(UiKit.dp(context, 13), UiKit.dp(context, 14), UiKit.dp(context, 13), UiKit.dp(context, 14))
             background = UiKit.rounded(AppColors.white, 15, AppColors.border)
         }
-        val bell = UiKit.text(context, "♧", 19f, AppColors.muted, true).apply {
-            gravity = Gravity.CENTER
-            background = UiKit.rounded(AppColors.background, 12)
-        }
+        val bell = iconView(android.R.drawable.ic_lock_idle_alarm, AppColors.muted, 22)
+        bell.background = UiKit.rounded(AppColors.background, 12)
         notifications.addView(bell, LinearLayout.LayoutParams(40, 40))
         val emptyText = UiKit.vertical(context).apply { setPadding(UiKit.dp(context, 11), UiKit.dp(context, 0), UiKit.dp(context, 0), UiKit.dp(context, 0)) }
         emptyText.addView(UiKit.text(context,
@@ -129,49 +128,49 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
         page.addView(actionRow(
             if (english) "Share Job Mate" else "Job Mate শেয়ার করুন",
             if (english) "Invite friends to use the app" else "বন্ধুদের অ্যাপটি ব্যবহারের আমন্ত্রণ জানান",
-            "↗"
+            android.R.drawable.ic_menu_share
         ) { shareApp() })
         UiKit.addGap(page, 7)
         page.addView(actionRow(
             if (english) "Apps Update Now" else "অ্যাপ আপডেট",
             if (english) "Check the latest app version" else "সর্বশেষ ভার্সন যাচাই করুন",
-            "↓"
+            android.R.drawable.ic_menu_save
         ) { nav.openAppUpdate() })
         UiKit.addGap(page, 7)
         UiKit.addGap(page, 7)
         page.addView(actionRow(
             if (english) "App Version" else "অ্যাপ ভার্সন",
             if (english) "App name and version details" else "অ্যাপের নাম ও ভার্সনের তথ্য",
-            "ⓘ"
+            android.R.drawable.ic_menu_info_details
         ) { nav.openAppVersionInfo() })
         page.addView(actionRow(
             if (english) "Privacy & Security" else "গোপনীয়তা ও নিরাপত্তা",
             if (english) "App permissions and privacy" else "অ্যাপের অনুমতি ও গোপনীয়তা",
-            "◇"
+            android.R.drawable.ic_lock_lock
         ) { nav.openPrivacySecurity() })
         UiKit.addGap(page, 7)
         page.addView(actionRow(
             if (english) "Help & Feedback" else "সাহায্য ও মতামত",
             if (english) "Contact and support" else "সহায়তা ও মতামত জানান",
-            "?"
+            android.R.drawable.ic_menu_help
         ) { nav.openHelpFeedback() })
         UiKit.addGap(page, 7)
         page.addView(actionRow(
             if (english) "Rate App" else "অ্যাপ রেটিং দিন",
             if (english) "Share your feedback" else "আপনার মতামত জানান",
-            "☆"
+            android.R.drawable.btn_star_big_off
         ) { nav.openRateApp() })
         UiKit.addGap(page, 7)
         page.addView(actionRow(
             if (english) "About Job Mate" else "Job Mate সম্পর্কে",
             if (english) "App information" else "অ্যাপের তথ্য",
-            "i"
+            android.R.drawable.ic_menu_info_details
         ) { nav.openAbout() })
         UiKit.addGap(page, 7)
         page.addView(actionRow(
             if (english) "Logout" else "লগআউট",
             if (english) "Sign out of your account" else "আপনার অ্যাকাউন্ট থেকে বের হন",
-            "↪"
+            android.R.drawable.ic_lock_power_off
         ) {
             showLogoutConfirmation()
         })
@@ -189,7 +188,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
     private fun sectionLabel(value: String): TextView =
         UiKit.text(context, value, 11f, AppColors.muted, true)
 
-    private fun overviewCard(title: String, subtitle: String, icon: String, click: () -> Unit): LinearLayout {
+    private fun overviewCard(title: String, subtitle: String, icon: Int, click: () -> Unit): LinearLayout {
         val card = UiKit.vertical(context, AppColors.white).apply {
             setPadding(UiKit.dp(context, 12), UiKit.dp(context, 12), UiKit.dp(context, 12), UiKit.dp(context, 12))
             background = UiKit.rounded(AppColors.white, 15, AppColors.border)
@@ -198,8 +197,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
             setOnClickListener { click() }
         }
         val top = UiKit.horizontal(context)
-        val symbol = UiKit.text(context, icon, 17f, AppColors.primary, true).apply {
-            gravity = Gravity.CENTER
+        val symbol = iconView(icon, AppColors.primary, 21).apply {
             background = UiKit.rounded(AppColors.primaryLight, 10)
         }
         top.addView(symbol, LinearLayout.LayoutParams(34, 34))
@@ -210,7 +208,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
         return card
     }
 
-    private fun actionRow(title: String, subtitle: String, icon: String, click: () -> Unit): LinearLayout {
+    private fun actionRow(title: String, subtitle: String, icon: Int, click: () -> Unit): LinearLayout {
         val row = UiKit.horizontal(context).apply {
             setPadding(UiKit.dp(context, 12), UiKit.dp(context, 10), UiKit.dp(context, 12), UiKit.dp(context, 10))
             background = UiKit.rounded(AppColors.white, 14, AppColors.border)
@@ -218,8 +216,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
             isFocusable = true
             setOnClickListener { click() }
         }
-        val mark = UiKit.text(context, icon, 17f, AppColors.muted, true).apply {
-            gravity = Gravity.CENTER
+        val mark = iconView(icon, AppColors.primary, 20).apply {
             background = UiKit.rounded(AppColors.background, 10)
         }
         row.addView(mark, LinearLayout.LayoutParams(36, 36))
@@ -230,6 +227,15 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
         row.addView(UiKit.text(context, "›", 21f, AppColors.muted))
         return row
     }
+
+    private fun iconView(resourceId: Int, tint: Int, sizeDp: Int): ImageView =
+        ImageView(context).apply {
+            setImageResource(resourceId)
+            setColorFilter(tint)
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            setPadding(UiKit.dp(context, 7), UiKit.dp(context, 7), UiKit.dp(context, 7), UiKit.dp(context, 7))
+            contentDescription = "Menu icon"
+        }
 
     private fun shareApp() {
         val message = if (english) {
