@@ -19,6 +19,7 @@ import java.util.concurrent.Executors
 
 class JobsScreen(private val context: Context, private val nav: AppNavigator) {
     private var selectedFilter = "সব"
+    private var selectedDeadlineFilter: String? = DeadlineQuickFilter.consume()
     private var query = ""
     private var jobs: List<LiveJob> = emptyList()
     private var sourceErrors: List<String> = emptyList()
@@ -80,6 +81,20 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
             filters.addView(chip, params)
         }
         page.addView(filters)
+        if (selectedDeadlineFilter != null) {
+            val filterNames = mapOf(DeadlineQuickFilter.TODAY to "আজ শেষ", DeadlineQuickFilter.THREE_DAYS to "৩ দিনের মধ্যে শেষ", DeadlineQuickFilter.ONGOING to "চলমান সার্কুলার")
+            val activeFilter = UiKit.horizontal(context).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(UiKit.dp(context, 12), UiKit.dp(context, 8), UiKit.dp(context, 10), UiKit.dp(context, 8))
+                background = UiKit.rounded(AppColors.greenLight, UiKit.dp(context, 10), AppColors.greenLight)
+            }
+            activeFilter.addView(UiKit.text(context, "ফিল্টার: " + (filterNames[selectedDeadlineFilter] ?: ""), 12f, AppColors.green, true), LinearLayout.LayoutParams(0, -2, 1f))
+            activeFilter.addView(UiKit.text(context, "সব দেখুন ✕", 11f, AppColors.green, true).apply {
+                setOnClickListener { selectedDeadlineFilter = null; updateResults(); activeFilter.visibility = View.GONE }
+            })
+            page.addView(activeFilter)
+            UiKit.addGap(page, 8)
+        }
         UiKit.addGap(page, 16)
 
         val countRow = UiKit.horizontal(context).apply { gravity = Gravity.CENTER_VERTICAL }
@@ -146,7 +161,21 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
             }
             val queryMatch = query.isBlank() || job.title.contains(query, true) ||
                 job.organization.contains(query, true)
-            groupMatch && queryMatch
+            val now = System.currentTimeMillis()
+            val startToday = java.util.Calendar.getInstance().apply {
+                timeInMillis = now
+                set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0)
+                set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+            }.timeInMillis
+            val endToday = startToday + 24L * 60 * 60 * 1000 - 1
+            val endThreeDays = startToday + 3L * 24 * 60 * 60 * 1000 - 1
+            val deadlineMatch = when (selectedDeadlineFilter) {
+                DeadlineQuickFilter.TODAY -> job.verifiedDates && job.endDate != null && job.endDate in now..endToday
+                DeadlineQuickFilter.THREE_DAYS -> job.verifiedDates && job.endDate != null && job.endDate > endToday && job.endDate <= endThreeDays
+                DeadlineQuickFilter.ONGOING -> job.verifiedDates && job.isLive && job.endDate != null && job.endDate >= now && (job.startDate == null || job.startDate <= now)
+                else -> true
+            }
+            groupMatch && queryMatch && deadlineMatch
         }
         return filtered.sortedWith(compareBy<LiveJob> { job ->
             when {
