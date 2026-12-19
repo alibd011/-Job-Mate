@@ -201,7 +201,9 @@ class MainActivity : Activity(), AppNavigator {
     private fun showExistingAccountDialog(email: String) {
         android.app.AlertDialog.Builder(this)
             .setTitle("এই Gmail-এ অ্যাকাউন্ট আগে থেকেই আছে")
-            .setMessage("নতুন অ্যাকাউন্ট তৈরি করা যাবে না। আগে Email/Password দিয়ে খুলে থাকলে লগইন করুন বা পাসওয়ার্ড রিসেট করুন। Google দিয়ে খুলে থাকলে Google লগইন ব্যবহার করুন।\n\n$email")
+            .setMessage("নতুন অ্যাকাউন্ট তৈরি করা যাবে না। আগে Email/Password দিয়ে খুলে থাকলে লগইন করুন বা পাসওয়ার্ড রিসেট করুন। Google দিয়ে খুলে থাকলে Google লগইন ব্যবহার করুন।
+
+$email")
             .setPositiveButton("লগইন করুন") { _, _ -> showLogin() }
             .setNegativeButton("Google দিয়ে লগইন") { _, _ -> startGoogleSignIn() }
             .setNeutralButton("বাতিল", null)
@@ -331,7 +333,15 @@ class MainActivity : Activity(), AppNavigator {
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
-    private fun openNotificationCenter() {\n        val dialog = android.app.Dialog(this)\n        dialog.setContentView(NotificationScreen(this) { openNotificationSettings() }.create())\n        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)\n        dialog.show()\n        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)\n    }\n\n    private fun openNotificationSettings() {
+    private fun openNotificationCenter() {
+        val dialog = android.app.Dialog(this)
+        dialog.setContentView(NotificationScreen(this) { openNotificationSettings() }.create())
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    }
+
+    private fun openNotificationSettings() {
         val dialog = android.app.Dialog(this)
         dialog.setContentView(NotificationSettingsScreen(this) { dialog.dismiss() }.create())
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
