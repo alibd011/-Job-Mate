@@ -177,11 +177,17 @@ object LiveJobRepository {
                     val candidates = doc.select("a[href]").mapNotNull { anchor ->
                         val href = anchor.absUrl("href")
                         val title = anchor.text().replace(Regex("\\s+"), " ").trim()
-                        val contextText = listOf(
+                        val contextOptions = listOf(
                             anchor.parent()?.text().orEmpty(),
                             anchor.parent()?.parent()?.text().orEmpty(),
                             anchor.parent()?.parent()?.parent()?.text().orEmpty()
-                        ).maxByOrNull { it.length }.orEmpty()
+                        ).filter { it.isNotBlank() }
+                        val dateLabels = listOf("আবেদন শুরু", "আবেদনের শুরু", "শুরুর তারিখ", "start date",
+                            "application start", "আবেদনের শেষ তারিখ", "আবেদন শেষ", "শেষ তারিখ",
+                            "deadline", "last date", "closing date")
+                        val contextText = contextOptions.firstOrNull { text ->
+                            dateLabels.any { label -> text.contains(label, ignoreCase = true) }
+                        } ?: contextOptions.firstOrNull().orEmpty()
                         if (href.isBlank() || title.length < 7 || !href.startsWith("http")) null
                         else if (isLikelyJobLink(href, title, source.group)) Triple(title, href, contextText) else null
                     }.distinctBy { it.second }.take(18)
@@ -302,7 +308,8 @@ object LiveJobRepository {
                     isLenient = false
                     if (pattern.endsWith("'Z'")) timeZone = TimeZone.getTimeZone("UTC")
                 }
-                return formatter.parse(value)?.time
+                val parsed = formatter.parse(value)?.time ?: return@forEach
+                return if (pattern == "yyyy-MM-dd") parsed + 24L * 60 * 60 * 1000 - 1 else parsed
             } catch (_: Exception) { }
         }
         return parseDate(value)
@@ -346,7 +353,10 @@ object LiveJobRepository {
                 val fragment = normalized.substring(index, (index + 180).coerceAtMost(normalized.length))
                 val match = Regex("(20\\d{2}[-/]\\d{1,2}[-/]\\d{1,2}(?:\\s+\\d{1,2}:\\d{2})?|\\d{1,2}[-/]\\d{1,2}[-/]20\\d{2})")
                     .find(fragment)?.value
-                if (match != null) return parseDate(match)
+                if (match != null) {
+                    val parsed = parseDate(match) ?: return null
+                    return if (!match.contains(":")) parsed + 24L * 60 * 60 * 1000 - 1 else parsed
+                }
             }
         }
         return null
