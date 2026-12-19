@@ -12,6 +12,15 @@ import android.os.Looper
 import java.util.Calendar
 import java.util.concurrent.Executors
 
+internal object DeadlineQuickFilter {
+    const val TODAY = "today"
+    const val THREE_DAYS = "three_days"
+    const val ONGOING = "ongoing"
+    @Volatile private var pending: String? = null
+    fun select(value: String) { pending = value }
+    fun consume(): String? = pending.also { pending = null }
+}
+
 private data class QuickAccessItem(val title: String, val subtitle: String, val icon: String, val action: () -> Unit)
 
 class HomeScreen(private val context: Context, private val nav: AppNavigator) {
@@ -244,9 +253,9 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
         val endToday = startToday + 24L * 60 * 60 * 1000 - 1
         val endThreeDays = startToday + 3L * 24 * 60 * 60 * 1000 - 1
         val valid = liveJobs.distinctBy { it.url }
-        val today = valid.count { it.endDate != null && it.endDate in startToday..endToday }
-        val soon = valid.count { it.endDate != null && it.endDate > endToday && it.endDate <= endThreeDays }
-        val ongoing = valid.count { it.isLive && (it.endDate == null || it.endDate >= now) }
+        val today = valid.count { it.verifiedDates && it.endDate != null && it.endDate in now..endToday }
+        val soon = valid.count { it.verifiedDates && it.endDate != null && it.endDate > endToday && it.endDate <= endThreeDays }
+        val ongoing = valid.count { it.verifiedDates && it.isLive && it.endDate != null && it.endDate >= now && (it.startDate == null || it.startDate <= now) }
         val values = listOf(
             Triple(if (english) "Ends today" else "আজ শেষ", today, AppColors.orange),
             Triple(if (english) "Within 3 days" else "৩ দিনের মধ্যে", soon, AppColors.green),
@@ -260,6 +269,16 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
             }
             tile.addView(UiKit.text(context, item.first, 9.5f, AppColors.muted, true).apply { maxLines = 1 })
             tile.addView(UiKit.text(context, item.second.toString(), 21f, item.third, true))
+            tile.isClickable = true
+            tile.isFocusable = true
+            tile.setOnClickListener {
+                DeadlineQuickFilter.select(when (index) {
+                    0 -> DeadlineQuickFilter.TODAY
+                    1 -> DeadlineQuickFilter.THREE_DAYS
+                    else -> DeadlineQuickFilter.ONGOING
+                })
+                nav.openTab(AppTab.JOBS)
+            }
             row.addView(tile, LinearLayout.LayoutParams(0, -2, 1f).apply {
                 if (index > 0) leftMargin = UiKit.dp(context, 6)
             })
