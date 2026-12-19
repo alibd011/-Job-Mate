@@ -101,9 +101,10 @@ class AuthScreens(private val context: Context) {
         return ScrollView(context).apply { isFillViewport = true; setBackgroundColor(pale); addView(root) }
     }
 
+    // Extra top spacing moves the complete auth content lower on the screen.
     private fun page() = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(dp(18), dp(22), dp(18), dp(24))
+        setPadding(dp(18), dp(54), dp(18), dp(24))
         setBackgroundColor(pale)
     }
     private fun brand(compact: Boolean = false): View {
