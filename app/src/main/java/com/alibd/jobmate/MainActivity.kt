@@ -134,16 +134,26 @@ class MainActivity : Activity(), AppNavigator {
                                 enterApp()
                             } else {
                                 val error = task.exception
-                                val message = when ((error as? com.google.firebase.auth.FirebaseAuthException)?.errorCode) {
-                                    "ERROR_EMAIL_ALREADY_IN_USE" -> "এই ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে। লগইন করুন অথবা পাসওয়ার্ড রিসেট করুন।"
-                                    "ERROR_INVALID_EMAIL" -> "ইমেইল ঠিকানা সঠিক নয়।"
-                                    "ERROR_WEAK_PASSWORD" -> "পাসওয়ার্ড আরও শক্তিশালী করুন (কমপক্ষে ৬ অক্ষর)।"
-                                    "ERROR_OPERATION_NOT_ALLOWED" -> "Firebase Console-এ Email/Password Sign-in চালু নেই।"
-                                    "ERROR_NETWORK_REQUEST_FAILED" -> "ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"
-                                    "ERROR_TOO_MANY_REQUESTS" -> "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।"
-                                    else -> "অ্যাকাউন্ট তৈরি হয়নি: " + (error?.localizedMessage ?: "অজানা সমস্যা")
+                                val errorCode = (error as? com.google.firebase.auth.FirebaseAuthException)
+                                    ?.errorCode.orEmpty().uppercase()
+                                val errorText = error?.localizedMessage.orEmpty().lowercase()
+                                val emailAlreadyUsed = error is com.google.firebase.auth.FirebaseAuthUserCollisionException ||
+                                    errorCode.contains("EMAIL_ALREADY_IN_USE") ||
+                                    errorText.contains("already in use") ||
+                                    errorText.contains("already exists")
+                                if (emailAlreadyUsed) {
+                                    showExistingAccountDialog(email)
+                                } else {
+                                    val message = when {
+                                        errorCode.contains("INVALID_EMAIL") -> "ইমেইল ঠিকানা সঠিক নয়।"
+                                        errorCode.contains("WEAK_PASSWORD") -> "পাসওয়ার্ড আরও শক্তিশালী করুন (কমপক্ষে ৬ অক্ষর)।"
+                                        errorCode.contains("OPERATION_NOT_ALLOWED") -> "Firebase-এ Email/Password Sign-in চালু নেই।"
+                                        errorCode.contains("NETWORK") || errorText.contains("network") -> "ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"
+                                        errorCode.contains("TOO_MANY_REQUESTS") -> "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।"
+                                        else -> "অ্যাকাউন্ট তৈরি হয়নি: " + (error?.localizedMessage ?: "অজানা সমস্যা")
+                                    }
+                                    Toast.makeText(this, message, Toast.LENGTH_LONG).show()
                                 }
-                                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
                             }
                         }
                     }
@@ -152,6 +162,16 @@ class MainActivity : Activity(), AppNavigator {
             onLogin = { showLogin() },
             onGoogle = { startGoogleSignIn() }
         ))
+    }
+
+    private fun showExistingAccountDialog(email: String) {
+        android.app.AlertDialog.Builder(this)
+            .setTitle("এই Gmail-এ অ্যাকাউন্ট আগে থেকেই আছে")
+            .setMessage("নতুন অ্যাকাউন্ট তৈরি করা যাবে না। আগে Email/Password দিয়ে খুলে থাকলে লগইন করুন বা পাসওয়ার্ড রিসেট করুন। Google দিয়ে খুলে থাকলে Google লগইন ব্যবহার করুন।\n\n$email")
+            .setPositiveButton("লগইন করুন") { _, _ -> showLogin() }
+            .setNegativeButton("Google দিয়ে লগইন") { _, _ -> startGoogleSignIn() }
+            .setNeutralButton("বাতিল", null)
+            .show()
     }
 
     private fun startGoogleSignIn() {
