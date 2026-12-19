@@ -12,6 +12,7 @@ import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
 
@@ -107,11 +108,14 @@ class AuthScreens(private val context: Context) {
     }
     private fun brand(compact: Boolean = false): View {
         val box = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-        val mark = TextView(context).apply {
-            text = "▣"; textSize = 30f; gravity = Gravity.CENTER; setTextColor(green)
+        val mark = ImageView(context).apply {
+            setImageResource(R.drawable.job_mate_logo)
+            contentDescription = "Job Mate logo"
+            scaleType = ImageView.ScaleType.FIT_CENTER
             background = shape(android.graphics.Color.rgb(229, 241, 233), 20)
+            setPadding(dp(5), dp(5), dp(5), dp(5))
         }
-        box.addView(mark, LinearLayout.LayoutParams(dp(62), dp(62)))
+        box.addView(mark, LinearLayout.LayoutParams(dp(76), dp(76)))
         box.addView(label("Job Mate", if (compact) 23f else 25f, android.graphics.Color.rgb(24, 61, 42), true).apply { gravity = Gravity.CENTER }, margin(0, 7))
         box.addView(label("আপনার চাকরির প্রস্তুতির সঙ্গী", 12f, muted).apply { gravity = Gravity.CENTER })
         return box
