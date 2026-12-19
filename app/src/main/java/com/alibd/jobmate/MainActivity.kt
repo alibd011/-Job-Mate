@@ -132,7 +132,19 @@ class MainActivity : Activity(), AppNavigator {
                                 }
                                 Toast.makeText(this, "অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল যাচাই করুন।", Toast.LENGTH_LONG).show()
                                 enterApp()
-                            } else Toast.makeText(this, "অ্যাকাউন্ট তৈরি হয়নি। তথ্য যাচাই করুন।", Toast.LENGTH_LONG).show()
+                            } else {
+                                val error = task.exception
+                                val message = when ((error as? com.google.firebase.auth.FirebaseAuthException)?.errorCode) {
+                                    "ERROR_EMAIL_ALREADY_IN_USE" -> "এই ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে। লগইন করুন অথবা পাসওয়ার্ড রিসেট করুন।"
+                                    "ERROR_INVALID_EMAIL" -> "ইমেইল ঠিকানা সঠিক নয়।"
+                                    "ERROR_WEAK_PASSWORD" -> "পাসওয়ার্ড আরও শক্তিশালী করুন (কমপক্ষে ৬ অক্ষর)।"
+                                    "ERROR_OPERATION_NOT_ALLOWED" -> "Firebase Console-এ Email/Password Sign-in চালু নেই।"
+                                    "ERROR_NETWORK_REQUEST_FAILED" -> "ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"
+                                    "ERROR_TOO_MANY_REQUESTS" -> "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।"
+                                    else -> "অ্যাকাউন্ট তৈরি হয়নি: " + (error?.localizedMessage ?: "অজানা সমস্যা")
+                                }
+                                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                            }
                         }
                     }
                 }
