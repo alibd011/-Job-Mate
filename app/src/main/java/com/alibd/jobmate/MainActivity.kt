@@ -45,6 +45,19 @@ class MainActivity : Activity(), AppNavigator {
     }
 
 
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        // From any tab (including deadline-filtered Jobs), return to Home first.
+        // Only allow Android to close the app when the user is already on Home.
+        if (::content.isInitialized && !authScreenShowing && currentTab != AppTab.HOME) {
+            currentTab = AppTab.HOME
+            if (::bottomNavigation.isInitialized) bottomNavigation.setSelected(AppTab.HOME)
+            renderTab()
+            return
+        }
+        super.onBackPressed()
+    }
+
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         setIntent(intent)
