@@ -84,7 +84,28 @@ class MainActivity : Activity(), AppNavigator {
                                 .putString("remembered_email", if (remember) email else "").apply()
                             JobMateAuth.saveBasicProfile(this)
                             enterApp()
-                        } else Toast.makeText(this, "লগইন হয়নি। ইমেইল ও পাসওয়ার্ড যাচাই করুন।", Toast.LENGTH_LONG).show()
+                        } else {
+                            val error = task.exception
+                            val code = (error as? com.google.firebase.auth.FirebaseAuthException)?.errorCode.orEmpty().uppercase()
+                            val detail = error?.localizedMessage.orEmpty().lowercase()
+                            if (detail.contains("does not have a password") || detail.contains("no password") ||
+                                code.contains("ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL")) {
+                                android.app.AlertDialog.Builder(this)
+                                    .setTitle("এই Gmail-এ Google অ্যাকাউন্ট আছে")
+                                    .setMessage("এই অ্যাকাউন্টে Password দিয়ে লগইন করা যাচ্ছে না। Google দিয়ে লগইন করুন।")
+                                    .setPositiveButton("Google দিয়ে লগইন") { _, _ -> startGoogleSignIn() }
+                                    .setNegativeButton("ঠিক আছে", null)
+                                    .show()
+                            } else {
+                                val message = when {
+                                    code.contains("USER_NOT_FOUND") -> "এই Gmail-এ অ্যাকাউন্ট পাওয়া যায়নি। আগে অ্যাকাউন্ট তৈরি করুন।"
+                                    code.contains("WRONG_PASSWORD") || code.contains("INVALID_CREDENTIAL") -> "পাসওয়ার্ড সঠিক নয়। আবার লিখুন অথবা পাসওয়ার্ড রিসেট করুন।"
+                                    code.contains("NETWORK") || detail.contains("network") -> "ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"
+                                    else -> "লগইন হয়নি। ইমেইল ও পাসওয়ার্ড যাচাই করুন।"
+                                }
+                                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                            }
+                        }
                     }
                 }
             },
