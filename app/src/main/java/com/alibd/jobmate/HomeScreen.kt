@@ -78,7 +78,14 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
             UiKit.addGap(tiles, 4)
         }
         page.addView(tiles)
-        UiKit.addGap(page, 5)
+        UiKit.addGap(page, 9)
+
+        page.addView(UiKit.text(context, if (english) "Deadline Tracker" else "আবেদনের শেষ সময়", 14f, AppColors.ink, true))
+        UiKit.addGap(page, 6)
+        val deadlineSummary = UiKit.horizontal(context).apply { tag = "home_deadline_summary" }
+        page.addView(deadlineSummary)
+        renderDeadlineSummary()
+        UiKit.addGap(page, 9)
 
         val jobsHeading = UiKit.horizontal(context)
         jobsHeading.addView(UiKit.text(context,
@@ -140,6 +147,7 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
         val english = AppPreferences.isEnglish(context)
         val block = pageContent.findViewWithTag<LinearLayout>("home_live_jobs") ?: return
         block.removeAllViews()
+        renderDeadlineSummary()
         val now = System.currentTimeMillis()
         val active = liveJobs.filter { job ->
             val applicationStarted = job.startDate == null || job.startDate <= now
@@ -215,6 +223,43 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
             })
             block.addView(card)
             UiKit.addGap(block, 6)
+        }
+    }
+
+    private fun renderDeadlineSummary() {
+        if (!::pageContent.isInitialized) return
+        val english = AppPreferences.isEnglish(context)
+        val row = pageContent.findViewWithTag<LinearLayout>("home_deadline_summary") ?: return
+        row.removeAllViews()
+        val now = System.currentTimeMillis()
+        val calendar = Calendar.getInstance().apply { timeInMillis = now }
+        val startToday = Calendar.getInstance().apply {
+            timeInMillis = now
+            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val endToday = startToday + 24L * 60 * 60 * 1000 - 1
+        val endThreeDays = startToday + 3L * 24 * 60 * 60 * 1000 - 1
+        val valid = liveJobs.distinctBy { it.url }
+        val today = valid.count { it.endDate != null && it.endDate in startToday..endToday }
+        val soon = valid.count { it.endDate != null && it.endDate > endToday && it.endDate <= endThreeDays }
+        val ongoing = valid.count { it.isLive && (it.endDate == null || it.endDate >= now) }
+        val values = listOf(
+            Triple(if (english) "Ends today" else "আজ শেষ", today, AppColors.orange),
+            Triple(if (english) "Within 3 days" else "৩ দিনের মধ্যে", soon, AppColors.green),
+            Triple(if (english) "Ongoing" else "চলমান", ongoing, AppColors.ink)
+        )
+        values.forEachIndexed { index, item ->
+            val tile = UiKit.vertical(context, AppColors.white).apply {
+                setPadding(UiKit.dp(context, 9), UiKit.dp(context, 9), UiKit.dp(context, 7), UiKit.dp(context, 9))
+                background = UiKit.rounded(AppColors.white, UiKit.dp(context, 12), AppColors.border)
+                elevation = UiKit.dp(context, 1).toFloat()
+            }
+            tile.addView(UiKit.text(context, item.first, 9.5f, AppColors.muted, true).apply { maxLines = 1 })
+            tile.addView(UiKit.text(context, item.second.toString(), 21f, item.third, true))
+            row.addView(tile, LinearLayout.LayoutParams(0, -2, 1f).apply {
+                if (index > 0) leftMargin = UiKit.dp(context, 6)
+            })
         }
     }
 
