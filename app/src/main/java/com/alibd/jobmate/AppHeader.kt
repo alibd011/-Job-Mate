@@ -24,24 +24,31 @@ class AppHeader(
         minimumHeight = UiKit.dp(context, 64)
         elevation = UiKit.dp(context, 2).toFloat()
 
-        addView(HeaderAction(context, true).apply {
-            contentDescription = if (AppPreferences.isEnglish(context)) "Open menu" else "মেনু খুলুন"
-            setOnClickListener { openMenu() }
-        }, LayoutParams(UiKit.dp(context, 44), UiKit.dp(context, 44)))
-
-        addView(View(context), LayoutParams(0, 1, 1f))
-
-        addView(ImageView(context).apply {
-            setImageResource(R.drawable.job_mate_full_logo)
+        val brand = LinearLayout(context).apply {
+            orientation = HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        brand.addView(ImageView(context).apply {
+            setImageResource(R.drawable.job_mate_logo)
             contentDescription = if (AppPreferences.isEnglish(context)) "Job Mate logo" else "Job Mate লোগো"
             scaleType = ImageView.ScaleType.FIT_CENTER
-        }, LayoutParams(UiKit.dp(context, 58), UiKit.dp(context, 58)))
-
-        addView(View(context), LayoutParams(0, 1, 1f))
+        }, LayoutParams(UiKit.dp(context, 44), UiKit.dp(context, 44)))
+        brand.addView(UiKit.text(context, "Job Mate", 18f, AppColors.ink, true).apply {
+            maxLines = 1
+            setPadding(UiKit.dp(context, 8), 0, 0, 0)
+        })
+        addView(brand, LayoutParams(0, UiKit.dp(context, 48), 1f))
 
         addView(HeaderAction(context, false).apply {
             contentDescription = if (AppPreferences.isEnglish(context)) "Notifications" else "নোটিফিকেশন"
             setOnClickListener { openNotifications() }
+        }, LayoutParams(UiKit.dp(context, 44), UiKit.dp(context, 44)))
+
+        addView(View(context), LayoutParams(UiKit.dp(context, 8), 1))
+
+        addView(HeaderAction(context, true).apply {
+            contentDescription = if (AppPreferences.isEnglish(context)) "Open menu" else "মেনু খুলুন"
+            setOnClickListener { openMenu() }
         }, LayoutParams(UiKit.dp(context, 44), UiKit.dp(context, 44)))
     }
 }
