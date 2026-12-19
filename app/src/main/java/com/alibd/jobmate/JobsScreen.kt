@@ -20,6 +20,7 @@ import java.util.concurrent.Executors
 class JobsScreen(private val context: Context, private val nav: AppNavigator) {
     private var selectedFilter = "সব"
     private var selectedDeadlineFilter: String? = DeadlineQuickFilter.consume()
+    private var deadlineFilterBanner: View? = null
     private var query = ""
     private var jobs: List<LiveJob> = emptyList()
     private var sourceErrors: List<String> = emptyList()
@@ -88,9 +89,10 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
                 setPadding(UiKit.dp(context, 12), UiKit.dp(context, 8), UiKit.dp(context, 10), UiKit.dp(context, 8))
                 background = UiKit.rounded(AppColors.greenLight, UiKit.dp(context, 10), AppColors.greenLight)
             }
+            deadlineFilterBanner = activeFilter
             activeFilter.addView(UiKit.text(context, "ফিল্টার: " + (filterNames[selectedDeadlineFilter] ?: ""), 12f, AppColors.green, true), LinearLayout.LayoutParams(0, -2, 1f))
             activeFilter.addView(UiKit.text(context, "সব দেখুন ✕", 11f, AppColors.green, true).apply {
-                setOnClickListener { selectedDeadlineFilter = null; updateResults(); activeFilter.visibility = View.GONE }
+                setOnClickListener { selectedDeadlineFilter = null; updateResults(); deadlineFilterBanner?.visibility = View.GONE }
             })
             page.addView(activeFilter)
             UiKit.addGap(page, 8)
