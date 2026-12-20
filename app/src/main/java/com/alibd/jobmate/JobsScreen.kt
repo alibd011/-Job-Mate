@@ -278,7 +278,7 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
             minimumHeight = UiKit.dp(context, 96)
         }
         val details = UiKit.vertical(context).apply { setPadding(UiKit.dp(context, 4), 0, UiKit.dp(context, 6), 0) }
-        val heading = if (posts.size > 1) "${first.organization} — নিয়োগ বিজ্ঞপ্তি" else first.title
+        val heading = "${first.organization.ifBlank { "নিয়োগ" }} — নিয়োগ বিজ্ঞপ্তি"
         details.addView(UiKit.text(context, heading, 14f, AppColors.ink, true).apply { maxLines = 2 })
         UiKit.addGap(details, 3)
         details.addView(UiKit.text(context, first.organization, 10.5f, AppColors.muted).apply { maxLines = 1 })
@@ -286,7 +286,6 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
         details.addView(UiKit.text(context, "মোট ${posts.size}টি পদ/পোস্ট", 10.5f, AppColors.green, true))
         val vacancies = posts.mapNotNull { it.vacancy?.toLongOrNull() }.sum().takeIf { it > 0L }
         if (vacancies != null) details.addView(UiKit.text(context, "সর্বমোট শূন্যপদ: $vacancies টি", 10f, AppColors.green))
-        if (posts.size > 1) details.addView(UiKit.text(context, posts.take(3).joinToString(" • ") { it.title } + if (posts.size > 3) " • আরও ${posts.size - 3}টি" else "", 9.5f, AppColors.muted).apply { maxLines = 2 })
         val deadline = if (first.endDate != null) "▦  শেষ তারিখ: ${LiveJobRepository.formatDate(first.endDate)}" else "▦  শেষ তারিখ: যাচাই হয়নি"
         details.addView(UiKit.text(context, deadline, 10f, AppColors.muted))
         card.addView(details, LinearLayout.LayoutParams(0, -2, 1f))
@@ -308,10 +307,10 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
             background = UiKit.rounded(AppColors.green, UiKit.dp(context, 12), AppColors.green)
             minWidth = UiKit.dp(context, 84)
             minHeight = UiKit.dp(context, 58)
-            setOnClickListener { openJob(first) }
+            setOnClickListener { CircularDetailsDialog.show(context, posts) }
         }
         card.addView(apply, LinearLayout.LayoutParams(UiKit.dp(context, 84), UiKit.dp(context, 58)))
-        card.setOnClickListener { openJob(first) }
+        card.setOnClickListener { CircularDetailsDialog.show(context, posts) }
         return card
     }
 
