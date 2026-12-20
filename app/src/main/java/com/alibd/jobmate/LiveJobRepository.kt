@@ -236,62 +236,84 @@ object LiveJobRepository {
         jobs: MutableMap<String, LiveJob>,
         errors: MutableList<String>
     ) {
-        // Search several broad Bangla and English fragments; each response may be partial.
-        val keywords = listOf("", "ক", "স", "প্র", "নিয়োগ", "নিয়োগ", "সহকারী", "অফিসার", "শিক্ষক", "প্রকৌশলী", "assistant", "officer", "teacher", "engineer", "operator", "computer", "medical", "driver")
-        keywords.forEach { keyword ->
-            try {
-                val encoded = java.net.URLEncoder.encode(keyword, "UTF-8")
-                val connection = (URL("https://alljobs.teletalk.com.bd/api/v1/published-jobs/search?searchKeyword=$encoded")
-                    .openConnection() as HttpURLConnection).apply {
-                    requestMethod = "GET"
-                    connectTimeout = TIMEOUT
-                    readTimeout = TIMEOUT
-                    setRequestProperty("User-Agent", "JobMate Android")
-                    setRequestProperty("Accept", "application/json")
+        // The endpoint is keyword-search based and a blank search returns only a partial list.
+        // Sweep Bangla and English initials in parallel, then merge by Teletalk's stable job ID.
+        val keywords = (
+            listOf("") +
+            "অআইঈউঊঋএঐওঔকখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহড়ঢ়য়".map { it.toString() } +
+            ('a'..'z').map { it.toString() } +
+            listOf("নিয়োগ", "নিয়োগ", "সহকারী", "অফিসার", "শিক্ষক", "প্রকৌশলী",
+                "assistant", "officer", "teacher", "engineer", "operator",
+                "computer", "medical", "driver")
+        ).distinct()
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(6)
+        try {
+            val tasks = keywords.map { keyword ->
+                pool.submit<Pair<List<LiveJob>, Boolean>> {
+                    try {
+                        val encoded = java.net.URLEncoder.encode(keyword, "UTF-8")
+                        val connection = (URL("https://alljobs.teletalk.com.bd/api/v1/published-jobs/search?searchKeyword=$encoded")
+                            .openConnection() as HttpURLConnection).apply {
+                            requestMethod = "GET"
+                            connectTimeout = TIMEOUT
+                            readTimeout = TIMEOUT
+                            setRequestProperty("User-Agent", "JobMate Android")
+                            setRequestProperty("Accept", "application/json")
+                        }
+                        val statusCode = connection.responseCode
+                        val stream = if (statusCode in 200..299) connection.inputStream else connection.errorStream
+                        val body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+                        connection.disconnect()
+                        if (statusCode !in 200..299 || body.isBlank()) return@submit emptyList<LiveJob>() to true
+                        val list = JSONObject(body).optJSONArray("govtJobs")
+                            ?: return@submit emptyList<LiveJob>() to false
+                        val found = ArrayList<LiveJob>(list.length())
+                        for (i in 0 until list.length()) {
+                            val item = list.optJSONObject(i) ?: continue
+                            val id = item.optString("job_primary_id").trim()
+                            if (id.isBlank() || id == "null") continue
+                            val detailUrl = "https://alljobs.teletalk.com.bd/jobs/government/$id"
+                            val title = item.optString("job_title_bn").takeIf { it.isNotBlank() && it != "null" }
+                                ?: item.optString("job_title").takeIf { it.isNotBlank() && it != "null" }
+                                ?: "Teletalk Live চাকরির বিজ্ঞপ্তি"
+                            val organization = item.optString("org_name_bn").takeIf { it.isNotBlank() && it != "null" }
+                                ?: item.optString("org_name").takeIf { it.isNotBlank() && it != "null" }
+                                ?: "Teletalk নিয়োগ বিজ্ঞপ্তি"
+                            val start = parseApiDate(item.optString("application_start_date"))
+                            val end = parseApiDate(item.optString("deadline_date"))
+                            val now = System.currentTimeMillis()
+                            // Teletalk's published-jobs endpoint is the source of live listings.
+                            // Exclude only records whose deadline is explicitly in the past.
+                            if (end != null && end < now) continue
+                            val applyUrl = item.optString("application_site_url").takeIf {
+                                it.isNotBlank() && it != "null" && it.startsWith("http")
+                            } ?: detailUrl
+                            found.add(LiveJob(
+                                title, organization, detailUrl, "Alljobs by Teletalk", JobGroup.GOVERNMENT,
+                                start, end, end != null,
+                                isLive = end != null && end >= now && (start == null || start <= now),
+                                applyUrl = applyUrl,
+                                vacancy = item.opt("vacancy")?.toString()?.takeIf { it.isNotBlank() && it != "null" }
+                                    ?: item.opt("total_vacancy")?.toString()?.takeIf { it.isNotBlank() && it != "null" }
+                            ))
+                        }
+                        found to false
+                    } catch (_: Exception) {
+                        emptyList<LiveJob>() to true
+                    }
                 }
-                val statusCode = connection.responseCode
-                val stream = if (statusCode in 200..299) connection.inputStream else connection.errorStream
-                val body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
-                connection.disconnect()
-                if (statusCode !in 200..299 || body.isBlank()) {
-                    errors.add("Alljobs by Teletalk")
-                    return@forEach
-                }
-                val response = JSONObject(body)
-                val list = response.optJSONArray("govtJobs") ?: return@forEach
-                for (i in 0 until list.length()) {
-                    val item = list.optJSONObject(i) ?: continue
-                    val id = item.optString("job_primary_id").trim()
-                    if (id.isBlank() || id == "null") continue
-                    val detailUrl = "https://alljobs.teletalk.com.bd/jobs/government/$id"
-                    val title = item.optString("job_title_bn").takeIf { it.isNotBlank() && it != "null" }
-                        ?: item.optString("job_title").takeIf { it.isNotBlank() && it != "null" }
-                        ?: "Teletalk Live চাকরির বিজ্ঞপ্তি"
-                    val organization = item.optString("org_name_bn").takeIf { it.isNotBlank() && it != "null" }
-                        ?: item.optString("org_name").takeIf { it.isNotBlank() && it != "null" }
-                        ?: "Teletalk নিয়োগ বিজ্ঞপ্তি"
-                    val start = parseApiDate(item.optString("application_start_date"))
-                    val end = parseApiDate(item.optString("deadline_date"))
-                    val now = System.currentTimeMillis()
-                    // Published API results are current listings; remove only explicitly expired jobs.
-                    if (end != null && end < now) continue
-                    val applyUrl = item.optString("application_site_url").takeIf {
-                        it.isNotBlank() && it != "null" && it.startsWith("http")
-                    } ?: detailUrl
-                    jobs[detailUrl] = LiveJob(
-                        title, organization, detailUrl, "Alljobs by Teletalk", JobGroup.GOVERNMENT,
-                        start, end, end != null,
-                        isLive = end != null && end >= now && (start == null || start <= now),
-                        applyUrl = applyUrl,
-                        vacancy = item.opt("vacancy")?.toString()?.takeIf { it.isNotBlank() && it != "null" }
-                            ?: item.opt("total_vacancy")?.toString()?.takeIf { it.isNotBlank() && it != "null" }
-                    )
-                }
-            } catch (_: Exception) {
-                errors.add("Alljobs by Teletalk")
             }
+            tasks.forEach { task ->
+                val result = runCatching { task.get() }.getOrDefault(emptyList<LiveJob>() to true)
+                if (result.second) errors.add("Alljobs by Teletalk")
+                result.first.forEach { job -> jobs.putIfAbsent(job.url, job) }
+            }
+        } finally {
+            pool.shutdownNow()
         }
-        if (jobs.values.none { it.source == "Alljobs by Teletalk" } && "Alljobs by Teletalk" !in errors) errors.add("Alljobs by Teletalk")
+        if (jobs.values.none { it.source == "Alljobs by Teletalk" } && "Alljobs by Teletalk" !in errors) {
+            errors.add("Alljobs by Teletalk")
+        }
     }
 
     private fun parseApiDate(value: String?): Long? {
