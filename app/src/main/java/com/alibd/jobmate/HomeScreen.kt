@@ -232,10 +232,18 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
         }.timeInMillis
         val endToday = startToday + 24L * 60 * 60 * 1000 - 1
         val endThreeDays = startToday + 3L * 24 * 60 * 60 * 1000 - 1
-        val valid = liveJobs.distinctBy { it.url }
-        val today = valid.count { it.verifiedDates && it.endDate != null && it.endDate in now..endToday }
-        val soon = valid.count { it.verifiedDates && it.endDate != null && it.endDate > endToday && it.endDate <= endThreeDays }
-        val ongoing = valid.count { it.verifiedDates && it.isLive && it.endDate != null && it.endDate >= now && (it.startDate == null || it.startDate <= now) }
+        // Count recruitment circulars, not individual post rows. This mirrors JobsScreen grouping.
+        fun circularCount(items: List<LiveJob>): Int = items.groupBy { job ->
+            if (job.source.contains("teletalk", true)) {
+                "teletalk|${job.organization.trim().lowercase()}|${job.startDate ?: 0L}|${job.endDate ?: 0L}"
+            } else "url|${job.url.trim().lowercase()}"
+        }.size
+        val verified = liveJobs.filter { it.verifiedDates && it.endDate != null }
+        val today = circularCount(verified.filter { it.endDate!! in now..endToday })
+        val soon = circularCount(verified.filter { it.endDate!! > endToday && it.endDate!! <= endThreeDays })
+        val ongoing = circularCount(verified.filter {
+            it.isLive && it.endDate!! >= now && (it.startDate == null || it.startDate <= now)
+        })
         val values = listOf(
             Triple(if (english) "Ends today" else "আজ শেষ", today, AppColors.orange),
             Triple(if (english) "Within 3 days" else "৩ দিনের মধ্যে", soon, AppColors.green),
