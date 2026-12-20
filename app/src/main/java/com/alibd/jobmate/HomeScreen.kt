@@ -204,7 +204,7 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
                 else if (english) "Deadline not available" else "শেষ তারিখ: তথ্য পাওয়া যায়নি",
                 9f, AppColors.muted))
             card.addView(info, LinearLayout.LayoutParams(0, -2, 1f))
-            val apply = UiKit.text(context, "Details &\\nApply ➜", 9.5f, AppColors.white, true).apply {
+            val apply = UiKit.text(context, "Details &\nApply ➜", 9.5f, AppColors.white, true).apply {
                 gravity = Gravity.CENTER
                 minimumHeight = UiKit.dp(context, 48)
                 minWidth = UiKit.dp(context, 88)
