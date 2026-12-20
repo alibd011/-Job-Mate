@@ -192,7 +192,7 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
                 setPadding(UiKit.dp(context, 11), UiKit.dp(context, 10), UiKit.dp(context, 9), UiKit.dp(context, 10))
             }
             val info = UiKit.vertical(context)
-            val heading = if (posts.size > 1) "${job.organization} — নিয়োগ বিজ্ঞপ্তি" else job.title
+            val heading = "${job.organization.ifBlank { "নিয়োগ" }} — নিয়োগ বিজ্ঞপ্তি"
             info.addView(UiKit.text(context, heading, 11.5f, AppColors.ink, true).apply { maxLines = 2 })
             UiKit.addGap(info, 3)
             info.addView(UiKit.text(context, job.organization, 9.5f, AppColors.muted))
@@ -212,10 +212,7 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
                 background = UiKit.rounded(AppColors.green, UiKit.dp(context, 10), AppColors.green)
                 isClickable = true
                 isFocusable = true
-                setOnClickListener {
-                    val target = job.applyUrl.takeIf { it.startsWith("http") } ?: job.url
-                    try { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(target))) } catch (_: Exception) { }
-                }
+                setOnClickListener { CircularDetailsDialog.show(context, posts, english) }
             }
             card.addView(apply, LinearLayout.LayoutParams(UiKit.dp(context, 92), -2).apply { leftMargin = UiKit.dp(context, 8) })
             block.addView(card)
