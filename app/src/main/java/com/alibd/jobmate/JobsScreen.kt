@@ -301,7 +301,7 @@ class JobsScreen(private val context: Context, private val nav: AppNavigator) {
             }
         }
         card.addView(saved, LinearLayout.LayoutParams(UiKit.dp(context, 48), UiKit.dp(context, 60)))
-        val apply = UiKit.text(context, "Details &\\nApply ➜", 12f, AppColors.white, true).apply {
+        val apply = UiKit.text(context, "Details &\nApply ➜", 12f, AppColors.white, true).apply {
             gravity = Gravity.CENTER
             setPadding(UiKit.dp(context, 5), UiKit.dp(context, 8), UiKit.dp(context, 5), UiKit.dp(context, 8))
             background = UiKit.rounded(AppColors.green, UiKit.dp(context, 12), AppColors.green)
