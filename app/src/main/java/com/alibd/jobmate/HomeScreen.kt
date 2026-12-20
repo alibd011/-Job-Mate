@@ -70,10 +70,8 @@ class HomeScreen(private val context: Context, private val nav: AppNavigator) {
         val items = listOf(
             QuickAccessItem(if (english) "Image, PDF & Text Tools" else "ছবি, PDF ও টেক্সট টুলস", if (english) "Resize · Convert · Compress · Edit" else "সাইজ · কনভার্ট · কমপ্রেস · এডিট", "▧") { nav.openTools() },
             QuickAccessItem(if (english) "CV / Resume" else "CV / রিজিউম", if (english) "Create · Edit · Download" else "তৈরি · সম্পাদনা · ডাউনলোড", "▤") { nav.openCvResume() },
-            QuickAccessItem(if (english) "Job Preparation" else "চাকরির প্রস্তুতি", if (english) "MCQ · Model Test · Questions" else "MCQ · মডেল টেস্ট · প্রশ্ন", "✓") { nav.openJobPreparation() },
             QuickAccessItem(if (english) "Job Reminders" else "চাকরির রিমাইন্ডার", if (english) "Deadline · Fee · Admit · Exam" else "শেষ তারিখ · ফি · প্রবেশপত্র · পরীক্ষা", "◷") { nav.openReminders() },
-            QuickAccessItem(if (english) "Language Tools" else "ভাষার টুলস", if (english) "Dictionary · Translate · Grammar" else "অভিধান · অনুবাদ · ব্যাকরণ", "文") { nav.openLanguageTools() },
-            QuickAccessItem(if (english) "Study & Learning" else "পড়াশোনা ও শেখা", if (english) "Books · Notes · GK · Learning" else "বই · নোট · সাধারণ জ্ঞান · শেখা", "▥") { nav.openStudyLearning() }
+            QuickAccessItem(if (english) "Language Tools" else "ভাষার টুলস", if (english) "Dictionary · Translate · Grammar" else "অভিধান · অনুবাদ · ব্যাকরণ", "文") { nav.openLanguageTools() }
         )
         items.chunked(2).forEach { pair ->
             val row = UiKit.horizontal(context)
