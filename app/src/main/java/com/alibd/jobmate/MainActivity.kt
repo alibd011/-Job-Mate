@@ -347,6 +347,30 @@ class MainActivity : Activity(), AppNavigator {
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
+    override fun openAdminPanel() {
+        val uid = JobMateAuth.auth(this)?.currentUser?.uid
+        if (uid.isNullOrBlank()) {
+            Toast.makeText(this, "আগে লগইন করুন।", Toast.LENGTH_SHORT).show()
+            return
+        }
+        com.google.firebase.firestore.FirebaseFirestore.getInstance()
+            .collection("admins").document(uid).get()
+            .addOnSuccessListener { adminDoc ->
+                if (!adminDoc.exists()) {
+                    Toast.makeText(this, "আপনার Admin অনুমতি নেই।", Toast.LENGTH_LONG).show()
+                    return@addOnSuccessListener
+                }
+                val dialog = android.app.Dialog(this)
+                dialog.setContentView(AdminPanelScreen(this) { dialog.dismiss() }.create())
+                dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+                dialog.show()
+                dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            }
+            .addOnFailureListener {
+                Toast.makeText(this, "Admin অনুমতি যাচাই করা যায়নি। Firestore Rules পরীক্ষা করুন।", Toast.LENGTH_LONG).show()
+            }
+    }
+
     override fun openHelpFeedback() {
         val dialog = android.app.Dialog(this)
         dialog.setContentView(HelpFeedbackScreen(this).create())
