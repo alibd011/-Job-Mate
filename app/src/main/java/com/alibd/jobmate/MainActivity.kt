@@ -347,6 +347,12 @@ class MainActivity : Activity(), AppNavigator {
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
+    override fun logoutAccount() {
+        currentTab = AppTab.HOME
+        authScreenShowing = true
+        showLogin()
+    }
+
     override fun openAdminPanel() {
         val uid = JobMateAuth.auth(this)?.currentUser?.uid
         if (uid.isNullOrBlank()) {
