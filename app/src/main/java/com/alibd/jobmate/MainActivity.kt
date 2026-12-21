@@ -71,6 +71,7 @@ class MainActivity : Activity(), AppNavigator {
 
     private fun enterApp() {
         authScreenShowing = false
+        com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("all_users")
         TeletalkCloudSync.restoreApplications(this)
         ProfileCloudSync.restore(this)
         showApp()
