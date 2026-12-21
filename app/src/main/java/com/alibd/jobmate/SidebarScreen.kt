@@ -184,7 +184,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
             com.google.firebase.firestore.FirebaseFirestore.getInstance()
                 .collection("admins").document(currentUid).get()
                 .addOnSuccessListener { adminDoc ->
-                    if (adminDoc.exists && dialog.isShowing) {
+                    if (adminDoc.exists() && dialog.isShowing) {
                         UiKit.addGap(page, 7)
                         page.addView(actionRow(
                             if (english) "Admin Panel" else "Admin প্যানেল",
