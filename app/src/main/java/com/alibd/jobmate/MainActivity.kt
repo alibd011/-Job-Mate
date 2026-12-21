@@ -367,7 +367,7 @@ class MainActivity : Activity(), AppNavigator {
                     return@addOnSuccessListener
                 }
                 val dialog = android.app.Dialog(this)
-                dialog.setContentView(AdminPanelScreen(this) { dialog.dismiss() }.create())
+                dialog.setContentView(AdminPanelScreen(this, { dialog.dismiss() }, { openTab(AppTab.JOBS) }, { openTab(AppTab.NOTICE) }).create())
                 dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
                 dialog.show()
                 dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
