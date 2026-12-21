@@ -22,6 +22,12 @@ service cloud.firestore {
       allow read, write: if isSuperAdmin();
     }
 
+    // Only authenticated admins can publish or manage app announcements.
+    match /announcements/{announcementId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
     match /users/{userId}/{document=**} {
       allow read, write: if signedIn() && request.auth.uid == userId;
     }
