@@ -169,6 +169,9 @@ object LiveJobRepository {
     fun fetchAll(): Pair<List<LiveJob>, List<String>> {
         val jobs = linkedMapOf<String, LiveJob>()
         val errors = mutableListOf<String>()
+        // Read the official Live Jobs website first (including numbered pages), then
+        // enrich/complete it with the official published-jobs search API.
+        fetchTeletalkWebsite(jobs, errors)
         fetchTeletalkApi(jobs, errors)
         sources.filterNot { it.name == "Alljobs by Teletalk" }.forEach { source ->
             try {
@@ -232,6 +235,107 @@ object LiveJobRepository {
                 else -> 3
             }
         }.thenBy { it.startDate ?: Long.MAX_VALUE }.thenBy { it.endDate ?: Long.MAX_VALUE }) to errors
+    }
+
+    /**
+     * Crawl the official Alljobs "Live Jobs" listing instead of relying only on
+     * keyword search. The listing is the user's requested source of truth.
+     *
+     * The page parameter is intentionally bounded and duplicate-page detection
+     * handles deployments that ignore conventional pagination parameters.
+     */
+    private fun fetchTeletalkWebsite(
+        jobs: MutableMap<String, LiveJob>,
+        errors: MutableList<String>
+    ) {
+        val baseUrl = "https://alljobs.teletalk.com.bd/jobs?keyword=&orgid=1&posted=YES"
+        val seenPageSignatures = mutableSetOf<String>()
+        var foundAny = false
+
+        for (page in 1..100) {
+            val pageUrl = if (page == 1) baseUrl else "$baseUrl&page=$page"
+            try {
+                val doc = Jsoup.connect(pageUrl)
+                    .userAgent("Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36")
+                    .header("Accept", "text/html,application/xhtml+xml")
+                    .timeout(TIMEOUT)
+                    .followRedirects(true)
+                    .get()
+
+                val pageJobs = linkedMapOf<String, LiveJob>()
+                doc.select("a[href*=/jobs/government/]").forEach { anchor ->
+                    val href = anchor.absUrl("href")
+                    val id = Regex("/jobs/government/([A-Za-z0-9_-]+)")
+                        .find(href)?.groupValues?.getOrNull(1)
+                    if (id.isNullOrBlank()) return@forEach
+
+                    val card = anchor.parents().take(5).firstOrNull { parent ->
+                        parent.select("a[href*=/jobs/government/]").size <= 2 &&
+                            (parent.select("img[alt], h1, h2, h3, h4, h5, h6").isNotEmpty() ||
+                                parent.text().contains("Live", ignoreCase = true))
+                    } ?: anchor.parent()
+                    val headings = card.select("h1, h2, h3, h4, h5, h6")
+                        .map { it.text().replace(Regex("\\s+"), " ").trim() }
+                        .filter { it.isNotBlank() }
+                    val imageTitle = card.selectFirst("img[alt]")?.attr("alt")?.trim().orEmpty()
+                    val anchorTitle = anchor.text().replace(Regex("\\s+"), " ").trim()
+                    val title = headings.firstOrNull { it.length > 2 }
+                        ?: imageTitle.takeIf { it.length > 2 }
+                        ?: anchorTitle.takeIf { it.length > 2 }
+                        ?: "Teletalk চাকরির বিজ্ঞপ্তি"
+
+                    val cardText = card.text().replace(Regex("\\s+"), " ").trim()
+                    // The official listing is filtered with posted=YES (Live Jobs).
+                    // Preserve only cards explicitly marked Live when a status is present.
+                    if (cardText.contains("Status", ignoreCase = true) &&
+                        !cardText.contains("Live", ignoreCase = true)) return@forEach
+
+                    val organization = headings.drop(1).firstOrNull()
+                        ?: Regex("(?:Organization|প্রতিষ্ঠান)\\s*:?\\s*([^|]+)", RegexOption.IGNORE_CASE)
+                            .find(cardText)?.groupValues?.getOrNull(1)?.trim()
+                        ?: "Alljobs by Teletalk"
+                    val start = extractDate(cardText, listOf(
+                        "Application Start Date", "আবেদন শুরুর তারিখ", "আবেদন শুরু"
+                    ))
+                    val end = extractDate(cardText, listOf(
+                        "Application End Date", "Application Deadline", "আবেদনের শেষ তারিখ", "শেষ তারিখ"
+                    ))
+                    val now = System.currentTimeMillis()
+                    if (end != null && end < now) return@forEach
+
+                    val apply = card.select("a[href]").map { it.absUrl("href") }
+                        .firstOrNull { it.startsWith("http") && !it.contains("/jobs/government/") }
+                        ?: href
+                    pageJobs[href] = LiveJob(
+                        title = title,
+                        organization = organization,
+                        url = href,
+                        source = "Alljobs by Teletalk",
+                        group = JobGroup.GOVERNMENT,
+                        startDate = start,
+                        endDate = end,
+                        verifiedDates = end != null,
+                        isLive = end == null || end >= now,
+                        applyUrl = apply
+                    )
+                }
+
+                if (pageJobs.isEmpty()) {
+                    if (page == 1) errors.add("Alljobs by Teletalk")
+                    break
+                }
+                val signature = pageJobs.keys.sorted().joinToString("|")
+                if (!seenPageSignatures.add(signature)) break
+                foundAny = true
+                pageJobs.forEach { (url, job) -> jobs[url] = job }
+
+                // Stop when the server ignores page= and repeats the same first page.
+                if (page > 1 && signature in seenPageSignatures.drop(1)) break
+            } catch (_: Exception) {
+                if (!foundAny) errors.add("Alljobs by Teletalk")
+                break
+            }
+        }
     }
 
     private fun fetchTeletalkApi(
