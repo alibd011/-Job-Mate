@@ -11,7 +11,13 @@ import android.widget.Toast
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 
-class AdminPanelScreen(\n    private val context: Context,\n    private val close: () -> Unit,\n    private val openJobs: () -> Unit,\n    private val openNotices: () -> Unit\n) {
+class AdminPanelScreen(
+    private val context: Context,
+    private val close: () -> Unit,
+    private val openJobs: () -> Unit,
+    private val openNotices: () -> Unit
+) {
+    private val adminSectionTop = UiKit.text(context, "Admin সদস্য", 16f, AppColors.ink, true)
     private val db = FirebaseFirestore.getInstance()
     private val uid get() = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
     private val page = UiKit.vertical(context, AppColors.background)
@@ -46,6 +52,21 @@ class AdminPanelScreen(\n    private val context: Context,\n    private val clos
             labels.addView(UiKit.text(context, item.first, 14f, AppColors.ink, true))
             labels.addView(UiKit.text(context, item.second, 10f, AppColors.muted))
             card.addView(labels)
+            card.setOnClickListener {
+                when (item.first) {
+                    "চাকরির সার্কুলার" -> { close(); openJobs() }
+                    "নোটিশ" -> { close(); openNotices() }
+                    "Announcement" -> showAnnouncements()
+                    else -> AlertDialog.Builder(context)
+                        .setTitle("ইউজার ব্যবস্থাপনা")
+                        .setMessage("এই অংশে বর্তমানে Admin সদস্যদের যোগ/বাদ দেওয়ার ব্যবস্থা আছে। সাধারণ ব্যবহারকারীর ব্যক্তিগত তথ্য নিরাপদ রাখতে আলাদা সুরক্ষিত সার্ভার ব্যবস্থা প্রয়োজন।")
+                        .setPositiveButton("Admin তালিকা দেখুন") { _, _ ->
+                            adminSectionTop.post { scroll.smoothScrollTo(0, adminSectionTop.top) }
+                        }
+                        .setNegativeButton("বন্ধ", null)
+                        .show()
+                }
+            }
             page.addView(card)
             UiKit.addGap(page, 9)
         }
