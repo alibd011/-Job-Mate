@@ -179,26 +179,16 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
             gravity = Gravity.CENTER
         })
 
-        // Admin entry is shown only when this signed-in UID has an admin record.
-        com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid?.let { currentUid ->
-            com.google.firebase.firestore.FirebaseFirestore.getInstance()
-                .collection("admins").document(currentUid).get()
-                .addOnSuccessListener { adminDoc ->
-                    if (adminDoc.exists()) {
-                        UiKit.addGap(page, 7)
-                        page.addView(actionRow(
-                            if (english) "Admin Panel" else "Admin প্যানেল",
-                            if (english) "Manage Job Mate" else "অ্যাপ পরিচালনা করুন",
-                            android.R.drawable.ic_menu_manage
-                        ) { dialog.dismiss(); nav.openAdminPanel() })
-                    }
-                }
-                 .addOnFailureListener { error ->
-                    Toast.makeText(context,
-                        "Admin যাচাই ব্যর্থ: ${error.message ?: error.javaClass.simpleName}",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
+        // Always show the Admin entry to signed-in users. Authorization is
+        // checked securely by MainActivity when the row is tapped; hiding it
+        // here made Firestore read/rules errors look like a missing feature.
+        if (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser != null) {
+            UiKit.addGap(page, 7)
+            page.addView(actionRow(
+                if (english) "Admin Panel" else "Admin প্যানেল",
+                if (english) "Manage Job Mate" else "অ্যাপ পরিচালনা করুন",
+                android.R.drawable.ic_menu_manage
+            ) { dialog.dismiss(); nav.openAdminPanel() })
         }
 
         dialog.setContentView(scroll)
