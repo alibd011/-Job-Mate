@@ -184,7 +184,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
             com.google.firebase.firestore.FirebaseFirestore.getInstance()
                 .collection("admins").document(currentUid).get()
                 .addOnSuccessListener { adminDoc ->
-                    if (adminDoc.exists() && dialog.isShowing) {
+                    if (adminDoc.exists()) {
                         UiKit.addGap(page, 7)
                         page.addView(actionRow(
                             if (english) "Admin Panel" else "Admin প্যানেল",
@@ -192,6 +192,13 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
                             android.R.drawable.ic_menu_manage
                         ) { dialog.dismiss(); nav.openAdminPanel() })
                     }
+                }
+                .addOnFailureListener {
+                    Toast.makeText(context,
+                        if (english) "Could not verify Admin access. Check internet and Firestore Rules."
+                        else "Admin access যাচাই করা যায়নি। ইন্টারনেট ও Firestore Rules পরীক্ষা করুন।",
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
         }
 
