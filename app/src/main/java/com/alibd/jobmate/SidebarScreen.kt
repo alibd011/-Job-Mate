@@ -179,6 +179,22 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
             gravity = Gravity.CENTER
         })
 
+        // Admin entry is shown only when this signed-in UID has an admin record.
+        com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid?.let { currentUid ->
+            com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                .collection("admins").document(currentUid).get()
+                .addOnSuccessListener { adminDoc ->
+                    if (adminDoc.exists && dialog.isShowing) {
+                        UiKit.addGap(page, 7)
+                        page.addView(actionRow(
+                            if (english) "Admin Panel" else "Admin প্যানেল",
+                            if (english) "Manage Job Mate" else "অ্যাপ পরিচালনা করুন",
+                            android.R.drawable.ic_menu_manage
+                        ) { dialog.dismiss(); nav.openAdminPanel() })
+                    }
+                }
+        }
+
         dialog.setContentView(scroll)
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialog.show()
