@@ -153,6 +153,8 @@ object LiveJobRepository {
         Source("Alljobs by Teletalk", "https://alljobs.teletalk.com.bd/bn/", JobGroup.GOVERNMENT),
         Source("সরকারি চাকরি পোর্টাল", "https://jobs.gov.bd/", JobGroup.GOVERNMENT),
         Source("বাংলাদেশ সরকারি কর্ম কমিশন", "https://bpsc.gov.bd/site/view/notices", JobGroup.GOVERNMENT),
+        Source("বাংলাদেশ পুলিশ নিয়োগ", "https://www.police.gov.bd/en/recruitment_information", JobGroup.GOVERNMENT),
+        Source("বাংলাদেশ পানি উন্নয়ন বোর্ড নিয়োগ", "https://bwdb.gov.bd/job", JobGroup.GOVERNMENT),
         Source("মুদ্রণ ও প্রকাশনা অধিদপ্তর", "https://dpp.gov.bd/index.php/document/notice/document/notice/", JobGroup.GOVERNMENT),
         Source("সামরিক ভূমি ও ক্যান্টনমেন্ট অধিদপ্তর", "https://dmlc.gov.bd/site/view/notices", JobGroup.GOVERNMENT),
         Source("বাংলাদেশ ব্যাংক e-Recruitment", "https://erecruitment.bb.org.bd/", JobGroup.BANK),
@@ -345,8 +347,12 @@ object LiveJobRepository {
             t in listOf("apply now", "read more", "see openings", "view all", "login")) return false
         return when (group) {
             JobGroup.GOVERNMENT -> u.contains("/jobs/government/") ||
-                ((u.contains("jobs.gov.bd") || u.contains("bpsc.gov.bd") || u.contains("dpp.gov.bd") || u.contains("dmlc.gov.bd")) &&
-                    listOf("নিয়োগ", "নিয়োগ", "recruit", "circular", "vacancy", "চাকরি").any { t.contains(it) })
+                ((u.contains("jobs.gov.bd") || u.contains("bpsc.gov.bd") || u.contains("dpp.gov.bd") ||
+                    u.contains("dmlc.gov.bd") || u.contains("police.gov.bd") || u.contains("bwdb.gov.bd") ||
+                    u.contains("bepza.gov.bd") || u.contains("bbs.gov.bd") || u.contains("lged.gov.bd") ||
+                    u.contains("dphe.gov.bd") || u.contains("railway.gov.bd") || u.contains("dpe.gov.bd")) &&
+                    (listOf("নিয়োগ", "নিয়োগ", "recruit", "circular", "vacancy", "চাকরি", "job", "career").any { t.contains(it) } ||
+                        listOf("/recruit", "/career", "/job", "/notice").any { u.contains(it) }))
             JobGroup.BANK -> t.contains("career") || t.contains("recruit") || t.contains("job") ||
                 u.contains("career") || u.contains("job") || u.contains("recruit")
             else -> t.contains("job") || t.contains("position") || t.contains("apply") ||
