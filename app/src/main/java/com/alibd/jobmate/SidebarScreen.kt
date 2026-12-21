@@ -193,10 +193,9 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
                         ) { dialog.dismiss(); nav.openAdminPanel() })
                     }
                 }
-                .addOnFailureListener {
+                 .addOnFailureListener { error ->
                     Toast.makeText(context,
-                        if (english) "Could not verify Admin access. Check internet and Firestore Rules."
-                        else "Admin access যাচাই করা যায়নি। ইন্টারনেট ও Firestore Rules পরীক্ষা করুন।",
+                        "Admin যাচাই ব্যর্থ: ${error.message ?: error.javaClass.simpleName}",
                         Toast.LENGTH_LONG
                     ).show()
                 }
