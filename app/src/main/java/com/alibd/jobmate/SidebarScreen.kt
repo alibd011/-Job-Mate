@@ -288,10 +288,17 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
             )
             .setNegativeButton(if (english) "Cancel" else "বাতিল", null)
             .setPositiveButton(if (english) "Logout" else "লগআউট") { _, _ ->
-                showInfo(
-                    if (english) "Account login is not connected in this build yet, so no active session was signed out."
-                    else "এই build-এ Account Login এখনো সংযুক্ত হয়নি, তাই কোনো সক্রিয় session থেকে Logout করা হয়নি।"
-                )
+                val auth = (context as? android.app.Activity)?.let { JobMateAuth.auth(it) }
+                if (auth == null) {
+                    showInfo(if (english) "Firebase authentication is unavailable. Please check the app configuration."
+                        else "Firebase লগইন সেবা পাওয়া যাচ্ছে না। অ্যাপের Firebase সেটআপ যাচাই করুন।")
+                } else if (auth.currentUser == null) {
+                    showInfo(if (english) "No account is currently signed in."
+                        else "এখন কোনো অ্যাকাউন্ট লগইন করা নেই।")
+                } else {
+                    auth.signOut()
+                    nav.logoutAccount()
+                }
             }
             .show()
     }
