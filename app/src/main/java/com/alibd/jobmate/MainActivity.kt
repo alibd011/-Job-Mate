@@ -366,8 +366,9 @@ class MainActivity : Activity(), AppNavigator {
                 dialog.show()
                 dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             }
-            .addOnFailureListener {
-                Toast.makeText(this, "Admin অনুমতি যাচাই করা যায়নি। Firestore Rules পরীক্ষা করুন।", Toast.LENGTH_LONG).show()
+            .addOnFailureListener { error ->
+                val detail = error.message ?: error.javaClass.simpleName
+                Toast.makeText(this, "Admin যাচাই ব্যর্থ: $detail", Toast.LENGTH_LONG).show()
             }
     }
 
