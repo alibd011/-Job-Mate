@@ -182,22 +182,28 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
             gravity = Gravity.CENTER
         })
 
-        // Always show the Admin entry to signed-in users. Authorization is
-        // checked securely by MainActivity when the row is tapped; hiding it
-        // here made Firestore read/rules errors look like a missing feature.
-        if (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser != null) {
-            UiKit.addGap(page, 7)
-            page.addView(actionRow(
-                if (english) "Admin Panel" else "Admin প্যানেল",
-                if (english) "Manage Job Mate" else "অ্যাপ পরিচালনা করুন",
-                android.R.drawable.ic_menu_manage
-            ) { dialog.dismiss(); nav.openAdminPanel() })
-        }
-
+        // Admin Panel is added only after Firestore confirms that this
+        // signed-in account has an entry in the admins collection.
         dialog.setContentView(scroll)
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialog.show()
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+
+        val signedInUid = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid
+        if (!signedInUid.isNullOrBlank()) {
+            com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                .collection("admins").document(signedInUid).get()
+                .addOnSuccessListener { adminDoc ->
+                    if (adminDoc.exists() && dialog.isShowing) {
+                        UiKit.addGap(page, 7)
+                        page.addView(actionRow(
+                            if (english) "Admin Panel" else "Admin প্যানেল",
+                            if (english) "Manage Job Mate" else "অ্যাপ পরিচালনা করুন",
+                            android.R.drawable.ic_menu_manage
+                        ) { dialog.dismiss(); nav.openAdminPanel() })
+                    }
+                }
+        }
     }
 
     private fun sectionLabel(value: String): TextView =
