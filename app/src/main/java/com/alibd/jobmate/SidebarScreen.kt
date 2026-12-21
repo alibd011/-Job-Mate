@@ -172,7 +172,10 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
             if (english) "Sign out of your account" else "আপনার অ্যাকাউন্ট থেকে বের হন",
             android.R.drawable.ic_lock_power_off
         ) {
-            showLogoutConfirmation()
+            showLogoutConfirmation {
+                dialog.dismiss()
+                nav.logoutAccount()
+            }
         })
         UiKit.addGap(page, 14)
         page.addView(UiKit.text(context, "Job Mate", 11f, AppColors.muted, true).apply {
@@ -269,7 +272,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
         }
     }
 
-    private fun showLogoutConfirmation() {
+    private fun showLogoutConfirmation(onLoggedOut: () -> Unit) {
         AlertDialog.Builder(context)
             .setTitle(if (english) "Logout" else "লগআউট")
             .setMessage(
@@ -287,7 +290,7 @@ class SidebarScreen(private val context: Context, private val nav: AppNavigator)
                         else "এখন কোনো অ্যাকাউন্ট লগইন করা নেই।")
                 } else {
                     auth.signOut()
-                    nav.logoutAccount()
+                    onLoggedOut()
                 }
             }
             .show()
