@@ -78,7 +78,7 @@ class AdminPanelScreen(private val context: Context, private val close: () -> Un
                 details.addView(UiKit.text(context, doc.getString("role") ?: "admin", 10f, AppColors.muted))
                 row.addView(details, LinearLayout.LayoutParams(0, -2, 1f))
                 if (doc.id != uid && doc.getString("role") != "super_admin") {
-                    row.addView(UiKit.text(context, "বাদ দিন", 11f, AppColors.danger, true).apply {
+                    row.addView(UiKit.text(context, "বাদ দিন", 11f, android.graphics.Color.RED, true).apply {
                         setOnClickListener {
                             AlertDialog.Builder(context).setMessage("এই Admin-কে বাদ দেবেন?")
                                 .setNegativeButton("না", null)
