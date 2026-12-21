@@ -11,7 +11,7 @@ import android.widget.Toast
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 
-class AdminPanelScreen(private val context: Context, private val close: () -> Unit) {
+class AdminPanelScreen(\n    private val context: Context,\n    private val close: () -> Unit,\n    private val openJobs: () -> Unit,\n    private val openNotices: () -> Unit\n) {
     private val db = FirebaseFirestore.getInstance()
     private val uid get() = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
     private val page = UiKit.vertical(context, AppColors.background)
@@ -50,7 +50,7 @@ class AdminPanelScreen(private val context: Context, private val close: () -> Un
             UiKit.addGap(page, 9)
         }
         UiKit.addGap(page, 8)
-        page.addView(UiKit.text(context, "Admin সদস্য", 17f, AppColors.ink, true))
+        page.addView(adminSectionTop)
         page.addView(UiKit.text(context, "একাধিক Admin যোগ বা বাদ দিতে পারবেন।", 11f, AppColors.muted))
         UiKit.addGap(page, 9)
         val add = UiKit.text(context, "+ নতুন Admin যোগ করুন", 13f, AppColors.primary, true).apply {
@@ -95,6 +95,122 @@ class AdminPanelScreen(private val context: Context, private val close: () -> Un
             }
         }.addOnFailureListener { showError(it.message) }
         return scroll
+    }
+
+
+    private fun showAnnouncements() {
+        val dialog = AlertDialog.Builder(context).create()
+        val layout = UiKit.vertical(context, AppColors.background).apply {
+            setPadding(UiKit.dp(context, 18), UiKit.dp(context, 14), UiKit.dp(context, 18), UiKit.dp(context, 14))
+        }
+        val scroll = ScrollView(context).apply { addView(layout) }
+        layout.addView(UiKit.text(context, "Announcement পরিচালনা", 19f, AppColors.ink, true))
+        UiKit.addGap(layout, 10)
+        val addButton = UiKit.text(context, "+ নতুন ঘোষণা", 13f, AppColors.primary, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(12, UiKit.dp(context, 12), 12, UiKit.dp(context, 12))
+            background = UiKit.rounded(AppColors.primaryLight, 12)
+            setOnClickListener { editAnnouncement(null) { loadAnnouncements(layout) } }
+        }
+        layout.addView(addButton)
+        UiKit.addGap(layout, 10)
+        val items = UiKit.vertical(context)
+        layout.addView(items)
+        loadAnnouncements(items)
+        dialog.setView(scroll)
+        dialog.setButton(AlertDialog.BUTTON_NEGATIVE, "বন্ধ") { _, _ -> dialog.dismiss() }
+        dialog.show()
+    }
+
+    private fun loadAnnouncements(container: LinearLayout) {
+        container.removeAllViews()
+        db.collection("announcements").orderBy("updatedAt", com.google.firebase.firestore.Query.Direction.DESCENDING)
+            .get()
+            .addOnSuccessListener { snapshot ->
+                if (snapshot.isEmpty) {
+                    container.addView(UiKit.text(context, "এখনো কোনো ঘোষণা নেই।", 12f, AppColors.muted))
+                }
+                snapshot.documents.forEach { doc ->
+                    val row = UiKit.vertical(context, AppColors.white).apply {
+                        setPadding(UiKit.dp(context, 12), UiKit.dp(context, 10), UiKit.dp(context, 12), UiKit.dp(context, 10))
+                        background = UiKit.rounded(AppColors.white, 12, AppColors.border)
+                    }
+                    row.addView(UiKit.text(context, doc.getString("title") ?: "শিরোনাম নেই", 13f, AppColors.ink, true))
+                    row.addView(UiKit.text(context, doc.getString("message") ?: "", 11f, AppColors.muted))
+                    val actions = UiKit.horizontal(context)
+                    actions.addView(UiKit.text(context, "সম্পাদনা", 11f, AppColors.primary, true).apply {
+                        setPadding(0, UiKit.dp(context, 8), UiKit.dp(context, 18), 0)
+                        setOnClickListener { editAnnouncement(doc.id) { loadAnnouncements(container) } }
+                    })
+                    actions.addView(UiKit.text(context, "মুছুন", 11f, android.graphics.Color.RED, true).apply {
+                        setPadding(0, UiKit.dp(context, 8), 0, 0)
+                        setOnClickListener {
+                            AlertDialog.Builder(context).setMessage("এই ঘোষণা মুছে ফেলবেন?")
+                                .setNegativeButton("না", null)
+                                .setPositiveButton("হ্যাঁ") { _, _ ->
+                                    db.collection("announcements").document(doc.id).delete()
+                                        .addOnSuccessListener { loadAnnouncements(container); Toast.makeText(context, "ঘোষণা মুছে ফেলা হয়েছে।", Toast.LENGTH_SHORT).show() }
+                                        .addOnFailureListener { showError(it.message) }
+                                }.show()
+                        }
+                    })
+                    row.addView(actions)
+                    container.addView(row)
+                    UiKit.addGap(container, 7)
+                }
+            }
+            .addOnFailureListener { showError("ঘোষণা লোড হয়নি: ${it.message}") }
+    }
+
+    private fun editAnnouncement(documentId: String?, onSaved: () -> Unit) {
+        val titleInput = EditText(context).apply { hint = "ঘোষণার শিরোনাম"; setSingleLine(true) }
+        val messageInput = EditText(context).apply { hint = "বিস্তারিত ঘোষণা লিখুন"; minLines = 3; gravity = Gravity.TOP }
+        val form = UiKit.vertical(context).apply {
+            setPadding(UiKit.dp(context, 18), 0, UiKit.dp(context, 18), 0)
+            addView(titleInput)
+            addView(messageInput)
+        }
+        val builder = AlertDialog.Builder(context).setTitle(if (documentId == null) "নতুন ঘোষণা" else "ঘোষণা সম্পাদনা")
+            .setView(form)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("সংরক্ষণ", null)
+        val editor = builder.create()
+        editor.setOnShowListener {
+            editor.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val title = titleInput.text.toString().trim()
+                val message = messageInput.text.toString().trim()
+                if (title.isBlank() || message.isBlank()) {
+                    Toast.makeText(context, "শিরোনাম ও বিস্তারিত লিখুন।", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                val ref = if (documentId == null) db.collection("announcements").document()
+                    else db.collection("announcements").document(documentId)
+                val data = hashMapOf<String, Any>(
+                    "title" to title,
+                    "message" to message,
+                    "updatedAt" to com.google.firebase.firestore.FieldValue.serverTimestamp(),
+                    "updatedBy" to uid
+                )
+                if (documentId == null) {
+                    data["createdAt"] = com.google.firebase.firestore.FieldValue.serverTimestamp()
+                    data["createdBy"] = uid
+                }
+                ref.set(data, com.google.firebase.firestore.SetOptions.merge())
+                    .addOnSuccessListener {
+                        editor.dismiss()
+                        Toast.makeText(context, "ঘোষণা সংরক্ষিত হয়েছে।", Toast.LENGTH_SHORT).show()
+                        onSaved()
+                    }
+                    .addOnFailureListener { showError(it.message) }
+            }
+        }
+        if (documentId != null) {
+            db.collection("announcements").document(documentId).get().addOnSuccessListener { doc ->
+                titleInput.setText(doc.getString("title").orEmpty())
+                messageInput.setText(doc.getString("message").orEmpty())
+            }.addOnFailureListener { showError(it.message) }
+        }
+        editor.show()
     }
 
     private fun showAddAdmin() {
