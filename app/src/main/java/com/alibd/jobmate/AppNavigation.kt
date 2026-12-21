@@ -33,6 +33,7 @@ interface AppNavigator {
     fun openStudyLearning()
     fun openSettings()
     fun openAdminPanel()
+    fun logoutAccount()
     fun openHelpFeedback()
     fun openRateApp()
     fun openPrivacySecurity()
