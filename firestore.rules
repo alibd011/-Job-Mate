@@ -11,7 +11,10 @@ service cloud.firestore {
     }
 
     match /admins/{adminUid} {
-      allow read: if isAdmin();
+      // Let each signed-in user check their own admin record.
+      // Only admins can list the admin directory.
+      allow get: if signedIn() && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isAdmin();
       allow create, update, delete: if isSuperAdmin();
     }
 
