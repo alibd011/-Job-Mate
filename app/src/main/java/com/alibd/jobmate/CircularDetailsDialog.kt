@@ -17,7 +17,6 @@ object CircularDetailsDialog {
         }.toTypedArray()
         android.app.AlertDialog.Builder(context)
             .setTitle(if (english) "${first.organization} — Recruitment circular" else "${first.organization} — নিয়োগ বিজ্ঞপ্তি")
-            .setMessage(if (english) "Select a post to view details and apply. Total ${posts.size} post(s)." else "বিস্তারিত দেখতে ও আবেদন করতে পদের নাম নির্বাচন করুন। মোট ${posts.size}টি পদ/পোস্ট।")
             .setItems(items) { _, which ->
                 val job = posts[which]
                 val target = job.applyUrl.takeIf { it.startsWith("http") } ?: job.url
